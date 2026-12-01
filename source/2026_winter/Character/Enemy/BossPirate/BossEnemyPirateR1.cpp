@@ -189,16 +189,16 @@ void BossEnemyPirateR1::Update()
 		m_isPartBroken = true;
 	}
 
-	//デバッグ用//Qを押した瞬間だけBossEnemyPirateR1Attack.csvを読み込み直して攻撃データを更新する
-	bool isQPressed = CheckHitKey(KEY_INPUT_Q) != 0;
-	if (isQPressed && !m_wasQPressed)
+	//デバッグ用//F8を押した瞬間だけBossEnemyPirateR1Attack.csvを読み込み直して攻撃データを更新する
+	bool isReloadPressed = CheckHitKey(KEY_INPUT_F8) != 0;
+	if (isReloadPressed && !m_wasReloadPressed)
 	{
 		DataManager::GetInstance().ReloadBossEnemyPirateR1AttackRawData();
 		InitializeAttackList(DataManager::GetInstance().GetBossEnemyPirateR1AttackRawData());
 		DataManager::GetInstance().ReloadEnemyStatusRawData();
 		InitializeStatus(DataManager::GetInstance().GetEnemyStatusRawData(), kStatusType);
 	}
-	m_wasQPressed = isQPressed;
+	m_wasReloadPressed = isReloadPressed;
 
 	//デバッグ用//Iを押した瞬間だけBossEnemyPirateR1Anim.csvを読み込み直す//次にアニメが切り替わったときから効く
 	bool isIPressed = CheckHitKey(KEY_INPUT_I) != 0;
@@ -447,7 +447,7 @@ void BossEnemyPirateR1::OnDamage(Collider& other, AttackData& data)
 	if (std::dynamic_pointer_cast<BossGuard>(m_currentState))
 	{
 		//もし、スキル攻撃や必殺技が当たったらそのままダメージ処理へ進む
-		if (data.attackType == AttackType::SkillAttack || data.attackType == AttackType::UltAttack)
+		if (data.attackType == AttackType::SkillHeavyAttack || data.attackType == AttackType::SkillLightAttack || data.attackType == AttackType::UltAttack)
 		{
 			//そのままダメージ処理
 		}

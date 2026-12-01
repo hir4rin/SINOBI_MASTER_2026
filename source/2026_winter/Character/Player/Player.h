@@ -19,6 +19,8 @@
 #include "Character/Player/State/Defence/PlayerStateDodge.h"//以下同文
 #include "Character/Player/State/Defence/PlayerStateJustDodge.h"//以下同文
 #include "Character/Player/State/Locomotion/PlayerStateResultMove.h"//以下同文
+#include "Character/Player/State/Locomotion/PlayerStateStartMovie.h"
+#include "Character/Player/State/Locomotion/PlayerStateEndingJump.h"
 #include "Character/Player/State/Locomotion/PlayerStateWallRun.h"//以下同文
 #include "Character/Player/State/Locomotion/PlayerStateWallKick.h"//以下同文
 #include "Character/Player/State/Locomotion/PlayerStateWallStay.h"//以下同文
@@ -28,10 +30,13 @@
 #include "Character/Player/State/Defence/PlayerHitAirState.h"//以下同文
 #include "Character/Player/State/Attack/PlayerStateGuardBreakChance.h"//以下同文
 #include "Character/Player/State/Attack/PlayerStateGuardBreakAttack.h"//以下同文
+#include "Character/Player/State/Attack/PlayerStateCharge.h"//以下同文
+#include "Character/Player/State/Attack/PlayerStateChargeAttack.h"//以下同文
 #include "Character/Player/State/Attack/PlayerStateBossPartThrow.h"//以下同文
 #include "Character/Player/State/Attack/PlayerStateBossFinisher.h"//以下同文
 #include "DataLoader/AnimData.h"
 #include "Render/CharacterLook.h"
+#include "PlayerSwordTrail.h"
 #include <memory>
 
 class PlayerState;
@@ -61,6 +66,11 @@ struct ComboNode
 	float knockBackXZ = 0;//XZ方向のノックバックの距離//攻撃を受けたときに、どれくらいふっとぶか
 	float knockBackY = 0;//Y方向のノックバックの距離//攻撃を受けたときにY軸に飛ぶ量
 	bool isKirimomi = false;//吹っ飛ぶかどうか//吹っ飛ばない攻撃は、相手を引き寄せるような攻撃にする<-かなりあり！！！！！！！！
+	float hitStopTime = 0.0f;//ヒットストップ(秒)
+	float hitStopFrame = 0.0f;//ヒットストップの長さ(フレーム)
+	float ownHitStop = 0.0f;//攻撃した側のヒットストップ
+	float ownHitStopFrame = 0.0f;//攻撃した側のヒットストップの長さ(フレーム)
+	bool allTimeScaleFlag = false;//trueなら個々ではなく全体のタイムスケールでヒットストップ
 	float seFrameRate = -1;//攻撃のSEを鳴らすフレームの割合//アニメーションの再生時間に対する割合で指定
 	std::string seName;//攻撃のSEの名前
 	//当たり判定のON/OFFフレーム//StartとEndは同じ番号どうしでペア
@@ -73,6 +83,9 @@ struct ComboNode
 	float comboInputEndFrame = -1.0f;//コンボの入力の受付終了フレーム//負の値なら進行率のデフォルト値を使う
 	float cancelFrame = -1.0f;//予約済みの次のコンボに移行するフレーム//負の値なら進行率のデフォルト値を使う
 	float actionCancelFrame = -1.0f;//回避・ジャンプ・確殺でキャンセルできるフレーム//負の値なら進行率のデフォルト値を使う
+	std::vector<std::pair<float, float>> slashWindows;//刀の軌跡を伸ばすフレームの区間(開始, 終了)//空なら出さない
+	bool isCameraShake = false;//当たったときにカメラを揺らすか
+	CharacterBase::ShakePower shakePower = CharacterBase::ShakePower::Low;//揺れの強さ
 
 };
 struct ComboInfo
@@ -107,17 +120,26 @@ enum ComboNodeType : int
 	knockBackXZ = 13,
 	knockBackY = 14,
 	IsKirimomi = 15,
-	SeFrameRate = 16,
-	SeName = 17,
-	AttackColStartFrame = 18,
-	AttackColEndFrame = 19,
-	EndFrame = 20,
-	BlendFrame = 21,
-	ComboInputStartFrame = 22,
-	ComboInputEndFrame = 23,
-	CancelFrame = 24,
-	ActionCancelFrame = 25,
-	Size = 26,
+	HitStopTime = 16,
+	HitStopFrame = 17,
+	OwnHitStop = 18,
+	OwnHitStopFrame = 19,
+	AllTimeScaleFlag = 20,
+	SeFrameRate = 21,
+	SeName = 22,
+	AttackColStartFrame = 23,
+	AttackColEndFrame = 24,
+	EndFrame = 25,
+	BlendFrame = 26,
+	ComboInputStartFrame = 27,
+	ComboInputEndFrame = 28,
+	CancelFrame = 29,
+	ActionCancelFrame = 30,
+	Size = 31,//ここまでは必須の列
+	SlashStart = 31,//ここから後ろは省略できる
+	SlashEnd = 32,
+	IsCameraShake = 33,
+	ShakePowerCol = 34,//CharacterBase::ShakePowerと名前がぶつかるのでColを付ける
 
 };
 namespace ComboIndex
@@ -150,6 +172,11 @@ namespace ComboIndex
 	constexpr int AirSkillAttack1 = 19;//空中から直接出すスキル攻撃1//y軸の移動なし//次はスキル攻撃2へ
 	constexpr int GuardBreakAttack0 = 20;//ブレイク時の打ち上げ
 	constexpr int GuardBreakAttack1 = 21;//ブレイク時の切り上げ
+	constexpr int SkillLightAttack1 = 22;//地上弱スキル(LB+X)1段目
+	constexpr int SkillLightAttack2 = 23;
+	constexpr int SkillLightAttack3 = 24;
+	constexpr int ChargeAttack1 = 25;//チャージ攻撃(Y長押し)1段目
+	constexpr int ChargeAttack2 = 26;
 
 };
 
@@ -216,9 +243,13 @@ public:
 	int GetSkillGauge()const { return m_comboInfo.SkillGauge; }//スキルゲージの取得
 	int GetUltGauge()const { return m_comboInfo.UltGauge; }//必殺技ゲージの取得
 	int GetMaxGauge()const { return kMaxGaugeValue; }//スキル・必殺技ゲージの最大値
+	int GetSkillCost()const { return kSkillAttackGaugeCost; }//スキル1回分
 	int GetMaxHp()const;//最大HP
 	//血殺(必殺技ゲージ)を最大にする//ラストヒットイベント演出用
 	void MaxUltGauge() { m_comboInfo.UltGauge = kMaxGaugeValue; }
+	//トレーニングの無限用//倒れた後は戻さない
+	void MaxSkillGauge() { m_comboInfo.SkillGauge = kMaxGaugeValue; }
+	void RestoreHp() { if (m_hp > 0) m_hp = GetMaxHp(); }
 
 
 	//カメラが注視するプレイヤーの座標//打ち上げ(スキル0)が当たってからスキル1が終わるまでは、Yだけ打ち上げた敵の高さになる
@@ -236,6 +267,20 @@ public:
 	std::shared_ptr<EnemyBase> GetAttackTarget()const;
 
 	bool IsMoveState()const;//Move,FastRunのときtrue
+
+	//このフレームに足の軌跡を伸ばすか//毎フレーム呼ぶ
+	void SetFootTrailEmitting(bool isEmitting);
+	//このフレームに肩の光の帯を伸ばすか//毎フレーム呼ぶ
+	void SetShoulderTrailEmitting(bool isEmitting);
+
+	//死んだ原因
+	enum class DeathCause
+	{
+		None,
+		Hp,//HPが0
+		Fall,//落下
+	};
+	DeathCause GetDeathCause()const { return m_deathCause; }
 
 	//暗殺
 	void SetAssasinTarget(std::shared_ptr<EnemyBase> target) { m_assasinTarget = target; }
@@ -255,6 +300,10 @@ public:
 	bool CanInputPartBrokenState()const;//Yで確殺に入れるステートのときtrue
 	//プレイヤーの向いている方向
 	Vector3 GetTargetVec()const { return m_targetVec; }
+	//向きをすぐ変える(0で+Z)//リスポーン用
+	void SetFacing(float rotY) { m_targetVec = Vector3(sinf(rotY), 0.0f, cosf(rotY)); m_rotAngleY = rotY - DX_PI_F; }
+	//必殺技の長い刀の伸び具合(0〜1)
+	float GetUltBladeRate()const;
 	//確殺演出中かどうか//演出中は確殺対象を固定する
 	void SetIsPartBrokenKilling(bool value) { m_isPartBrokenKilling = value; }
 	bool GetIsPartBrokenKilling()const { return m_isPartBrokenKilling; }
@@ -272,6 +321,17 @@ public:
 	//ボスのトドメのムービーの通知//次のUpdateでPlayerStateBossFinisherへ
 	void RequestBossFinisher(std::shared_ptr<EnemyBase> target) { m_bossFinisherTarget = target; }
 	std::shared_ptr<PlayerStateBossFinisher> GetBossFinisherState()const { return std::dynamic_pointer_cast<PlayerStateBossFinisher>(m_currentState); }
+	//登場演出を始める
+	void StartStartMovie(const PlayerStartMovieFrame& frame) { ChangeState(std::make_shared<PlayerStateStartMovie>(GetWeakPtr(), frame)); }
+	//列車から飛び降りる(エンディング)
+	void StartEndingJump(const Vector3& outDir, const Vector3& backDir) { ChangeState(std::make_shared<PlayerStateEndingJump>(GetWeakPtr(), outDir, backDir)); }
+	bool IsEndingJumping()const { return std::dynamic_pointer_cast<PlayerStateEndingJump>(m_currentState) != nullptr; }
+	//演出の間だけ姿を消す(列車のエンディングで爆風に包まれている間)
+	void SetHidden(bool isHidden) { m_isHidden = isHidden; }
+	//壁に張り付いたら自動で蹴る(チュートリアルの最後の縦穴)
+	void SetAutoWallKick(bool isAuto) { m_isAutoWallKick = isAuto; }
+	bool IsAutoWallKick()const { return m_isAutoWallKick; }
+	bool IsWallKicking()const { return std::dynamic_pointer_cast<PlayerStateWallKick>(m_currentState) != nullptr; }
 	//必殺技状態中かどうか
 	bool GetIsUltimating() { return m_isUltimating; }
 
@@ -314,6 +374,12 @@ private:
 	void InitializeComboChain();//CSVからコンボデータの読み込みをする
 	void UpdateAngle();//回転処理
 	void BloodWingUpdate();//必殺技状態の翼エフェクトの再生・停止と、背中への追従
+	void StartBloodWingActivate();//必殺技状態に入るときの演出を出す//翼は演出の途中から出す
+	void Heal();//回復する(RB)//最大HPの一定割合
+	void HealEffectUpdate();//回復のエフェクトを足元に合わせる
+	void GetFootTrailPos(int side, Vector3& base, Vector3& tip)const;//足の軌跡の帯の根元(すね)と先(つま先)
+	void UpdateShoulderStrands();//風の筋を出したり消したりする
+	void GetShoulderTrailPos(int side, int index, Vector3& base, Vector3& tip)const;//肩の風の筋の端
 	static MATRIX ScaleRotation(const MATRIX& rot, float rate);//回転行列の回転量だけを割合で弱める(回転軸はそのまま)
 	static MATRIX GetRotationOnly(const MATRIX& mat);//行列から回転だけを取り出す(拡大縮小と平行移動を除く)
 	static MATRIX GetFrameBaseModelMatrix(int modelHandle, int frameIndex);//アニメーションが付いていない初期姿勢での、フレームのモデル空間の行列
@@ -340,7 +406,11 @@ private:
 	ComboInfo m_comboInfo = {};//コンボの情報//現在のコンボの段数などを管理するためのもの
 	DamageInfo m_damageInfo = {};//被ダメ後無敵時間の情報
 	std::shared_ptr<AttackCol> m_burstAttackCol;//吹き飛ばしようのCollider
-	bool m_wasQPressed = false;//Qキーの押しっぱなし判定用(ComboChain.csvの読み込み直し)
+	bool m_wasReloadPressed = false;//F8キーの押しっぱなし判定用(ComboChain.csvの読み込み直し)
+
+	DeathCause m_deathCause = DeathCause::None;
+	//DeathZoneに入った・落下死の高さより下に落ちたら死ぬ
+	bool CheckFallDeath();
 
 
 	//リザルト集計用
@@ -355,6 +425,8 @@ private:
 
 	bool m_isUltimating = false;//必殺技状態かどうか
 	bool m_isSkillInvisible = false;//スキル攻撃中にモデル(本体・羽・武器)を描画しないか//代わりにエフェクトを出す
+	bool m_isHidden = false;//演出で姿を消しているか(本体・武器)
+	bool m_isAutoWallKick = false;//壁に張り付いたら自動で蹴る
 	bool m_isKessatsuReserved = false;//スキルの終わりに血殺する
 	Vector3 m_kessatsuPos = {};//血殺の位置
 	bool m_isCameraFocusOverride = false;//カメラの注視点のYを敵の高さで上書きするか//打ち上げ(スキル0)が当たってからスキル1の間だけtrue
@@ -363,12 +435,37 @@ private:
 	const int kPlayerNeckBoneIndex = 25;//首のボーンのインデックス
 	int m_headFrame = -1;//頭のボーンのフレーム番号(通常のモデル)//見つからなければ-1で頭を向けない
 	int m_bloodWingPlayingHandle = -1;//必殺技状態の翼エフェクト(再生中)のハンドル//再生していなければ-1
+	int m_bloodWingActivateHandle = -1;//必殺技状態に入るときの演出のハンドル//再生していなければ-1
+	float m_bloodWingDelay = 0.0f;//翼を出すまでの残りフレーム//演出で血を吸い込み終わってから翼を出す
 	int m_bloodWingFrame = -1;//翼の付け根にする背中(肩甲骨の高さ)のボーン//通常のモデル用
+	int m_healEffectHandle = -1;//回復のエフェクトのハンドル//再生していなければ-1
 	std::shared_ptr<PlayerWeapon> m_weapon;//武器
 
 	int m_whiteHandle;
 
 	CharacterLook m_look;//法線マップ・遮蔽・光沢つきで描く(CharacterLookPS.hlsl)
+	PlayerSwordTrail m_swordTrail;//刀の軌跡(白い風切り)
+	PlayerSwordTrail m_footTrail[2];//足の軌跡(ジャンプの白いもや)//0が左、1が右
+	int m_calfFrame[2] = { -1, -1 };//すね
+	int m_footFrame[2] = { -1, -1 };//足首
+	int m_ballFrame[2] = { -1, -1 };//つま先
+	//ダッシュ中に肩から伸びる細い風の筋//短く出ては消え、出直すたびに場所を移る
+	struct ShoulderStrand
+	{
+		PlayerSwordTrail trail;
+		Vector3 offset;//x 外側 / y 上 / z 後ろ
+		float phase = 0.0f;//なびきの位相
+		float timer = 0.0f;//今の状態の残りフレーム
+		bool isOn = false;
+	};
+	static constexpr int kShoulderStrandNum = 5;//片方の肩の筋の数
+	ShoulderStrand m_shoulderStrand[2][kShoulderStrandNum];
+	bool m_isShoulderTrailEmitting = false;
+	int m_clavicleFrame[2] = { -1, -1 };//鎖骨
+	int m_upperarmFrame[2] = { -1, -1 };//二の腕の付け根
+	float m_shoulderSwayFrame = 0.0f;//筋をなびかせる時間
+	bool m_isTrailSamplePending = false;//Updateが進んだので、描くときに刀の位置を軌跡に足す
+	float m_trailTimeScale = 1.0f;//そのフレームのタイムスケール
 
 
 	//エフェクトマネージャー作るからいったん表示させる
@@ -431,6 +528,8 @@ private:
 	friend class PlayerStateDodge;
 	friend class PlayerStateJustDodge;
 	friend class PlayerStateResultMove;
+	friend class PlayerStateStartMovie;
+	friend class PlayerStateEndingJump;
 	friend class PlayerStateWallRun;
 	friend class PlayerStateWallKick;
 	friend class PlayerStateWallStay;
@@ -440,6 +539,8 @@ private:
 	friend class PlayerHitAirState;
 	friend class PlayerStateGuardBreakChance;
 	friend class PlayerStateGuardBreakAttack;
+	friend class PlayerStateCharge;
+	friend class PlayerStateChargeAttack;
 	friend class PlayerStateBossPartThrow;
 	friend class PlayerStateBossFinisher;
 	//武器

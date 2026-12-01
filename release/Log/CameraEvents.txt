@@ -1,4 +1,1224 @@
-frame 317 state None -> PlayerCamera
-frame 600 state PlayerCamera -> UltCamera
-frame 609 JUMP move 91 (prev 39, change 53) turn 8.7 (prev 3.6) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
-frame 610 JUMP move 0 (prev 91, change 91) turn 0.0 (prev 8.7) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 88 shake power 9.0 time 20
+frame 93 JUMP move 9 (prev 13, change 21) turn 0.0 (prev 0.0) | TitleCamera snap 0 shake 9.0 punch 0.0 timescale 1.00
+frame 843 shake power 9.0 time 20
+frame 847 JUMP move 12 (prev 9, change 21) turn 0.0 (prev 0.0) | TitleCamera snap 0 shake 9.0 punch 0.0 timescale 1.00
+frame 1507 collision snap 350 -> 115 (raw 350)
+frame 1755 state PlayerCamera -> BattleSmoothCamera
+frame 1755 JUMP move 15 (prev 26, change 26) turn 2.0 (prev 0.3) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 1843 JUMP move 22 (prev 4, change 25) turn 2.8 (prev 0.3) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 1848 JUMP move 14 (prev 36, change 22) turn 0.8 (prev 4.6) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 1864 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 1864 JUMP move 76 (prev 1, change 76) turn 12.1 (prev 0.8) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 1917 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 1917 JUMP move 19 (prev 5, change 15) turn 3.0 (prev 0.8) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 1966 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 1966 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 1967 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 1968 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 1996 state PartBrokenCameraAEnd -> PlayerCamera
+frame 1996 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2178 state PlayerCamera -> BattleSmoothCamera
+frame 2281 JUMP move 62 (prev 47, change 15) turn 7.7 (prev 5.5) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2282 JUMP move 80 (prev 62, change 20) turn 10.5 (prev 7.7) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2283 JUMP move 101 (prev 80, change 26) turn 13.6 (prev 10.5) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2284 JUMP move 118 (prev 101, change 31) turn 16.4 (prev 13.6) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2285 JUMP move 125 (prev 118, change 34) turn 17.9 (prev 16.4) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2286 JUMP move 121 (prev 125, change 35) turn 17.6 (prev 17.9) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2287 JUMP move 103 (prev 121, change 31) turn 15.7 (prev 17.6) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2288 JUMP move 78 (prev 103, change 29) turn 12.3 (prev 15.7) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2289 JUMP move 0 (prev 78, change 78) turn 0.0 (prev 12.3) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2323 JUMP move 20 (prev 0, change 20) turn 0.0 (prev 0.0) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2332 JUMP move 0 (prev 20, change 20) turn 0.0 (prev 0.0) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2352 collision snap 377 -> 354 (raw 377)
+frame 2352 JUMP move 20 (prev 7, change 24) turn 0.0 (prev 0.0) | BattleSmoothCamera snap 23 shake 0.0 punch 0.0 timescale 1.00
+frame 2353 collision snap 354 -> 345 (raw 377)
+frame 2354 collision snap 345 -> 335 (raw 377)
+frame 2355 collision snap 335 -> 327 (raw 377)
+frame 2356 collision snap 327 -> 318 (raw 377)
+frame 2357 collision snap 318 -> 311 (raw 377)
+frame 2359 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 2359 JUMP move 63 (prev 4, change 67) turn 12.1 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2412 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 2412 JUMP move 19 (prev 5, change 15) turn 3.0 (prev 0.8) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2461 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 2461 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2462 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2463 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2473 collision snap 428 -> 411 (raw 459)
+frame 2473 JUMP move 38 (prev 36, change 24) turn 4.7 (prev 4.9) | PartBrokenCameraAEnd snap 17 shake 0.0 punch 0.0 timescale 1.00
+frame 2474 collision snap 411 -> 352 (raw 462)
+frame 2474 JUMP move 66 (prev 38, change 45) turn 4.5 (prev 4.7) | PartBrokenCameraAEnd snap 59 shake 0.0 punch 0.0 timescale 1.00
+frame 2475 collision snap 352 -> 321 (raw 465)
+frame 2475 JUMP move 40 (prev 66, change 27) turn 4.4 (prev 4.5) | PartBrokenCameraAEnd snap 31 shake 0.0 punch 0.0 timescale 1.00
+frame 2476 JUMP move 24 (prev 40, change 31) turn 4.2 (prev 4.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2491 state PartBrokenCameraAEnd -> PlayerCamera
+frame 2491 JUMP move 5 (prev 24, change 23) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2542 state PlayerCamera -> PartBrokenCameraAStart
+frame 2542 JUMP move 68 (prev 12, change 68) turn 10.1 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2595 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 2595 JUMP move 16 (prev 5, change 20) turn 2.7 (prev 0.7) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2644 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 2644 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2645 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2646 JUMP move 72 (prev 92, change 27) turn 10.4 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2674 state PartBrokenCameraAEnd -> PlayerCamera
+frame 2674 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2826 state PlayerCamera -> BattleSmoothCamera
+frame 2827 state BattleSmoothCamera -> PlayerCamera
+frame 2828 JUMP move 34 (prev 0, change 34) turn 0.7 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 2855 state PlayerCamera -> BattleSmoothCamera
+frame 2887 state BattleSmoothCamera -> PlayerCamera
+frame 2900 state PlayerCamera -> BattleSmoothCamera
+frame 2900 state BattleSmoothCamera -> PlayerCamera
+frame 2926 state PlayerCamera -> BattleSmoothCamera
+frame 2926 state BattleSmoothCamera -> PlayerCamera
+frame 2946 state PlayerCamera -> BattleSmoothCamera
+frame 2946 state BattleSmoothCamera -> PlayerCamera
+frame 2958 JUMP move 14 (prev 43, change 28) turn 0.0 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3118 state PlayerCamera -> PartBrokenCameraBStart
+frame 3141 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 3141 JUMP move 75 (prev 6, change 71) turn 13.6 (prev 0.4) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3152 collision snap 359 -> 344 (raw 435)
+frame 3152 JUMP move 47 (prev 54, change 27) turn 6.4 (prev 6.8) | PartBrokenCameraB snap 15 shake 0.0 punch 0.0 timescale 1.00
+frame 3153 collision snap 344 -> 294 (raw 445)
+frame 3153 JUMP move 54 (prev 47, change 40) turn 5.9 (prev 6.4) | PartBrokenCameraB snap 50 shake 0.0 punch 0.0 timescale 1.00
+frame 3154 collision snap 294 -> 256 (raw 456)
+frame 3155 JUMP move 31 (prev 39, change 39) turn 5.0 (prev 5.5) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3171 collision snap 441 -> 414 (raw 487)
+frame 3171 JUMP move 31 (prev 11, change 29) turn 1.6 (prev 1.5) | PartBrokenCameraB snap 27 shake 0.0 punch 0.0 timescale 1.00
+frame 3172 collision snap 414 -> 381 (raw 482)
+frame 3173 collision snap 381 -> 353 (raw 477)
+frame 3174 collision snap 353 -> 331 (raw 472)
+frame 3175 collision snap 331 -> 313 (raw 467)
+frame 3176 collision snap 313 -> 299 (raw 461)
+frame 3177 collision snap 299 -> 288 (raw 456)
+frame 3178 collision snap 288 -> 281 (raw 450)
+frame 3201 state PartBrokenCameraB -> PlayerCamera
+frame 3202 collision snap 290 -> 275 (raw 354)
+frame 3202 JUMP move 27 (prev 1, change 26) turn 0.6 (prev 0.0) | PlayerCamera snap 15 shake 0.0 punch 0.0 timescale 1.00
+frame 3203 collision snap 275 -> 266 (raw 354)
+frame 3204 collision snap 266 -> 259 (raw 353)
+frame 3205 collision snap 259 -> 253 (raw 353)
+frame 3206 collision snap 253 -> 248 (raw 353)
+frame 3247 state PlayerCamera -> BattleSmoothCamera
+frame 3247 state BattleSmoothCamera -> PlayerCamera
+frame 3248 JUMP move 33 (prev 3, change 35) turn 0.4 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3264 state PlayerCamera -> PartBrokenCameraAStart
+frame 3264 JUMP move 37 (prev 10, change 40) turn 6.1 (prev 0.2) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3317 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 3317 JUMP move 19 (prev 2, change 16) turn 2.9 (prev 0.4) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3366 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 3366 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3367 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3368 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3396 state PartBrokenCameraAEnd -> PlayerCamera
+frame 3396 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3417 JUMP move 1 (prev 16, change 15) turn 0.2 (prev 2.5) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3792 state PlayerCamera -> BattleSmoothCamera
+frame 3829 state BattleSmoothCamera -> PlayerCamera
+frame 3830 JUMP move 21 (prev 0, change 21) turn 2.0 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 3974 state PlayerCamera -> BattleSmoothCamera
+frame 4044 JUMP move 24 (prev 10, change 29) turn 1.5 (prev 0.9) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4052 shake power 6.5 time 8
+frame 4053 JUMP move 13 (prev 28, change 33) turn 1.4 (prev 0.6) | BattleSmoothCamera snap 0 shake 6.5 punch 0.0 timescale 1.00
+frame 4093 state BattleSmoothCamera -> PlayerCamera
+frame 4094 JUMP move 26 (prev 0, change 26) turn 3.8 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4095 JUMP move 11 (prev 26, change 15) turn 1.6 (prev 3.8) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4362 collision snap 334 -> 304 (raw 339)
+frame 4362 JUMP move 32 (prev 7, change 31) turn 1.4 (prev 1.5) | PlayerCamera snap 30 shake 0.0 punch 0.0 timescale 1.00
+frame 4363 collision snap 304 -> 294 (raw 341)
+frame 4381 state PlayerCamera -> UltChargeCamera
+frame 4381 JUMP move 163 (prev 5, change 160) turn 26.1 (prev 0.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4382 JUMP move 147 (prev 163, change 69) turn 23.3 (prev 26.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4383 JUMP move 130 (prev 147, change 60) turn 20.6 (prev 23.3) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4384 JUMP move 112 (prev 130, change 54) turn 18.2 (prev 20.6) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4385 JUMP move 94 (prev 112, change 38) turn 16.0 (prev 18.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4386 JUMP move 77 (prev 94, change 30) turn 13.9 (prev 16.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4387 JUMP move 62 (prev 77, change 23) turn 11.8 (prev 13.9) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4388 JUMP move 48 (prev 62, change 18) turn 9.7 (prev 11.8) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4389 JUMP move 36 (prev 48, change 14) turn 7.6 (prev 9.7) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4390 JUMP move 25 (prev 36, change 12) turn 5.5 (prev 7.6) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4391 JUMP move 15 (prev 25, change 10) turn 3.3 (prev 5.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4392 JUMP move 5 (prev 15, change 10) turn 1.1 (prev 3.3) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4421 shake power 2.0 time 36
+frame 4459 JUMP move 118 (prev 1, change 118) turn 26.4 (prev 0.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 4460 JUMP move 106 (prev 118, change 50) turn 23.1 (prev 26.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 4461 JUMP move 93 (prev 106, change 38) turn 19.5 (prev 23.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 4462 JUMP move 79 (prev 93, change 28) turn 16.2 (prev 19.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 4463 JUMP move 68 (prev 79, change 20) turn 13.4 (prev 16.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 4464 JUMP move 57 (prev 68, change 15) turn 11.0 (prev 13.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 4476 state UltChargeCamera -> PlayerCamera
+frame 4519 state PlayerCamera -> UltCamera
+frame 4528 JUMP move 86 (prev 36, change 50) turn 7.5 (prev 3.0) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 4529 JUMP move 0 (prev 86, change 86) turn 0.0 (prev 7.5) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 4598 state UltCamera -> PlayerCamera
+frame 4599 JUMP move 41 (prev 0, change 41) turn 5.7 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4600 JUMP move 17 (prev 41, change 24) turn 2.0 (prev 5.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4654 state PlayerCamera -> PartBrokenCameraAStart
+frame 4654 JUMP move 67 (prev 0, change 67) turn 11.0 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4707 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 4707 JUMP move 17 (prev 5, change 21) turn 2.7 (prev 0.8) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4756 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 4756 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4757 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4758 JUMP move 72 (prev 92, change 27) turn 10.4 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 4786 state PartBrokenCameraAEnd -> PlayerCamera
+frame 4786 JUMP move 0 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5316 state PlayerCamera -> BattleSmoothCamera
+frame 5317 state BattleSmoothCamera -> PlayerCamera
+frame 5318 JUMP move 34 (prev 1, change 35) turn 0.7 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5345 state PlayerCamera -> BattleSmoothCamera
+frame 5345 state BattleSmoothCamera -> PlayerCamera
+frame 5371 state PlayerCamera -> BattleSmoothCamera
+frame 5371 state BattleSmoothCamera -> PlayerCamera
+frame 5385 state PlayerCamera -> SkillKessatuCamera
+frame 5385 JUMP move 106 (prev 0, change 106) turn 11.7 (prev 0.0) | SkillKessatuCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 5386 JUMP move 255 (prev 106, change 150) turn 36.8 (prev 11.7) | SkillKessatuCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 5387 JUMP move 0 (prev 255, change 255) turn 0.0 (prev 36.8) | SkillKessatuCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 5444 state SkillKessatuCamera -> PlayerCamera
+frame 5445 JUMP move 41 (prev 0, change 41) turn 4.7 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5446 JUMP move 17 (prev 41, change 25) turn 1.8 (prev 4.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5464 state PlayerCamera -> BattleSmoothCamera
+frame 5464 state BattleSmoothCamera -> PlayerCamera
+frame 5479 state PlayerCamera -> BattleSmoothCamera
+frame 5479 state BattleSmoothCamera -> PlayerCamera
+frame 5479 JUMP move 0 (prev 23, change 23) turn 0.0 (prev 0.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 5530 state PlayerCamera -> BattleSmoothCamera
+frame 5594 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 5594 JUMP move 97 (prev 4, change 94) turn 13.3 (prev 0.1) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5595 JUMP move 91 (prev 97, change 21) turn 12.3 (prev 13.3) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 0.30
+frame 5647 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 5647 JUMP move 19 (prev 6, change 15) turn 3.0 (prev 0.9) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5696 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 5696 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5697 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5698 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5726 state PartBrokenCameraAEnd -> PlayerCamera
+frame 5726 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5779 state PlayerCamera -> PartBrokenCameraBStart
+frame 5802 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 5802 JUMP move 73 (prev 7, change 67) turn 13.9 (prev 0.7) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5862 state PartBrokenCameraB -> PlayerCamera
+frame 5863 JUMP move 39 (prev 1, change 39) turn 0.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5864 JUMP move 16 (prev 39, change 23) turn 0.2 (prev 0.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5883 JUMP move 1 (prev 13, change 12) turn 0.2 (prev 2.2) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 5969 state PlayerCamera -> LookingNextCamera
+frame 5969 JUMP move 61 (prev 13, change 49) turn 8.6 (prev 0.0) | LookingNextCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 5970 JUMP move 62 (prev 61, change 13) turn 2.7 (prev 8.6) | LookingNextCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 6099 state LookingNextCamera -> PlayerCamera
+frame 6100 JUMP move 55 (prev 0, change 55) turn 1.5 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6101 JUMP move 20 (prev 55, change 35) turn 0.6 (prev 1.5) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6375 state PlayerCamera -> AirAssasinCameraStart
+frame 6440 state AirAssasinCameraStart -> AirAssasinCamera
+frame 6480 state AirAssasinCamera -> PlayerCamera
+frame 6480 JUMP move 40 (prev 1, change 40) turn 0.0 (prev 0.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6481 JUMP move 0 (prev 40, change 40) turn 0.0 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6559 state PlayerCamera -> UltChargeCamera
+frame 6559 JUMP move 147 (prev 9, change 146) turn 24.1 (prev 0.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6560 JUMP move 133 (prev 147, change 60) turn 21.4 (prev 24.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6561 JUMP move 116 (prev 133, change 53) turn 18.6 (prev 21.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6562 JUMP move 98 (prev 116, change 38) turn 16.0 (prev 18.6) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6563 JUMP move 82 (prev 98, change 30) turn 13.7 (prev 16.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6564 JUMP move 67 (prev 82, change 24) turn 11.6 (prev 13.7) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6599 shake power 2.0 time 36
+frame 6637 JUMP move 118 (prev 0, change 118) turn 26.4 (prev 0.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 6638 JUMP move 106 (prev 118, change 49) turn 23.1 (prev 26.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 6639 JUMP move 92 (prev 106, change 38) turn 19.5 (prev 23.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 6640 JUMP move 79 (prev 92, change 28) turn 16.2 (prev 19.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 6641 JUMP move 67 (prev 79, change 20) turn 13.4 (prev 16.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 6642 JUMP move 57 (prev 67, change 15) turn 11.0 (prev 13.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 6654 state UltChargeCamera -> PlayerCamera
+frame 6697 state PlayerCamera -> UltCamera
+frame 6706 JUMP move 99 (prev 42, change 58) turn 13.6 (prev 5.1) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 6707 JUMP move 0 (prev 99, change 99) turn 0.0 (prev 13.6) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 6776 state UltCamera -> PlayerCamera
+frame 6777 JUMP move 41 (prev 0, change 41) turn 5.7 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6778 JUMP move 17 (prev 41, change 24) turn 2.0 (prev 5.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6845 state PlayerCamera -> PartBrokenCameraBStart
+frame 6868 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 6868 JUMP move 77 (prev 9, change 69) turn 13.9 (prev 0.7) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6928 state PartBrokenCameraB -> PlayerCamera
+frame 6929 JUMP move 39 (prev 1, change 39) turn 0.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 6930 JUMP move 16 (prev 39, change 23) turn 0.2 (prev 0.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 7115 state PlayerCamera -> AirAssasinCameraStart
+frame 7180 state AirAssasinCameraStart -> AirAssasinCamera
+frame 7220 state AirAssasinCamera -> PlayerCamera
+frame 7237 JUMP move 32 (prev 3, change 29) turn 2.1 (prev 0.2) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 7240 state PlayerCamera -> BattleSmoothCamera
+frame 7240 JUMP move 10 (prev 27, change 34) turn 1.9 (prev 1.9) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 7331 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 7331 JUMP move 74 (prev 9, change 81) turn 12.1 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 7332 JUMP move 72 (prev 74, change 26) turn 11.9 (prev 12.1) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 0.30
+frame 7384 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 7384 JUMP move 19 (prev 5, change 15) turn 3.0 (prev 0.8) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 7433 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 7433 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 7434 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 7435 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 7463 state PartBrokenCameraAEnd -> PlayerCamera
+frame 7463 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 7908 state PlayerCamera -> EndingCamera
+frame 7908 JUMP move 15 (prev 0, change 15) turn 4.7 (prev 0.0) | EndingCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 9798 JUMP move 2 (prev 0, change 2) turn 3.6 (prev 0.0) | EndingCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 9857 shake power 6.0 time 12
+frame 9866 shake power 6.0 time 12
+frame 9875 shake power 6.0 time 12
+frame 9884 shake power 6.0 time 12
+frame 9893 shake power 6.0 time 12
+frame 9902 shake power 6.0 time 12
+frame 9911 shake power 6.0 time 12
+frame 9912 shake power 22.0 time 40
+frame 9913 JUMP move 14 (prev 10, change 22) turn 0.5 (prev 0.1) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9914 JUMP move 20 (prev 14, change 20) turn 0.3 (prev 0.5) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9915 JUMP move 23 (prev 20, change 39) turn 0.5 (prev 0.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9917 JUMP move 9 (prev 16, change 21) turn 0.3 (prev 0.7) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9918 JUMP move 19 (prev 9, change 23) turn 0.5 (prev 0.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9919 JUMP move 18 (prev 19, change 32) turn 0.4 (prev 0.5) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9920 JUMP move 16 (prev 18, change 33) turn 0.5 (prev 0.4) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9921 JUMP move 17 (prev 16, change 29) turn 0.8 (prev 0.5) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9922 JUMP move 19 (prev 17, change 33) turn 0.6 (prev 0.8) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9923 JUMP move 29 (prev 19, change 45) turn 0.3 (prev 0.6) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9924 JUMP move 7 (prev 29, change 26) turn 0.3 (prev 0.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9925 JUMP move 24 (prev 7, change 30) turn 0.6 (prev 0.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9926 JUMP move 16 (prev 24, change 39) turn 0.7 (prev 0.6) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9927 JUMP move 28 (prev 16, change 42) turn 1.3 (prev 0.7) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9928 JUMP move 18 (prev 28, change 45) turn 0.8 (prev 1.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9930 JUMP move 12 (prev 10, change 21) turn 0.5 (prev 0.1) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9933 JUMP move 14 (prev 7, change 20) turn 0.3 (prev 0.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9934 JUMP move 18 (prev 14, change 29) turn 0.8 (prev 0.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9935 JUMP move 1615 (prev 18, change 1629) turn 66.4 (prev 0.8) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 9936 JUMP move 14 (prev 1615, change 1622) turn 0.2 (prev 66.4) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 10008 shake power 22.0 time 40
+frame 10009 JUMP move 36 (prev 18, change 54) turn 1.0 (prev 0.5) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10010 JUMP move 12 (prev 36, change 46) turn 0.3 (prev 1.0) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10012 JUMP move 14 (prev 20, change 34) turn 0.2 (prev 0.8) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10013 JUMP move 21 (prev 14, change 28) turn 0.8 (prev 0.2) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10014 JUMP move 7 (prev 21, change 21) turn 0.4 (prev 0.8) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10015 JUMP move 18 (prev 7, change 24) turn 0.4 (prev 0.4) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10017 JUMP move 12 (prev 11, change 22) turn 0.5 (prev 0.2) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10019 JUMP move 36 (prev 21, change 55) turn 0.6 (prev 0.8) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10020 JUMP move 13 (prev 36, change 39) turn 0.2 (prev 0.6) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10021 JUMP move 35 (prev 13, change 44) turn 1.2 (prev 0.2) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10022 JUMP move 32 (prev 35, change 64) turn 0.9 (prev 1.2) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10023 JUMP move 22 (prev 32, change 52) turn 1.1 (prev 0.9) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10024 JUMP move 12 (prev 22, change 33) turn 0.0 (prev 1.1) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10025 JUMP move 16 (prev 12, change 23) turn 0.8 (prev 0.0) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10026 JUMP move 17 (prev 16, change 30) turn 0.3 (prev 0.8) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10027 JUMP move 15 (prev 17, change 32) turn 0.8 (prev 0.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10028 JUMP move 18 (prev 15, change 21) turn 0.3 (prev 0.8) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10029 JUMP move 24 (prev 18, change 39) turn 1.2 (prev 0.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10030 JUMP move 15 (prev 24, change 40) turn 0.3 (prev 1.2) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10032 JUMP move 32 (prev 20, change 51) turn 0.9 (prev 0.4) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10033 JUMP move 9 (prev 32, change 34) turn 0.6 (prev 0.9) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10034 JUMP move 13 (prev 9, change 22) turn 0.1 (prev 0.6) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10035 JUMP move 25 (prev 13, change 29) turn 0.5 (prev 0.1) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10036 JUMP move 10 (prev 25, change 35) turn 0.4 (prev 0.5) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10038 JUMP move 6 (prev 17, change 22) turn 0.1 (prev 0.9) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10040 JUMP move 26 (prev 7, change 30) turn 1.1 (prev 0.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10041 JUMP move 27 (prev 26, change 50) turn 0.7 (prev 1.1) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10042 JUMP move 14 (prev 27, change 41) turn 0.8 (prev 0.7) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10043 JUMP move 15 (prev 14, change 27) turn 0.3 (prev 0.8) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10044 JUMP move 20 (prev 15, change 35) turn 0.9 (prev 0.3) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10045 JUMP move 5 (prev 20, change 23) turn 0.1 (prev 0.9) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10049 JUMP move 14 (prev 10, change 23) turn 0.7 (prev 0.2) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10050 JUMP move 32 (prev 14, change 45) turn 0.8 (prev 0.7) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10051 JUMP move 14 (prev 32, change 45) turn 0.5 (prev 0.8) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 0.30
+frame 10054 JUMP move 14 (prev 11, change 24) turn 0.9 (prev 0.2) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 10055 JUMP move 18 (prev 14, change 31) turn 0.3 (prev 0.9) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 10059 JUMP move 10 (prev 13, change 23) turn 1.0 (prev 0.6) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 10060 JUMP move 10 (prev 10, change 21) turn 0.7 (prev 1.0) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 10061 JUMP move 20 (prev 10, change 30) turn 1.2 (prev 0.7) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 10062 JUMP move 5 (prev 20, change 24) turn 0.8 (prev 1.2) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 10065 JUMP move 18 (prev 9, change 25) turn 1.0 (prev 1.1) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 10066 JUMP move 15 (prev 18, change 33) turn 0.9 (prev 1.0) | EndingCamera snap 0 shake 22.0 punch 0.0 timescale 1.00
+frame 10107 JUMP move 1062 (prev 49, change 1022) turn 64.5 (prev 0.3) | EndingCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 10108 JUMP move 32 (prev 1062, change 1035) turn 2.3 (prev 64.5) | EndingCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 11854 state PlayerCamera -> PlayerStartMovieCutCamera
+frame 11924 JUMP move 650 (prev 9, change 647) turn 56.2 (prev 0.0) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 11925 JUMP move 0 (prev 650, change 650) turn 0.0 (prev 56.2) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 11954 JUMP move 832 (prev 0, change 832) turn 110.0 (prev 0.1) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 11955 JUMP move 0 (prev 832, change 833) turn 0.0 (prev 110.0) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 11994 JUMP move 1266 (prev 35, change 1233) turn 166.3 (prev 0.0) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 11995 JUMP move 0 (prev 1266, change 1266) turn 0.8 (prev 166.3) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 12012 shake power 12.0 time 24
+frame 12012 fov punch 8.0 deg time 24 in 2
+frame 12013 JUMP move 9 (prev 13, change 22) turn 1.3 (prev 7.6) | PlayerStartMovieCutCamera snap 0 shake 12.0 punch 8.0 timescale 1.00
+frame 12019 state PlayerStartMovieCutCamera -> PlayerStartMovieLandCamera
+frame 12019 JUMP move 17 (prev 9, change 25) turn 2.2 (prev 1.0) | PlayerStartMovieLandCamera snap 0 shake 12.0 punch 4.2 timescale 1.00
+frame 12020 JUMP move 78 (prev 17, change 67) turn 6.4 (prev 2.2) | PlayerStartMovieLandCamera snap 0 shake 12.0 punch 3.7 timescale 1.00
+frame 12021 JUMP move 9 (prev 78, change 72) turn 1.7 (prev 6.4) | PlayerStartMovieLandCamera snap 0 shake 12.0 punch 3.2 timescale 1.00
+frame 12069 state PlayerStartMovieLandCamera -> PlayerStartMovieTurnCamera
+frame 12130 state PlayerStartMovieTurnCamera -> PlayerCamera
+frame 12722 state PlayerCamera -> AirAssasinCameraStart
+frame 12787 state AirAssasinCameraStart -> AirAssasinCamera
+frame 12827 state AirAssasinCamera -> PlayerCamera
+frame 12848 JUMP move 1 (prev 3, change 3) turn 0.5 (prev 3.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 13067 state PlayerCamera -> AirAssasinCameraStart
+frame 13070 JUMP move 53 (prev 33, change 21) turn 0.5 (prev 0.6) | AirAssasinCameraStart snap 0 shake 0.0 punch 0.0 timescale 0.70
+frame 13132 state AirAssasinCameraStart -> AirAssasinCamera
+frame 13172 state AirAssasinCamera -> PlayerCamera
+frame 13224 state PlayerCamera -> BattleSmoothCamera
+frame 13288 shake power 6.5 time 8
+frame 13289 state BattleSmoothCamera -> PlayerCamera
+frame 13290 JUMP move 22 (prev 6, change 27) turn 3.1 (prev 0.8) | PlayerCamera snap 0 shake 6.5 punch 0.0 timescale 1.00
+frame 13291 JUMP move 9 (prev 22, change 17) turn 1.0 (prev 3.1) | PlayerCamera snap 0 shake 6.5 punch 0.0 timescale 1.00
+frame 13410 state PlayerCamera -> BattleSmoothCamera
+frame 13461 state BattleSmoothCamera -> PlayerCamera
+frame 13462 JUMP move 21 (prev 0, change 21) turn 2.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 13496 state PlayerCamera -> BattleSmoothCamera
+frame 13599 JUMP move 25 (prev 0, change 25) turn 0.0 (prev 0.0) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 13603 JUMP move 0 (prev 25, change 25) turn 0.0 (prev 0.0) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 13619 shake power 6.5 time 8
+frame 13620 state BattleSmoothCamera -> PlayerCamera
+frame 13621 JUMP move 23 (prev 9, change 17) turn 3.5 (prev 1.1) | PlayerCamera snap 0 shake 6.5 punch 0.0 timescale 1.00
+frame 13669 state PlayerCamera -> PartBrokenCameraBStart
+frame 13669 JUMP move 18 (prev 0, change 18) turn 2.5 (prev 0.0) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 13692 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 13692 JUMP move 71 (prev 3, change 71) turn 13.2 (prev 0.9) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 13704 collision snap 347 -> 264 (raw 435)
+frame 13704 JUMP move 76 (prev 38, change 89) turn 5.1 (prev 5.6) | PartBrokenCameraB snap 83 shake 0.0 punch 0.0 timescale 1.00
+frame 13705 collision snap 264 -> 205 (raw 444)
+frame 13705 JUMP move 51 (prev 76, change 26) turn 4.5 (prev 5.1) | PartBrokenCameraB snap 59 shake 0.0 punch 0.0 timescale 1.00
+frame 13706 collision snap 205 -> 169 (raw 453)
+frame 13706 JUMP move 27 (prev 51, change 24) turn 4.0 (prev 4.5) | PartBrokenCameraB snap 36 shake 0.0 punch 0.0 timescale 1.00
+frame 13707 collision snap 169 -> 146 (raw 463)
+frame 13708 collision snap 146 -> 131 (raw 473)
+frame 13709 collision snap 131 -> 120 (raw 483)
+frame 13710 collision snap 120 -> 112 (raw 486)
+frame 13711 collision snap 112 -> 106 (raw 488)
+frame 13752 state PartBrokenCameraB -> PlayerCamera
+frame 13753 collision snap 187 -> 169 (raw 336)
+frame 13754 collision snap 169 -> 158 (raw 338)
+frame 13755 collision snap 158 -> 150 (raw 339)
+frame 13756 collision snap 150 -> 143 (raw 340)
+frame 13757 collision snap 143 -> 137 (raw 341)
+frame 13758 collision snap 137 -> 132 (raw 342)
+frame 13824 state PlayerCamera -> PartBrokenCameraBStart
+frame 13824 JUMP move 15 (prev 9, change 17) turn 2.4 (prev 0.0) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 13847 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 13847 JUMP move 77 (prev 12, change 66) turn 14.3 (prev 1.1) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 13907 state PartBrokenCameraB -> PlayerCamera
+frame 13908 JUMP move 39 (prev 1, change 39) turn 0.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 13909 JUMP move 16 (prev 39, change 23) turn 0.2 (prev 0.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 13945 state PlayerCamera -> BattleSmoothCamera
+frame 14063 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 14063 JUMP move 75 (prev 8, change 83) turn 12.1 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 14116 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 14116 JUMP move 19 (prev 5, change 15) turn 3.0 (prev 0.8) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 14165 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 14165 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 14166 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 14167 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 14170 collision snap 403 -> 390 (raw 437)
+frame 14170 JUMP move 50 (prev 54, change 20) turn 7.0 (prev 7.7) | PartBrokenCameraAEnd snap 12 shake 0.0 punch 0.0 timescale 1.00
+frame 14195 state PartBrokenCameraAEnd -> PlayerCamera
+frame 14195 JUMP move 3 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 14350 collision snap 357 -> 293 (raw 355)
+frame 14350 JUMP move 63 (prev 9, change 62) turn 0.9 (prev 0.9) | PlayerCamera snap 64 shake 0.0 punch 0.0 timescale 1.00
+frame 14351 collision snap 293 -> 261 (raw 354)
+frame 14351 JUMP move 32 (prev 63, change 31) turn 0.9 (prev 0.9) | PlayerCamera snap 33 shake 0.0 punch 0.0 timescale 1.00
+frame 14352 JUMP move 11 (prev 32, change 33) turn 0.9 (prev 0.9) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 14362 state PlayerCamera -> EndingCamera
+frame 14362 JUMP move 38 (prev 6, change 34) turn 0.0 (prev 0.3) | EndingCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 14363 JUMP move 2 (prev 38, change 37) turn 0.1 (prev 0.0) | EndingCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 16126 state PlayerCamera -> PlayerStartMovieCutCamera
+frame 16216 JUMP move 2161 (prev 0, change 2161) turn 76.5 (prev 0.0) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 16217 JUMP move 0 (prev 2161, change 2161) turn 0.0 (prev 76.5) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 16261 JUMP move 1121 (prev 0, change 1121) turn 145.5 (prev 0.0) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 16262 JUMP move 0 (prev 1121, change 1121) turn 0.0 (prev 145.5) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 16291 JUMP move 930 (prev 0, change 930) turn 90.0 (prev 0.0) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 16292 JUMP move 0 (prev 930, change 930) turn 0.0 (prev 90.0) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 16331 JUMP move 1603 (prev 48, change 1556) turn 168.3 (prev 0.0) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 16332 JUMP move 0 (prev 1603, change 1603) turn 0.6 (prev 168.3) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 16348 JUMP move 1 (prev 1, change 0) turn 10.4 (prev 8.3) | PlayerStartMovieCutCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 16349 shake power 12.0 time 24
+frame 16349 fov punch 8.0 deg time 24 in 2
+frame 16349 JUMP move 8 (prev 1, change 8) turn 12.7 (prev 10.4) | PlayerStartMovieCutCamera snap 0 shake 12.0 punch 4.0 timescale 1.00
+frame 16350 JUMP move 19 (prev 8, change 26) turn 2.3 (prev 12.7) | PlayerStartMovieCutCamera snap 0 shake 12.0 punch 8.0 timescale 1.00
+frame 16351 JUMP move 8 (prev 19, change 26) turn 1.1 (prev 2.3) | PlayerStartMovieCutCamera snap 0 shake 12.0 punch 7.3 timescale 1.00
+frame 16353 JUMP move 14 (prev 12, change 24) turn 1.9 (prev 1.5) | PlayerStartMovieCutCamera snap 0 shake 12.0 punch 6.0 timescale 1.00
+frame 16354 JUMP move 12 (prev 14, change 26) turn 1.8 (prev 1.9) | PlayerStartMovieCutCamera snap 0 shake 12.0 punch 5.4 timescale 1.00
+frame 16355 JUMP move 15 (prev 12, change 28) turn 2.2 (prev 1.8) | PlayerStartMovieCutCamera snap 0 shake 12.0 punch 4.8 timescale 1.00
+frame 16356 state PlayerStartMovieCutCamera -> PlayerStartMovieLandCamera
+frame 16356 JUMP move 1 (prev 15, change 16) turn 0.2 (prev 2.2) | PlayerStartMovieLandCamera snap 0 shake 12.0 punch 4.2 timescale 1.00
+frame 16357 JUMP move 82 (prev 1, change 83) turn 7.8 (prev 0.2) | PlayerStartMovieLandCamera snap 0 shake 12.0 punch 3.7 timescale 1.00
+frame 16358 JUMP move 6 (prev 82, change 84) turn 1.1 (prev 7.8) | PlayerStartMovieLandCamera snap 0 shake 12.0 punch 3.2 timescale 1.00
+frame 16406 state PlayerStartMovieLandCamera -> PlayerStartMovieTurnCamera
+frame 16467 state PlayerStartMovieTurnCamera -> PlayerCamera
+frame 17276 state PlayerCamera -> AssasinCameraStart
+frame 17305 state AssasinCameraStart -> AssasinCamera
+frame 17305 JUMP move 71 (prev 1, change 71) turn 13.2 (prev 0.1) | AssasinCamera snap 0 shake 0.0 punch 0.0 timescale 0.70
+frame 17308 collision snap 304 -> 195 (raw 328)
+frame 17308 JUMP move 120 (prev 63, change 122) turn 10.1 (prev 11.1) | AssasinCamera snap 109 shake 0.0 punch 0.0 timescale 0.70
+frame 17309 JUMP move 38 (prev 120, change 105) turn 9.3 (prev 10.1) | AssasinCamera snap 0 shake 0.0 punch 0.0 timescale 0.70
+frame 17328 JUMP move 11 (prev 10, change 3) turn 3.1 (prev 0.7) | AssasinCamera snap 0 shake 0.0 punch 0.0 timescale 0.70
+frame 17335 collision snap 327 -> 170 (raw 354)
+frame 17335 JUMP move 159 (prev 8, change 160) turn 3.1 (prev 3.3) | AssasinCamera snap 157 shake 0.0 punch 0.0 timescale 0.70
+frame 17336 JUMP move 6 (prev 159, change 161) turn 1.7 (prev 3.1) | AssasinCamera snap 0 shake 0.0 punch 0.0 timescale 0.70
+frame 17376 state AssasinCamera -> PlayerCamera
+frame 17377 JUMP move 14 (prev 0, change 14) turn 2.5 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17397 JUMP move 2 (prev 11, change 12) turn 0.4 (prev 2.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17517 state PlayerCamera -> BattleSmoothCamera
+frame 17546 state BattleSmoothCamera -> SkillKessatuCamera
+frame 17546 JUMP move 87 (prev 3, change 84) turn 4.7 (prev 0.3) | SkillKessatuCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 17547 JUMP move 210 (prev 87, change 123) turn 16.4 (prev 4.7) | SkillKessatuCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 17548 JUMP move 0 (prev 210, change 210) turn 0.0 (prev 16.4) | SkillKessatuCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 17605 state SkillKessatuCamera -> PlayerCamera
+frame 17606 JUMP move 41 (prev 0, change 41) turn 4.7 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17607 JUMP move 17 (prev 41, change 24) turn 1.8 (prev 4.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17620 state PlayerCamera -> PartBrokenCameraAStart
+frame 17620 JUMP move 53 (prev 6, change 51) turn 9.4 (prev 0.5) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17673 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 17673 JUMP move 17 (prev 6, change 21) turn 2.7 (prev 0.9) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17722 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 17722 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17723 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17724 JUMP move 72 (prev 92, change 27) turn 10.4 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17752 state PartBrokenCameraAEnd -> PlayerCamera
+frame 17752 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17817 state PlayerCamera -> PartBrokenCameraBStart
+frame 17840 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 17840 JUMP move 75 (prev 7, change 69) turn 13.8 (prev 0.5) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17900 state PartBrokenCameraB -> PlayerCamera
+frame 17901 JUMP move 39 (prev 1, change 39) turn 0.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17902 JUMP move 16 (prev 39, change 23) turn 0.2 (prev 0.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 17921 JUMP move 1 (prev 14, change 13) turn 0.2 (prev 2.3) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 18139 collision snap 394 -> 140 (raw 400)
+frame 18139 JUMP move 260 (prev 12, change 253) turn 0.6 (prev 0.8) | PlayerCamera snap 254 shake 0.0 punch 0.0 timescale 1.00
+frame 18140 collision snap 140 -> 115 (raw 397)
+frame 18140 JUMP move 31 (prev 260, change 230) turn 0.5 (prev 0.6) | PlayerCamera snap 25 shake 0.0 punch 0.0 timescale 1.00
+frame 18141 JUMP move 8 (prev 31, change 26) turn 0.4 (prev 0.5) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 18146 JUMP move 28 (prev 6, change 26) turn 0.3 (prev 0.2) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 18545 collision snap 341 -> 318 (raw 338)
+frame 18729 collision snap 271 -> 265 (raw 345)
+frame 18730 collision snap 265 -> 258 (raw 344)
+frame 18731 collision snap 258 -> 250 (raw 341)
+frame 18732 collision snap 250 -> 240 (raw 339)
+frame 18733 collision snap 240 -> 229 (raw 336)
+frame 18734 collision snap 229 -> 217 (raw 334)
+frame 18735 collision snap 217 -> 205 (raw 330)
+frame 18736 collision snap 205 -> 193 (raw 328)
+frame 18737 collision snap 193 -> 182 (raw 326)
+frame 18738 collision snap 182 -> 172 (raw 324)
+frame 18739 collision snap 172 -> 164 (raw 324)
+frame 18740 collision snap 164 -> 157 (raw 324)
+frame 18741 collision snap 157 -> 151 (raw 324)
+frame 18993 state PlayerCamera -> AssasinCameraStart
+frame 18993 JUMP move 15 (prev 9, change 16) turn 2.5 (prev 0.2) | AssasinCameraStart snap 0 shake 0.0 punch 0.0 timescale 0.70
+frame 19001 collision snap 307 -> 171 (raw 303)
+frame 19001 JUMP move 163 (prev 37, change 132) turn 2.6 (prev 2.7) | AssasinCameraStart snap 136 shake 0.0 punch 0.0 timescale 0.70
+frame 19002 JUMP move 29 (prev 163, change 137) turn 2.6 (prev 2.6) | AssasinCameraStart snap 0 shake 0.0 punch 0.0 timescale 0.70
+frame 19022 state AssasinCameraStart -> AssasinCamera
+frame 19022 JUMP move 66 (prev 2, change 65) turn 13.2 (prev 0.2) | AssasinCamera snap 0 shake 0.0 punch 0.0 timescale 0.70
+frame 19030 collision snap 300 -> 268 (raw 338)
+frame 19030 JUMP move 49 (prev 46, change 34) turn 7.0 (prev 7.5) | AssasinCamera snap 32 shake 0.0 punch 0.0 timescale 0.70
+frame 19031 collision snap 268 -> 244 (raw 338)
+frame 19032 collision snap 244 -> 226 (raw 337)
+frame 19033 collision snap 226 -> 213 (raw 336)
+frame 19034 collision snap 213 -> 203 (raw 336)
+frame 19035 collision snap 203 -> 194 (raw 335)
+frame 19036 collision snap 194 -> 187 (raw 336)
+frame 19037 collision snap 187 -> 181 (raw 336)
+frame 19038 collision snap 181 -> 176 (raw 337)
+frame 19041 collision snap 166 -> 161 (raw 339)
+frame 19042 collision snap 161 -> 156 (raw 339)
+frame 19044 collision snap 152 -> 146 (raw 316)
+frame 19045 collision snap 146 -> 139 (raw 312)
+frame 19045 JUMP move 9 (prev 1, change 9) turn 3.3 (prev 0.7) | AssasinCamera snap 7 shake 0.0 punch 0.0 timescale 0.70
+frame 19046 collision snap 139 -> 133 (raw 309)
+frame 19047 collision snap 133 -> 126 (raw 306)
+frame 19093 state AssasinCamera -> PlayerCamera
+frame 19094 JUMP move 17 (prev 0, change 17) turn 2.5 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19114 JUMP move 4 (prev 9, change 11) turn 0.4 (prev 2.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19146 state PlayerCamera -> BattleSmoothCamera
+frame 19146 JUMP move 13 (prev 21, change 24) turn 1.9 (prev 0.3) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19254 state BattleSmoothCamera -> PlayerCamera
+frame 19255 JUMP move 27 (prev 0, change 27) turn 3.8 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19256 JUMP move 13 (prev 27, change 15) turn 1.7 (prev 3.8) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19307 state PlayerCamera -> UltChargeCamera
+frame 19307 JUMP move 139 (prev 3, change 140) turn 25.4 (prev 0.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19308 JUMP move 129 (prev 139, change 67) turn 23.5 (prev 25.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19309 JUMP move 114 (prev 129, change 50) turn 21.1 (prev 23.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19310 collision snap 298 -> 194 (raw 290)
+frame 19310 JUMP move 133 (prev 114, change 135) turn 18.5 (prev 21.1) | UltChargeCamera snap 104 shake 0.0 punch 0.0 timescale 1.00
+frame 19311 JUMP move 58 (prev 133, change 92) turn 16.0 (prev 18.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19312 JUMP move 50 (prev 58, change 12) turn 13.6 (prev 16.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19313 JUMP move 44 (prev 50, change 10) turn 11.4 (prev 13.6) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19314 JUMP move 36 (prev 44, change 10) turn 9.2 (prev 11.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19315 JUMP move 28 (prev 36, change 9) turn 7.1 (prev 9.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19316 JUMP move 21 (prev 28, change 8) turn 5.1 (prev 7.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19317 JUMP move 13 (prev 21, change 8) turn 3.0 (prev 5.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19318 JUMP move 5 (prev 13, change 8) turn 1.0 (prev 3.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19347 shake power 2.0 time 36
+frame 19385 collision snap 266 -> 179 (raw 268)
+frame 19385 JUMP move 133 (prev 0, change 133) turn 26.3 (prev 0.0) | UltChargeCamera snap 87 shake 0.0 punch 0.0 timescale 0.20
+frame 19386 collision snap 179 -> 165 (raw 275)
+frame 19386 JUMP move 71 (prev 133, change 62) turn 23.0 (prev 26.3) | UltChargeCamera snap 14 shake 0.0 punch 0.0 timescale 0.20
+frame 19387 JUMP move 60 (prev 71, change 11) turn 19.4 (prev 23.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 19388 JUMP move 55 (prev 60, change 16) turn 16.1 (prev 19.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 19389 JUMP move 50 (prev 55, change 12) turn 13.3 (prev 16.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 19390 JUMP move 45 (prev 50, change 10) turn 11.0 (prev 13.3) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 19402 state UltChargeCamera -> PlayerCamera
+frame 19445 state PlayerCamera -> UltCamera
+frame 19454 JUMP move 100 (prev 43, change 58) turn 13.6 (prev 5.3) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 19455 JUMP move 0 (prev 100, change 100) turn 0.0 (prev 13.6) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 19524 state UltCamera -> PlayerCamera
+frame 19525 JUMP move 41 (prev 0, change 41) turn 5.7 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19526 JUMP move 17 (prev 41, change 24) turn 2.0 (prev 5.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19586 state PlayerCamera -> PartBrokenCameraBStart
+frame 19586 JUMP move 18 (prev 10, change 19) turn 2.8 (prev 0.2) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19606 collision snap 282 -> 265 (raw 290)
+frame 19607 collision snap 265 -> 258 (raw 292)
+frame 19608 collision snap 258 -> 252 (raw 293)
+frame 19609 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 19609 JUMP move 65 (prev 12, change 57) turn 14.0 (prev 1.1) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19669 state PartBrokenCameraB -> PlayerCamera
+frame 19670 JUMP move 39 (prev 1, change 39) turn 0.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19671 JUMP move 16 (prev 39, change 23) turn 0.2 (prev 0.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19741 state PlayerCamera -> PartBrokenCameraBStart
+frame 19741 JUMP move 25 (prev 0, change 25) turn 3.2 (prev 0.0) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19764 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 19764 JUMP move 68 (prev 7, change 62) turn 13.8 (prev 1.1) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19779 collision snap 379 -> 280 (raw 480)
+frame 19779 JUMP move 90 (prev 42, change 109) turn 4.5 (prev 5.0) | PartBrokenCameraB snap 99 shake 0.0 punch 0.0 timescale 1.00
+frame 19780 collision snap 280 -> 202 (raw 493)
+frame 19780 JUMP move 67 (prev 90, change 25) turn 3.9 (prev 4.5) | PartBrokenCameraB snap 78 shake 0.0 punch 0.0 timescale 1.00
+frame 19781 collision snap 202 -> 190 (raw 506)
+frame 19781 JUMP move 12 (prev 67, change 65) turn 3.3 (prev 3.9) | PartBrokenCameraB snap 13 shake 0.0 punch 0.0 timescale 1.00
+frame 19824 state PartBrokenCameraB -> PlayerCamera
+frame 19825 collision snap 331 -> 277 (raw 354)
+frame 19825 JUMP move 24 (prev 0, change 24) turn 0.6 (prev 0.0) | PlayerCamera snap 55 shake 0.0 punch 0.0 timescale 1.00
+frame 19826 collision snap 277 -> 253 (raw 354)
+frame 19827 collision snap 253 -> 235 (raw 353)
+frame 19828 collision snap 235 -> 219 (raw 353)
+frame 19829 collision snap 219 -> 205 (raw 353)
+frame 19830 collision snap 205 -> 193 (raw 352)
+frame 19831 collision snap 193 -> 181 (raw 352)
+frame 19832 collision snap 181 -> 171 (raw 352)
+frame 19833 collision snap 171 -> 161 (raw 352)
+frame 19834 collision snap 161 -> 151 (raw 352)
+frame 19835 collision snap 151 -> 142 (raw 351)
+frame 19836 collision snap 142 -> 134 (raw 351)
+frame 19837 collision snap 134 -> 125 (raw 351)
+frame 19838 collision snap 125 -> 117 (raw 351)
+frame 19839 collision snap 117 -> 110 (raw 351)
+frame 19840 collision snap 110 -> 102 (raw 351)
+frame 19841 collision snap 102 -> 95 (raw 350)
+frame 19842 collision snap 95 -> 88 (raw 350)
+frame 19843 collision snap 88 -> 81 (raw 350)
+frame 19844 collision snap 81 -> 75 (raw 350)
+frame 19870 state PlayerCamera -> PartBrokenCameraBStart
+frame 19870 JUMP move 13 (prev 7, change 17) turn 2.8 (prev 0.7) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19893 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 19893 JUMP move 74 (prev 10, change 64) turn 14.2 (prev 1.1) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 19907 collision snap 376 -> 327 (raw 468)
+frame 19907 JUMP move 49 (prev 46, change 58) turn 5.1 (prev 5.6) | PartBrokenCameraB snap 48 shake 0.0 punch 0.0 timescale 1.00
+frame 19908 collision snap 327 -> 263 (raw 480)
+frame 19908 JUMP move 57 (prev 49, change 23) turn 4.5 (prev 5.1) | PartBrokenCameraB snap 65 shake 0.0 punch 0.0 timescale 1.00
+frame 19909 collision snap 263 -> 219 (raw 493)
+frame 19909 JUMP move 35 (prev 57, change 22) turn 3.9 (prev 4.5) | PartBrokenCameraB snap 44 shake 0.0 punch 0.0 timescale 1.00
+frame 19910 collision snap 219 -> 187 (raw 506)
+frame 19911 collision snap 187 -> 174 (raw 508)
+frame 19912 collision snap 174 -> 165 (raw 510)
+frame 19913 collision snap 165 -> 159 (raw 512)
+frame 19953 state PartBrokenCameraB -> PlayerCamera
+frame 19954 collision snap 274 -> 233 (raw 356)
+frame 19955 collision snap 233 -> 211 (raw 355)
+frame 19956 collision snap 211 -> 192 (raw 354)
+frame 19957 collision snap 192 -> 175 (raw 354)
+frame 19958 collision snap 175 -> 159 (raw 353)
+frame 19959 collision snap 159 -> 145 (raw 352)
+frame 19960 collision snap 145 -> 132 (raw 351)
+frame 19961 collision snap 132 -> 120 (raw 351)
+frame 19962 collision snap 120 -> 109 (raw 350)
+frame 19963 collision snap 109 -> 99 (raw 349)
+frame 19964 collision snap 99 -> 90 (raw 349)
+frame 19965 collision snap 90 -> 82 (raw 348)
+frame 19966 collision snap 82 -> 74 (raw 348)
+frame 19967 collision snap 74 -> 67 (raw 347)
+frame 19968 collision snap 67 -> 61 (raw 347)
+frame 19969 collision snap 61 -> 55 (raw 347)
+frame 19970 collision snap 55 -> 50 (raw 348)
+frame 19974 JUMP move 0 (prev 1, change 1) turn 0.2 (prev 2.4) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 20112 collision snap 399 -> 350 (raw 407)
+frame 20112 JUMP move 67 (prev 20, change 50) turn 0.9 (prev 0.9) | PlayerCamera snap 49 shake 0.0 punch 0.0 timescale 1.00
+frame 20113 JUMP move 20 (prev 67, change 50) turn 0.7 (prev 0.9) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 20175 collision snap 418 -> 222 (raw 414)
+frame 20175 JUMP move 205 (prev 17, change 192) turn 0.7 (prev 0.6) | PlayerCamera snap 196 shake 0.0 punch 0.0 timescale 1.00
+frame 20176 JUMP move 13 (prev 205, change 196) turn 0.7 (prev 0.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 20743 state PlayerCamera -> BattleSmoothCamera
+frame 20839 state BattleSmoothCamera -> PlayerCamera
+frame 20840 JUMP move 28 (prev 0, change 28) turn 3.8 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 20841 JUMP move 15 (prev 28, change 15) turn 1.7 (prev 3.8) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21040 state PlayerCamera -> BattleSmoothCamera
+frame 21096 collision snap 383 -> 358 (raw 383)
+frame 21096 JUMP move 25 (prev 7, change 25) turn 0.9 (prev 0.9) | BattleSmoothCamera snap 25 shake 0.0 punch 0.0 timescale 1.00
+frame 21097 collision snap 358 -> 350 (raw 382)
+frame 21098 collision snap 350 -> 342 (raw 382)
+frame 21099 collision snap 342 -> 335 (raw 382)
+frame 21100 collision snap 335 -> 327 (raw 382)
+frame 21101 collision snap 327 -> 321 (raw 381)
+frame 21103 state BattleSmoothCamera -> PlayerCamera
+frame 21104 collision snap 322 -> 309 (raw 373)
+frame 21104 JUMP move 13 (prev 1, change 13) turn 2.6 (prev 0.0) | PlayerCamera snap 12 shake 0.0 punch 0.0 timescale 1.00
+frame 21105 collision snap 309 -> 303 (raw 369)
+frame 21106 collision snap 303 -> 297 (raw 367)
+frame 21224 state PlayerCamera -> BattleSmoothCamera
+frame 21304 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 21304 JUMP move 79 (prev 4, change 76) turn 12.4 (prev 0.4) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21357 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 21357 JUMP move 19 (prev 6, change 15) turn 3.0 (prev 0.9) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21406 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 21406 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21407 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21408 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21436 state PartBrokenCameraAEnd -> PlayerCamera
+frame 21436 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21466 state PlayerCamera -> PartBrokenCameraBStart
+frame 21466 JUMP move 41 (prev 1, change 41) turn 1.9 (prev 0.4) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21472 JUMP move 28 (prev 31, change 5) turn 9.6 (prev 7.0) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21473 JUMP move 27 (prev 28, change 4) turn 13.2 (prev 9.6) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21474 JUMP move 26 (prev 27, change 3) turn 16.9 (prev 13.2) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21477 JUMP move 21 (prev 25, change 5) turn 12.9 (prev 16.6) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21478 JUMP move 17 (prev 21, change 5) turn 9.3 (prev 12.9) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21479 JUMP move 13 (prev 17, change 4) turn 6.7 (prev 9.3) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21489 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 21489 JUMP move 47 (prev 9, change 43) turn 13.6 (prev 0.8) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21549 state PartBrokenCameraB -> PlayerCamera
+frame 21550 JUMP move 39 (prev 1, change 39) turn 0.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21551 JUMP move 16 (prev 39, change 23) turn 0.2 (prev 0.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21671 state PlayerCamera -> BattleSmoothCamera
+frame 21672 state BattleSmoothCamera -> PlayerCamera
+frame 21673 JUMP move 25 (prev 1, change 26) turn 0.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21700 state PlayerCamera -> BattleSmoothCamera
+frame 21732 state BattleSmoothCamera -> PlayerCamera
+frame 21745 state PlayerCamera -> BattleSmoothCamera
+frame 21745 state BattleSmoothCamera -> PlayerCamera
+frame 21771 state PlayerCamera -> BattleSmoothCamera
+frame 21771 state BattleSmoothCamera -> PlayerCamera
+frame 21791 state PlayerCamera -> BattleSmoothCamera
+frame 21791 state BattleSmoothCamera -> PlayerCamera
+frame 21803 JUMP move 14 (prev 43, change 28) turn 0.0 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21850 state PlayerCamera -> BattleSmoothCamera
+frame 21952 JUMP move 0 (prev 20, change 20) turn 0.0 (prev 0.0) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 21964 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 21964 JUMP move 35 (prev 9, change 43) turn 5.9 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22017 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 22017 JUMP move 17 (prev 3, change 19) turn 2.7 (prev 0.4) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22066 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 22066 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22067 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22068 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22096 state PartBrokenCameraAEnd -> PlayerCamera
+frame 22096 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22125 state PlayerCamera -> BattleSmoothCamera
+frame 22125 JUMP move 25 (prev 14, change 31) turn 4.3 (prev 1.2) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22142 state BattleSmoothCamera -> PlayerCamera
+frame 22143 JUMP move 28 (prev 0, change 28) turn 1.2 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22147 state PlayerCamera -> BattleSmoothCamera
+frame 22147 JUMP move 24 (prev 16, change 31) turn 4.1 (prev 0.6) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22241 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 22241 JUMP move 34 (prev 9, change 41) turn 5.9 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22294 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 22294 JUMP move 17 (prev 3, change 19) turn 2.7 (prev 0.4) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22343 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 22343 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22344 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22345 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22369 collision snap 463 -> 444 (raw 494)
+frame 22370 collision snap 444 -> 429 (raw 496)
+frame 22371 collision snap 429 -> 416 (raw 498)
+frame 22372 collision snap 416 -> 405 (raw 500)
+frame 22373 state PartBrokenCameraAEnd -> PlayerCamera
+frame 22373 JUMP move 0 (prev 24, change 24) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22406 state PlayerCamera -> PartBrokenCameraAStart
+frame 22406 JUMP move 77 (prev 0, change 77) turn 12.7 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22459 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 22459 JUMP move 17 (prev 6, change 21) turn 2.7 (prev 0.9) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22508 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 22508 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22509 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22510 JUMP move 72 (prev 92, change 27) turn 10.4 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22525 collision snap 443 -> 435 (raw 473)
+frame 22526 collision snap 435 -> 422 (raw 475)
+frame 22527 collision snap 422 -> 412 (raw 478)
+frame 22528 collision snap 412 -> 404 (raw 480)
+frame 22529 collision snap 404 -> 399 (raw 483)
+frame 22538 state PartBrokenCameraAEnd -> PlayerCamera
+frame 22538 JUMP move 2 (prev 21, change 21) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 22709 collision snap 398 -> 228 (raw 398)
+frame 22709 JUMP move 181 (prev 11, change 170) turn 0.7 (prev 0.7) | PlayerCamera snap 170 shake 0.0 punch 0.0 timescale 1.00
+frame 22710 JUMP move 12 (prev 181, change 171) turn 0.7 (prev 0.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 23134 collision snap 410 -> 332 (raw 409)
+frame 23134 JUMP move 90 (prev 16, change 77) turn 1.3 (prev 1.2) | PlayerCamera snap 77 shake 0.0 punch 0.0 timescale 1.00
+frame 23135 JUMP move 13 (prev 90, change 78) turn 1.3 (prev 1.3) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 23618 state PlayerCamera -> AirAssasinCameraStart
+frame 23683 state AirAssasinCameraStart -> AirAssasinCamera
+frame 23723 state AirAssasinCamera -> PlayerCamera
+frame 23787 state PlayerCamera -> BattleSmoothCamera
+frame 23932 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 23932 JUMP move 75 (prev 0, change 75) turn 12.1 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 23944 collision snap 330 -> 297 (raw 334)
+frame 23944 JUMP move 51 (prev 43, change 39) turn 7.0 (prev 7.5) | PartBrokenCameraAStart snap 33 shake 0.0 punch 0.0 timescale 0.59
+frame 23945 JUMP move 34 (prev 51, change 31) turn 6.5 (prev 7.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 0.62
+frame 23985 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 23985 JUMP move 19 (prev 5, change 15) turn 3.0 (prev 0.8) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24034 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 24034 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24035 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24036 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24064 state PartBrokenCameraAEnd -> PlayerCamera
+frame 24064 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24152 state PlayerCamera -> BattleSmoothCamera
+frame 24152 JUMP move 13 (prev 22, change 25) turn 2.1 (prev 0.4) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24255 JUMP move 56 (prev 38, change 18) turn 9.3 (prev 6.7) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24256 JUMP move 78 (prev 56, change 24) turn 12.4 (prev 9.3) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24257 JUMP move 100 (prev 78, change 29) turn 15.4 (prev 12.4) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24258 JUMP move 117 (prev 100, change 33) turn 17.5 (prev 15.4) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24259 JUMP move 123 (prev 117, change 35) turn 17.9 (prev 17.5) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24260 JUMP move 120 (prev 123, change 33) turn 16.6 (prev 17.9) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24261 JUMP move 105 (prev 120, change 30) turn 13.5 (prev 16.6) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24262 JUMP move 86 (prev 105, change 25) turn 10.2 (prev 13.5) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24263 JUMP move 0 (prev 86, change 86) turn 0.0 (prev 10.2) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24300 state BattleSmoothCamera -> PartBrokenCameraBStart
+frame 24323 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 24323 JUMP move 72 (prev 2, change 73) turn 13.2 (prev 0.4) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24383 state PartBrokenCameraB -> PlayerCamera
+frame 24384 JUMP move 39 (prev 1, change 39) turn 0.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24385 JUMP move 16 (prev 39, change 23) turn 0.2 (prev 0.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24515 state PlayerCamera -> BattleSmoothCamera
+frame 24515 JUMP move 15 (prev 25, change 26) turn 2.1 (prev 0.2) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24540 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 24540 JUMP move 71 (prev 4, change 74) turn 10.0 (prev 0.4) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24593 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 24593 JUMP move 17 (prev 4, change 20) turn 2.7 (prev 0.5) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24642 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 24642 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24643 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24644 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24672 state PartBrokenCameraAEnd -> PlayerCamera
+frame 24672 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24743 state PlayerCamera -> BattleSmoothCamera
+frame 24817 state BattleSmoothCamera -> PlayerCamera
+frame 24818 JUMP move 22 (prev 0, change 22) turn 3.4 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24873 state PlayerCamera -> PartBrokenCameraBStart
+frame 24873 JUMP move 23 (prev 9, change 23) turn 3.2 (prev 0.7) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24896 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 24896 JUMP move 65 (prev 10, change 55) turn 14.2 (prev 1.4) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24906 collision snap 321 -> 238 (raw 425)
+frame 24906 JUMP move 84 (prev 53, change 91) turn 6.9 (prev 7.3) | PartBrokenCameraB snap 84 shake 0.0 punch 0.0 timescale 1.00
+frame 24907 JUMP move 37 (prev 84, change 81) turn 6.5 (prev 6.9) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 24930 collision snap 458 -> 311 (raw 467)
+frame 24930 JUMP move 149 (prev 13, change 149) turn 1.5 (prev 1.6) | PartBrokenCameraB snap 147 shake 0.0 punch 0.0 timescale 1.00
+frame 24931 collision snap 311 -> 301 (raw 461)
+frame 24931 JUMP move 14 (prev 149, change 137) turn 1.3 (prev 1.5) | PartBrokenCameraB snap 10 shake 0.0 punch 0.0 timescale 1.00
+frame 24932 collision snap 301 -> 294 (raw 456)
+frame 24933 collision snap 294 -> 289 (raw 450)
+frame 24956 state PartBrokenCameraB -> PlayerCamera
+frame 24957 collision snap 297 -> 278 (raw 354)
+frame 24957 JUMP move 23 (prev 1, change 23) turn 0.6 (prev 0.0) | PlayerCamera snap 19 shake 0.0 punch 0.0 timescale 1.00
+frame 24958 collision snap 278 -> 268 (raw 354)
+frame 24959 collision snap 268 -> 260 (raw 353)
+frame 24960 collision snap 260 -> 253 (raw 353)
+frame 24961 collision snap 253 -> 247 (raw 353)
+frame 24962 collision snap 247 -> 242 (raw 352)
+frame 25228 collision snap 425 -> 398 (raw 425)
+frame 25228 JUMP move 45 (prev 20, change 27) turn 0.6 (prev 0.8) | PlayerCamera snap 27 shake 0.0 punch 0.0 timescale 1.00
+frame 25229 JUMP move 21 (prev 45, change 27) turn 0.5 (prev 0.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 25404 state PlayerCamera -> AirAssasinCameraStart
+frame 25469 state AirAssasinCameraStart -> AirAssasinCamera
+frame 25509 state AirAssasinCamera -> PlayerCamera
+frame 25530 JUMP move 2 (prev 33, change 31) turn 0.3 (prev 0.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 25558 collision snap 329 -> 286 (raw 330)
+frame 25558 JUMP move 44 (prev 14, change 43) turn 1.7 (prev 1.7) | PlayerCamera snap 43 shake 0.0 punch 0.0 timescale 1.00
+frame 25559 collision snap 286 -> 230 (raw 330)
+frame 25560 collision snap 230 -> 192 (raw 330)
+frame 25561 collision snap 192 -> 164 (raw 331)
+frame 25562 collision snap 164 -> 143 (raw 331)
+frame 25563 collision snap 143 -> 126 (raw 332)
+frame 25564 collision snap 126 -> 113 (raw 332)
+frame 25565 collision snap 113 -> 102 (raw 333)
+frame 25566 collision snap 102 -> 93 (raw 333)
+frame 25567 collision snap 93 -> 85 (raw 334)
+frame 25568 collision snap 85 -> 78 (raw 334)
+frame 25569 collision snap 78 -> 73 (raw 334)
+frame 25570 collision snap 73 -> 68 (raw 335)
+frame 25828 state PlayerCamera -> BattleSmoothCamera
+frame 25828 JUMP move 15 (prev 24, change 24) turn 2.0 (prev 0.7) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 25882 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 25882 JUMP move 52 (prev 5, change 48) turn 7.2 (prev 0.4) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 25935 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 25935 JUMP move 17 (prev 3, change 19) turn 2.7 (prev 0.5) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 25984 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 25984 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 25985 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 25986 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26000 collision snap 437 -> 422 (raw 470)
+frame 26014 state PartBrokenCameraAEnd -> PlayerCamera
+frame 26014 JUMP move 3 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26168 state PlayerCamera -> UltChargeCamera
+frame 26168 JUMP move 195 (prev 10, change 194) turn 30.9 (prev 0.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26169 JUMP move 175 (prev 195, change 103) turn 27.3 (prev 30.9) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26170 JUMP move 150 (prev 175, change 77) turn 23.5 (prev 27.3) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26171 JUMP move 126 (prev 150, change 59) turn 20.2 (prev 23.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26172 JUMP move 105 (prev 126, change 46) turn 17.3 (prev 20.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26173 JUMP move 85 (prev 105, change 35) turn 14.7 (prev 17.3) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26174 JUMP move 68 (prev 85, change 27) turn 12.4 (prev 14.7) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26175 JUMP move 53 (prev 68, change 20) turn 10.2 (prev 12.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26176 JUMP move 39 (prev 53, change 16) turn 8.0 (prev 10.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26177 JUMP move 27 (prev 39, change 13) turn 5.7 (prev 8.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26178 JUMP move 16 (prev 27, change 11) turn 3.4 (prev 5.7) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26179 JUMP move 5 (prev 16, change 11) turn 1.1 (prev 3.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26208 shake power 2.0 time 36
+frame 26246 JUMP move 118 (prev 0, change 118) turn 26.3 (prev 0.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 26247 JUMP move 106 (prev 118, change 49) turn 23.1 (prev 26.3) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 26248 JUMP move 92 (prev 106, change 38) turn 19.4 (prev 23.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 26249 JUMP move 79 (prev 92, change 28) turn 16.1 (prev 19.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 26250 JUMP move 67 (prev 79, change 20) turn 13.3 (prev 16.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 26251 JUMP move 57 (prev 67, change 15) turn 11.0 (prev 13.3) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 26263 state UltChargeCamera -> PlayerCamera
+frame 26306 state PlayerCamera -> UltCamera
+frame 26315 JUMP move 87 (prev 37, change 51) turn 7.0 (prev 2.9) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 26316 JUMP move 0 (prev 87, change 87) turn 0.0 (prev 7.0) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 26385 state UltCamera -> PlayerCamera
+frame 26386 JUMP move 41 (prev 0, change 41) turn 5.7 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26387 JUMP move 17 (prev 41, change 24) turn 2.0 (prev 5.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26463 state PlayerCamera -> BattleSmoothCamera
+frame 26474 state BattleSmoothCamera -> PlayerCamera
+frame 26599 state PlayerCamera -> BattleSmoothCamera
+frame 26729 state BattleSmoothCamera -> PlayerCamera
+frame 26730 JUMP move 26 (prev 0, change 26) turn 3.8 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26731 JUMP move 11 (prev 26, change 15) turn 1.6 (prev 3.8) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26779 state PlayerCamera -> BattleSmoothCamera
+frame 26831 JUMP move 46 (prev 30, change 16) turn 9.6 (prev 6.6) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26832 JUMP move 69 (prev 46, change 24) turn 13.8 (prev 9.6) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26833 JUMP move 93 (prev 69, change 31) turn 17.7 (prev 13.8) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26834 JUMP move 93 (prev 93, change 25) turn 17.0 (prev 17.7) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26835 JUMP move 77 (prev 93, change 24) turn 13.1 (prev 17.0) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26836 JUMP move 448 (prev 77, change 429) turn 106.6 (prev 13.1) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26837 JUMP move 58 (prev 448, change 403) turn 13.6 (prev 106.6) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26838 JUMP move 43 (prev 58, change 15) turn 8.8 (prev 13.6) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26839 JUMP move 11 (prev 43, change 48) turn 2.7 (prev 8.8) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26893 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 26893 JUMP move 78 (prev 1, change 78) turn 12.5 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26894 JUMP move 75 (prev 78, change 21) turn 12.2 (prev 12.5) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 0.30
+frame 26946 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 26946 JUMP move 19 (prev 5, change 15) turn 3.0 (prev 0.8) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26995 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 26995 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26996 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 26997 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 27025 state PartBrokenCameraAEnd -> PlayerCamera
+frame 27025 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 27063 state PlayerCamera -> PartBrokenCameraAStart
+frame 27063 JUMP move 71 (prev 0, change 71) turn 11.8 (prev 0.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 27069 collision snap 354 -> 329 (raw 380)
+frame 27069 JUMP move 65 (prev 61, change 38) turn 8.8 (prev 9.5) | PartBrokenCameraAStart snap 25 shake 0.0 punch 0.0 timescale 0.42
+frame 27116 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 27116 JUMP move 16 (prev 7, change 21) turn 2.7 (prev 1.0) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 27165 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 27165 JUMP move 217 (prev 1, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 27166 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 27167 JUMP move 72 (prev 92, change 27) turn 10.4 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 27195 state PartBrokenCameraAEnd -> PlayerCamera
+frame 27195 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 27630 state PlayerCamera -> AirAssasinCameraStart
+frame 27695 state AirAssasinCameraStart -> AirAssasinCamera
+frame 27735 state AirAssasinCamera -> PlayerCamera
+frame 27958 state PlayerCamera -> BattleSmoothCamera
+frame 28002 state BattleSmoothCamera -> PlayerCamera
+frame 28003 JUMP move 14 (prev 0, change 14) turn 2.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28013 JUMP move 31 (prev 5, change 26) turn 1.3 (prev 0.5) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28016 state PlayerCamera -> BattleSmoothCamera
+frame 28132 JUMP move 29 (prev 5, change 25) turn 4.6 (prev 0.8) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28170 state BattleSmoothCamera -> PlayerCamera
+frame 28170 JUMP move 0 (prev 26, change 26) turn 0.0 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28171 JUMP move 22 (prev 0, change 22) turn 3.8 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28172 JUMP move 10 (prev 22, change 14) turn 1.7 (prev 3.8) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28191 JUMP move 1 (prev 15, change 14) turn 0.2 (prev 2.2) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28316 state PlayerCamera -> UltChargeCamera
+frame 28316 JUMP move 193 (prev 12, change 191) turn 28.9 (prev 0.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28317 JUMP move 172 (prev 193, change 98) turn 25.4 (prev 28.9) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28318 JUMP move 146 (prev 172, change 69) turn 21.9 (prev 25.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28319 JUMP move 122 (prev 146, change 55) turn 18.8 (prev 21.9) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28320 JUMP move 101 (prev 122, change 43) turn 16.2 (prev 18.8) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28321 JUMP move 82 (prev 101, change 33) turn 13.8 (prev 16.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28322 JUMP move 65 (prev 82, change 25) turn 11.6 (prev 13.8) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28323 JUMP move 51 (prev 65, change 19) turn 9.5 (prev 11.6) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28324 JUMP move 38 (prev 51, change 15) turn 7.5 (prev 9.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28325 JUMP move 26 (prev 38, change 12) turn 5.4 (prev 7.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28326 JUMP move 15 (prev 26, change 11) turn 3.3 (prev 5.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28327 JUMP move 5 (prev 15, change 10) turn 1.1 (prev 3.3) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28356 shake power 2.0 time 36
+frame 28394 JUMP move 118 (prev 0, change 118) turn 26.4 (prev 0.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 28395 JUMP move 106 (prev 118, change 50) turn 23.1 (prev 26.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 28396 JUMP move 92 (prev 106, change 38) turn 19.5 (prev 23.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 28397 JUMP move 79 (prev 92, change 28) turn 16.2 (prev 19.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 28398 JUMP move 67 (prev 79, change 20) turn 13.4 (prev 16.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 28399 JUMP move 57 (prev 67, change 15) turn 11.0 (prev 13.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 28411 state UltChargeCamera -> PlayerCamera
+frame 28454 state PlayerCamera -> UltCamera
+frame 28463 JUMP move 98 (prev 41, change 57) turn 12.7 (prev 4.8) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 28464 JUMP move 0 (prev 98, change 98) turn 0.0 (prev 12.7) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 28533 state UltCamera -> PlayerCamera
+frame 28534 JUMP move 41 (prev 0, change 41) turn 5.7 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28535 JUMP move 17 (prev 41, change 24) turn 2.0 (prev 5.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28597 state PlayerCamera -> BattleSmoothCamera
+frame 28615 state BattleSmoothCamera -> PartBrokenCameraAStart
+frame 28615 JUMP move 109 (prev 5, change 113) turn 16.9 (prev 0.4) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28616 JUMP move 104 (prev 109, change 33) turn 16.0 (prev 16.9) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 0.30
+frame 28617 JUMP move 97 (prev 104, change 23) turn 14.6 (prev 16.0) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 0.32
+frame 28618 JUMP move 89 (prev 97, change 23) turn 13.0 (prev 14.6) | PartBrokenCameraAStart snap 0 shake 0.0 punch 0.0 timescale 0.34
+frame 28668 state PartBrokenCameraAStart -> PartBrokenCameraA
+frame 28668 JUMP move 20 (prev 6, change 15) turn 3.0 (prev 1.0) | PartBrokenCameraA snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28717 state PartBrokenCameraA -> PartBrokenCameraAEnd
+frame 28717 JUMP move 217 (prev 2, change 218) turn 32.0 (prev 0.2) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28718 JUMP move 92 (prev 217, change 138) turn 13.4 (prev 32.0) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28719 JUMP move 72 (prev 92, change 27) turn 10.3 (prev 13.4) | PartBrokenCameraAEnd snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28747 state PartBrokenCameraAEnd -> PlayerCamera
+frame 28747 JUMP move 2 (prev 25, change 25) turn 0.0 (prev 3.1) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28800 collision snap 314 -> 289 (raw 314)
+frame 28800 JUMP move 22 (prev 14, change 25) turn 0.3 (prev 0.2) | PlayerCamera snap 25 shake 0.0 punch 0.0 timescale 1.00
+frame 28801 collision snap 289 -> 281 (raw 314)
+frame 28802 collision snap 281 -> 275 (raw 315)
+frame 28803 collision snap 275 -> 269 (raw 316)
+frame 28809 state PlayerCamera -> PartBrokenCameraBStart
+frame 28809 JUMP move 16 (prev 8, change 9) turn 3.3 (prev 0.4) | PartBrokenCameraBStart snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28832 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 28832 JUMP move 68 (prev 6, change 62) turn 13.7 (prev 1.0) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 28847 collision snap 354 -> 344 (raw 480)
+frame 28848 collision snap 344 -> 335 (raw 493)
+frame 28849 collision snap 335 -> 326 (raw 506)
+frame 28892 state PartBrokenCameraB -> PlayerCamera
+frame 28893 collision snap 337 -> 305 (raw 354)
+frame 28894 collision snap 305 -> 291 (raw 354)
+frame 28895 collision snap 291 -> 281 (raw 353)
+frame 28896 collision snap 281 -> 273 (raw 353)
+frame 28897 collision snap 273 -> 265 (raw 353)
+frame 28898 collision snap 265 -> 258 (raw 352)
+frame 28899 collision snap 258 -> 252 (raw 352)
+frame 28900 collision snap 252 -> 246 (raw 352)
+frame 28901 collision snap 246 -> 241 (raw 352)
+frame 28902 collision snap 241 -> 235 (raw 352)
+frame 29008 collision snap 328 -> 303 (raw 326)
+frame 29008 JUMP move 25 (prev 17, change 23) turn 0.7 (prev 0.7) | PlayerCamera snap 25 shake 0.0 punch 0.0 timescale 1.00
+frame 29009 collision snap 303 -> 297 (raw 324)
+frame 29010 collision snap 297 -> 291 (raw 322)
+frame 29056 state PlayerCamera -> BattleSmoothCamera
+frame 29062 JUMP move 64 (prev 5, change 60) turn 10.1 (prev 0.6) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 29063 JUMP move 11 (prev 64, change 53) turn 1.6 (prev 10.1) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 29068 JUMP move 46 (prev 10, change 56) turn 7.4 (prev 1.4) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 29069 JUMP move 7 (prev 46, change 52) turn 0.9 (prev 7.4) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 29093 state BattleSmoothCamera -> PlayerCamera
+frame 29094 JUMP move 33 (prev 0, change 33) turn 2.1 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 29798 state PlayerCamera -> BattleSmoothCamera
+frame 29906 state BattleSmoothCamera -> PlayerCamera
+frame 29906 JUMP move 0 (prev 25, change 25) turn 0.0 (prev 3.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 29907 JUMP move 25 (prev 0, change 25) turn 3.8 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 29908 JUMP move 11 (prev 25, change 15) turn 1.6 (prev 3.8) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 29973 collision snap 306 -> 277 (raw 306)
+frame 29973 JUMP move 20 (prev 10, change 29) turn 0.0 (prev 0.0) | PlayerCamera snap 29 shake 0.0 punch 0.0 timescale 0.20
+frame 29974 collision snap 277 -> 267 (raw 306)
+frame 29975 collision snap 267 -> 256 (raw 306)
+frame 29976 collision snap 256 -> 245 (raw 306)
+frame 29977 collision snap 245 -> 235 (raw 306)
+frame 29978 collision snap 235 -> 224 (raw 306)
+frame 29979 collision snap 224 -> 213 (raw 306)
+frame 29980 collision snap 213 -> 205 (raw 306)
+frame 29981 collision snap 205 -> 197 (raw 308)
+frame 29982 collision snap 197 -> 191 (raw 310)
+frame 29983 collision snap 191 -> 186 (raw 313)
+frame 29987 collision snap 171 -> 166 (raw 327)
+frame 29988 collision snap 166 -> 160 (raw 331)
+frame 29989 collision snap 160 -> 154 (raw 335)
+frame 30013 state PlayerCamera -> BattleSmoothCamera
+frame 30013 JUMP move 10 (prev 18, change 26) turn 1.9 (prev 0.3) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30122 JUMP move 0 (prev 18, change 18) turn 0.0 (prev 3.3) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30147 JUMP move 0 (prev 24, change 24) turn 0.0 (prev 2.7) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30198 state BattleSmoothCamera -> PlayerCamera
+frame 30199 JUMP move 26 (prev 0, change 26) turn 3.8 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30200 JUMP move 11 (prev 26, change 15) turn 1.6 (prev 3.8) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30447 state PlayerCamera -> PartBrokenCameraBStart
+frame 30470 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 30470 JUMP move 78 (prev 11, change 69) turn 14.2 (prev 0.7) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30487 collision snap 405 -> 346 (raw 503)
+frame 30487 JUMP move 50 (prev 34, change 65) turn 3.4 (prev 3.9) | PartBrokenCameraB snap 59 shake 0.0 punch 0.0 timescale 1.00
+frame 30488 collision snap 346 -> 304 (raw 505)
+frame 30489 collision snap 304 -> 277 (raw 507)
+frame 30490 collision snap 277 -> 262 (raw 508)
+frame 30491 collision snap 262 -> 253 (raw 509)
+frame 30530 state PartBrokenCameraB -> PlayerCamera
+frame 30531 JUMP move 39 (prev 1, change 39) turn 0.6 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30532 JUMP move 16 (prev 39, change 23) turn 0.2 (prev 0.6) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30699 state PlayerCamera -> UltChargeCamera
+frame 30699 JUMP move 162 (prev 10, change 167) turn 25.6 (prev 2.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30700 JUMP move 145 (prev 162, change 66) turn 22.5 (prev 25.6) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30701 JUMP move 126 (prev 145, change 62) turn 19.7 (prev 22.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30702 JUMP move 107 (prev 126, change 45) turn 17.3 (prev 19.7) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30703 JUMP move 89 (prev 107, change 35) turn 15.1 (prev 17.3) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30704 JUMP move 73 (prev 89, change 27) turn 13.1 (prev 15.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30705 JUMP move 59 (prev 73, change 21) turn 11.1 (prev 13.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30708 JUMP move 24 (prev 34, change 11) turn 5.2 (prev 7.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30709 JUMP move 14 (prev 24, change 10) turn 3.1 (prev 5.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30710 JUMP move 5 (prev 14, change 9) turn 1.1 (prev 3.1) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30739 shake power 2.0 time 36
+frame 30777 JUMP move 118 (prev 2, change 117) turn 26.4 (prev 0.0) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 30778 JUMP move 107 (prev 118, change 50) turn 23.2 (prev 26.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 30779 JUMP move 93 (prev 107, change 38) turn 19.5 (prev 23.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 30780 JUMP move 80 (prev 93, change 28) turn 16.2 (prev 19.5) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 30781 JUMP move 68 (prev 80, change 20) turn 13.4 (prev 16.2) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 30782 JUMP move 58 (prev 68, change 15) turn 11.0 (prev 13.4) | UltChargeCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 30794 state UltChargeCamera -> PlayerCamera
+frame 30837 state PlayerCamera -> UltCamera
+frame 30846 JUMP move 95 (prev 41, change 55) turn 10.5 (prev 4.5) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 30847 JUMP move 0 (prev 95, change 95) turn 0.0 (prev 10.5) | UltCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 30916 state UltCamera -> PlayerCamera
+frame 30917 JUMP move 41 (prev 0, change 41) turn 5.7 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30918 JUMP move 17 (prev 41, change 24) turn 2.0 (prev 5.7) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 30991 state PlayerCamera -> PartBrokenCameraBStart
+frame 31014 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 31014 JUMP move 75 (prev 6, change 70) turn 13.7 (prev 0.5) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 31029 collision snap 384 -> 355 (raw 479)
+frame 31029 JUMP move 34 (prev 40, change 34) turn 4.4 (prev 5.0) | PartBrokenCameraB snap 29 shake 0.0 punch 0.0 timescale 1.00
+frame 31030 collision snap 355 -> 289 (raw 492)
+frame 31030 JUMP move 57 (prev 34, change 41) turn 3.9 (prev 4.4) | PartBrokenCameraB snap 66 shake 0.0 punch 0.0 timescale 1.00
+frame 31031 collision snap 289 -> 255 (raw 505)
+frame 31031 JUMP move 26 (prev 57, change 32) turn 3.3 (prev 3.9) | PartBrokenCameraB snap 34 shake 0.0 punch 0.0 timescale 1.00
+frame 31032 collision snap 255 -> 240 (raw 507)
+frame 31033 collision snap 240 -> 231 (raw 509)
+frame 31034 collision snap 231 -> 224 (raw 510)
+frame 31074 state PartBrokenCameraB -> PlayerCamera
+frame 31075 collision snap 352 -> 313 (raw 354)
+frame 31076 collision snap 313 -> 299 (raw 354)
+frame 31077 collision snap 299 -> 290 (raw 353)
+frame 31078 collision snap 290 -> 285 (raw 353)
+frame 31082 collision snap 277 -> 205 (raw 351)
+frame 31082 JUMP move 65 (prev 9, change 71) turn 1.3 (prev 1.2) | PlayerCamera snap 72 shake 0.0 punch 0.0 timescale 1.00
+frame 31083 collision snap 205 -> 192 (raw 351)
+frame 31083 JUMP move 9 (prev 65, change 58) turn 1.4 (prev 1.3) | PlayerCamera snap 13 shake 0.0 punch 0.0 timescale 1.00
+frame 31084 collision snap 192 -> 180 (raw 350)
+frame 31085 collision snap 180 -> 168 (raw 350)
+frame 31086 collision snap 168 -> 157 (raw 349)
+frame 31087 collision snap 157 -> 147 (raw 349)
+frame 31088 collision snap 147 -> 138 (raw 348)
+frame 31089 collision snap 138 -> 129 (raw 348)
+frame 31090 collision snap 129 -> 121 (raw 348)
+frame 31091 collision snap 121 -> 114 (raw 348)
+frame 31092 collision snap 114 -> 107 (raw 349)
+frame 31093 collision snap 107 -> 101 (raw 349)
+frame 31094 collision snap 101 -> 95 (raw 350)
+frame 31095 JUMP move 0 (prev 3, change 3) turn 0.2 (prev 2.3) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 31178 state PlayerCamera -> BattleSmoothCamera
+frame 31178 JUMP move 15 (prev 25, change 24) turn 2.0 (prev 0.4) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 31285 JUMP move 25 (prev 0, change 25) turn 0.0 (prev 0.0) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 31289 JUMP move 0 (prev 25, change 25) turn 0.0 (prev 0.0) | BattleSmoothCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 31305 shake power 6.5 time 8
+frame 31306 state BattleSmoothCamera -> PlayerCamera
+frame 31307 JUMP move 26 (prev 11, change 19) turn 3.8 (prev 1.2) | PlayerCamera snap 0 shake 6.5 punch 0.0 timescale 1.00
+frame 31308 JUMP move 5 (prev 26, change 23) turn 0.7 (prev 3.8) | PlayerCamera snap 0 shake 6.5 punch 0.0 timescale 1.00
+frame 31358 state PlayerCamera -> PartBrokenCameraBStart
+frame 31381 state PartBrokenCameraBStart -> PartBrokenCameraB
+frame 31381 JUMP move 76 (prev 7, change 71) turn 13.7 (prev 0.4) | PartBrokenCameraB snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 31397 collision snap 400 -> 318 (raw 492)
+frame 31397 JUMP move 72 (prev 36, change 94) turn 3.5 (prev 4.1) | PartBrokenCameraB snap 83 shake 0.0 punch 0.0 timescale 1.00
+frame 31398 collision snap 318 -> 227 (raw 505)
+frame 31399 collision snap 227 -> 185 (raw 508)
+frame 31399 JUMP move 41 (prev 78, change 38) turn 2.3 (prev 2.9) | PartBrokenCameraB snap 43 shake 0.0 punch 0.0 timescale 1.00
+frame 31400 collision snap 185 -> 161 (raw 510)
+frame 31401 collision snap 161 -> 148 (raw 512)
+frame 31402 collision snap 148 -> 140 (raw 513)
+frame 31441 state PartBrokenCameraB -> PlayerCamera
+frame 31442 JUMP move 38 (prev 1, change 39) turn 0.5 (prev 0.0) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 31443 JUMP move 16 (prev 38, change 22) turn 0.2 (prev 0.5) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 31459 collision snap 350 -> 274 (raw 350)
+frame 31459 JUMP move 73 (prev 11, change 77) turn 1.7 (prev 1.6) | PlayerCamera snap 77 shake 0.0 punch 0.0 timescale 1.00
+frame 31460 collision snap 274 -> 219 (raw 350)
+frame 31460 JUMP move 51 (prev 73, change 22) turn 1.8 (prev 1.7) | PlayerCamera snap 54 shake 0.0 punch 0.0 timescale 1.00
+frame 31461 collision snap 219 -> 181 (raw 350)
+frame 31462 JUMP move 3 (prev 35, change 32) turn 0.2 (prev 1.9) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 31464 collision snap 173 -> 166 (raw 350)
+frame 31465 collision snap 166 -> 159 (raw 350)
+frame 31466 collision snap 159 -> 150 (raw 350)
+frame 31467 collision snap 150 -> 142 (raw 349)
+frame 31468 collision snap 142 -> 133 (raw 349)
+frame 31469 collision snap 133 -> 125 (raw 349)
+frame 31470 collision snap 125 -> 117 (raw 348)
+frame 31471 collision snap 117 -> 110 (raw 348)
+frame 31472 collision snap 110 -> 105 (raw 347)
+frame 31516 collision snap 312 -> 30 (raw 373)
+frame 31516 JUMP move 289 (prev 4, change 289) turn 2.2 (prev 2.1) | PlayerCamera snap 282 shake 0.0 punch 0.0 timescale 1.00
+frame 31517 JUMP move 11 (prev 289, change 282) turn 2.2 (prev 2.2) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32043 collision snap 422 -> 398 (raw 427)
+frame 32043 JUMP move 42 (prev 17, change 25) turn 0.2 (prev 0.3) | PlayerCamera snap 25 shake 0.0 punch 0.0 timescale 1.00
+frame 32044 JUMP move 18 (prev 42, change 25) turn 0.2 (prev 0.2) | PlayerCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32098 state PlayerCamera -> LockOnCamera
+frame 32098 JUMP move 134 (prev 18, change 122) turn 12.5 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32099 JUMP move 25 (prev 134, change 111) turn 1.6 (prev 12.5) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32287 JUMP move 0 (prev 20, change 20) turn 0.0 (prev 1.3) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32288 JUMP move 40 (prev 0, change 40) turn 0.3 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32292 JUMP move 5 (prev 40, change 35) turn 0.0 (prev 0.3) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32504 JUMP move 48 (prev 0, change 48) turn 0.7 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32525 state LockOnCamera -> BossPartThrowCamera
+frame 32525 JUMP move 17 (prev 28, change 20) turn 2.1 (prev 0.4) | BossPartThrowCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32600 state BossPartThrowCamera -> PlayerCamera
+frame 32600 state PlayerCamera -> LockOnCamera
+frame 32600 JUMP move 109 (prev 0, change 109) turn 15.9 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32601 JUMP move 15 (prev 109, change 95) turn 2.0 (prev 15.9) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32623 JUMP move 5 (prev 28, change 24) turn 0.3 (prev 0.9) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32633 JUMP move 22 (prev 0, change 22) turn 0.3 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32652 JUMP move 0 (prev 37, change 37) turn 0.0 (prev 0.6) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 0.10
+frame 32725 JUMP move 34 (prev 18, change 30) turn 3.1 (prev 0.3) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32734 JUMP move 12 (prev 29, change 19) turn 0.9 (prev 3.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32855 JUMP move 35 (prev 10, change 32) turn 0.5 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32860 JUMP move 3 (prev 35, change 32) turn 0.0 (prev 0.5) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32906 JUMP move 0 (prev 35, change 35) turn 0.0 (prev 3.8) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32907 JUMP move 24 (prev 0, change 24) turn 2.7 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 32922 JUMP move 0 (prev 26, change 26) turn 0.0 (prev 2.9) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 32923 JUMP move 25 (prev 0, change 25) turn 2.8 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 0.20
+frame 33004 JUMP move 18 (prev 18, change 25) turn 0.3 (prev 0.9) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33005 JUMP move 36 (prev 18, change 31) turn 1.7 (prev 0.3) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33022 JUMP move 0 (prev 65, change 65) turn 0.0 (prev 7.2) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33083 JUMP move 41 (prev 0, change 41) turn 0.0 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33088 JUMP move 0 (prev 21, change 21) turn 0.0 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33134 JUMP move 32 (prev 0, change 32) turn 0.5 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33139 JUMP move 5 (prev 35, change 30) turn 0.1 (prev 0.5) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33388 JUMP move 20 (prev 0, change 20) turn 0.0 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33418 JUMP move 48 (prev 0, change 48) turn 0.7 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33439 state LockOnCamera -> BossPartThrowCamera
+frame 33439 JUMP move 17 (prev 28, change 20) turn 2.1 (prev 0.4) | BossPartThrowCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33514 state BossPartThrowCamera -> PlayerCamera
+frame 33514 state PlayerCamera -> LockOnCamera
+frame 33514 JUMP move 109 (prev 0, change 109) turn 15.9 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33515 JUMP move 15 (prev 109, change 95) turn 2.0 (prev 15.9) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33557 JUMP move 5 (prev 44, change 39) turn 0.1 (prev 0.7) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33591 JUMP move 25 (prev 0, change 25) turn 2.6 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33684 JUMP move 29 (prev 10, change 25) turn 0.1 (prev 1.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33777 JUMP move 40 (prev 0, change 40) turn 0.3 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33781 JUMP move 0 (prev 34, change 34) turn 0.0 (prev 0.3) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33893 JUMP move 0 (prev 33, change 33) turn 0.0 (prev 3.6) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33894 JUMP move 20 (prev 0, change 21) turn 0.2 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 33895 JUMP move 0 (prev 20, change 20) turn 0.0 (prev 0.2) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 34128 JUMP move 39 (prev 0, change 39) turn 0.3 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 34129 JUMP move 14 (prev 39, change 26) turn 0.1 (prev 0.3) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 34272 JUMP move 48 (prev 1, change 48) turn 0.7 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 34293 JUMP move 0 (prev 28, change 28) turn 0.0 (prev 0.4) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 34309 JUMP move 21 (prev 0, change 21) turn 0.3 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 34333 JUMP move 14 (prev 44, change 30) turn 0.2 (prev 0.7) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 34508 shake power 6.5 time 8
+frame 34880 JUMP move 48 (prev 1, change 48) turn 0.7 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 34901 state LockOnCamera -> BossPartThrowCamera
+frame 34901 JUMP move 17 (prev 28, change 20) turn 2.1 (prev 0.4) | BossPartThrowCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 34969 state BossPartThrowCamera -> PlayerCamera
+frame 34969 state PlayerCamera -> LockOnCamera
+frame 34969 JUMP move 109 (prev 0, change 109) turn 15.9 (prev 0.0) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 0.35
+frame 34970 JUMP move 14 (prev 109, change 95) turn 2.0 (prev 15.9) | LockOnCamera snap 0 shake 0.0 punch 0.0 timescale 0.35
+frame 34998 state LockOnCamera -> BossFinisherCamera
+frame 34998 JUMP move 973 (prev 1, change 974) turn 23.7 (prev 0.0) | BossFinisherCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 34999 JUMP move 32 (prev 973, change 989) turn 0.0 (prev 23.7) | BossFinisherCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 35069 JUMP move 0 (prev 0, change 0) turn 2.5 (prev 0.0) | BossFinisherCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 35078 JUMP move 0 (prev 0, change 0) turn 3.3 (prev 0.8) | BossFinisherCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 35079 JUMP move 1 (prev 0, change 1) turn 6.0 (prev 3.3) | BossFinisherCamera snap 0 shake 0.0 punch 0.0 timescale 1.00
+frame 35116 JUMP move 924 (prev 0, change 924) turn 118.4 (prev 2.9) | BossFinisherCamera snap 0 shake 0.0 punch 0.0 timescale 0.50
+frame 35117 JUMP move 0 (prev 924, change 924) turn 0.0 (prev 118.4) | BossFinisherCamera snap 0 shake 0.0 punch 0.0 timescale 0.50
+frame 35124 JUMP move 255 (prev 0, change 255) turn 7.0 (prev 0.0) | BossFinisherCamera snap 0 shake 0.0 punch 0.0 timescale 0.02
+frame 35125 JUMP move 72 (prev 255, change 258) turn 0.0 (prev 7.0) | BossFinisherCamera snap 0 shake 0.0 punch 0.0 timescale 0.02

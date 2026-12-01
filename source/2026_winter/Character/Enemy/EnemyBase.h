@@ -1,7 +1,5 @@
 ﻿#pragma once
 #include "Character/CharacterBase.h"
-enum class AsyncData : int;
-enum class BloodAmount : int;
 #include "Character/Enemy/State/Locomotion/EnemyIdle.h"
 #include "Character/Enemy/State/Locomotion/EnemyChase.h"
 #include "Character/Enemy/State/Defence/EnemyGuard.h"
@@ -32,6 +30,9 @@ enum class BloodAmount : int;
 
 class Player;
 class EnemyStateBase;
+enum class AsyncData : int;
+enum class BloodAmount : int;
+class EnemyBazookaMissile;
 
 /// <summary>
 /// 敵の攻撃1つ分のデータ//EnemySwordmanAttack.csvの1行
@@ -69,6 +70,10 @@ struct EnemyAttackNode
 	float knockBackY = 0.0f;//吹き飛ばし(縦)
 	bool isKirimomi = false;//キリモミ吹っ飛びするかどうか
 	float hitStopTime = 0.0f;//ヒットストップ(秒)
+	float hitStopFrame = 0.0f;//ヒットストップの長さ(フレーム)
+	float ownHitStop = 0.0f;//攻撃した側のヒットストップ
+	float ownHitStopFrame = 0.0f;//攻撃した側のヒットストップの長さ(フレーム)
+	bool allTimeScaleFlag = false;//trueなら個々ではなく全体のタイムスケールでヒットストップ
 
 	//当たり判定
 	float colRadius = 0.0f;//判定の半径
@@ -116,6 +121,10 @@ struct EnemyAttackNodeType
 		KnockBackY,
 		IsKirimomi,
 		HitStopTime,
+		HitStopFrame,
+		OwnHitStop,
+		OwnHitStopFrame,
+		AllTimeScaleFlag,
 		ColRadius,
 		ColForwardOffset,
 		ColOffsetY,
@@ -309,10 +318,22 @@ public:
 
 	//ロックオン・攻撃の吸い寄せの対象にするか
 	virtual bool IsTargetable()const { return true; }
+	//ボスか(ボスのHPバーを出す)
+	virtual bool IsBoss()const { return false; }
+	//ボスのHPバーに出す名前
+	virtual const char* GetBossName()const { return ""; }
 	//連撃の2撃目以降で、プレイヤーの方を向き直すか(EnemyAttack::Enter)//falseなら向きはそのまま
 	virtual bool IsChainAttackLookAtPlayer()const { return false; }
 	//一緒に出す敵(ボスの腕など)を作る//Initの後にEnemyManagerが呼んで登録する
 	virtual std::vector<std::shared_ptr<EnemyBase>> CreateChildEnemies() { return {}; }
+
+	//撃つ敵-----------------------------------------------------------------
+	//falseなら攻撃で近接の判定を出さない
+	virtual bool UseAttackCol()const { return true; }
+	//攻撃の判定が出るフレームで1回呼ぶ//撃つ敵はここで弾を出す
+	virtual void OnAttackFire() {}
+	//撃った弾を渡す//EnemyManagerが毎フレーム受け取って持つ(撃った敵が倒されても飛び続けるように)
+	virtual std::vector<std::shared_ptr<EnemyBazookaMissile>> TakeFiredMissiles() { return {}; }
 
 	//巡回ルートの設定//routeIdはPatrolRouteX.csvのXの番号
 	void SetPatrolRoute(int routeId);
@@ -333,6 +354,25 @@ public:
 
 	//デバッグ用//trueの間はIdleのままにする//被弾のStateには遷移するが、IdleからChaseなどには遷移しない
 	void SetDebugIdle(bool isDebugIdle);
+
+	//トレーニングの敵の動き(TrainingManager が設定する)
+	enum class TrainingAi
+	{
+		Normal,//ステージと同じ
+		Stand,//立っているだけ(Idleから動かない)
+		Guard,//ガードし続ける
+		Attack,//その場から動かず、間をあけてランダムな技を出す
+	};
+	//トレーニングの部位破壊
+	enum class TrainingPartBreak
+	{
+		Normal,//ステージと同じ(確率)
+		Always,//ダメージが通れば必ず
+		Never,//しない
+	};
+	void SetTraining(TrainingAi ai, bool isLockHp, TrainingPartBreak partBreak);
+	//トレーニングの動きを進める(EnemyManager::Update の後に毎フレーム)
+	void UpdateTraining();
 
 	//デバッグ用のImGuiウィンドウ(攻撃を選んで出す・ステータスを見る)//HasDebugWindowがtrueの敵だけEnemyManagerが呼ぶ
 	virtual bool HasDebugWindow()const { return false; }
@@ -497,6 +537,12 @@ protected:
 	int m_debugSelectedAttack = 0;//ウィンドウで選んでいる攻撃のindex
 	float m_debugLoopInterval = 60.0f;//繰り返すまでの間隔(実フレーム)
 	float m_debugLoopTimer = 0.0f;//Idleに戻ってからの時間
+
+	//トレーニング
+	TrainingAi m_trainingAi = TrainingAi::Normal;
+	bool m_isTrainingLockHp = false;//trueなら毎フレームHPを最大に戻す
+	TrainingPartBreak m_trainingPartBreak = TrainingPartBreak::Normal;
+	int m_trainingAttackTimer = 0;//Idleに戻ってからのフレーム(攻撃してくるとき)
 
 
 

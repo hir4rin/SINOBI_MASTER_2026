@@ -3,6 +3,7 @@
 #include "Character/Enemy/Swordman/EnemySwordman.h"
 #include "Character/Enemy/Gunner/EnemyGunner.h"
 #include "Character/Enemy/Bazooka/EnemyBazooka.h"
+#include "Character/Enemy/Bazooka/EnemyBazookaMissile.h"
 #include "Character/Enemy/BossPirate/BossEnemyPirateR1.h"
 #include "Character/Enemy/BossPirate/BossEnemyPirateR0.h"
 #include "Character/Enemy/Kingmech/BossEnemyKingmech.h"
@@ -68,6 +69,9 @@ void EnemyManager::Update()
 	//グループの敵がプレイヤーを見つけたら、同じグループの敵も気づく
 	UpdateGroupAlert();
 
+	//敵が撃った弾
+	UpdateMissiles();
+
 	//死体の数を制限する//m_enemiesを回している途中に消すと壊れるので、Updateの後に行う
 	UpdateCorpses();
 }
@@ -97,6 +101,28 @@ void EnemyManager::UpdateCorpses()
 		{
 			return enemy->GetIsVanished();
 		});
+}
+
+void EnemyManager::UpdateMissiles()
+{
+	//敵が撃ったミサイルを受け取る//撃った敵が倒されても飛び続けるようにここで持つ
+	for (auto& enemy : m_enemies)
+	{
+		for (auto& missile : enemy->TakeFiredMissiles())
+		{
+			m_missiles.push_back(missile);
+		}
+	}
+	for(auto& missile : m_missiles)
+	{
+		missile->Update();
+	}
+
+	//終わったミサイルを消す
+	std::erase_if(
+		m_missiles, [](const std::shared_ptr<EnemyBazookaMissile>& missile) 
+		{ return missile->IsFinished(); }
+	);
 }
 
 void EnemyManager::Draw()
@@ -171,6 +197,20 @@ void EnemyManager::DebugClearEnemies()
 	m_enemies.clear();
 	m_corpses.clear();
 	m_phaseEnemies.clear();
+	//TODO 飛んでいるミサイルも消す(m_missiles.clear())
+}
+
+std::shared_ptr<EnemyBase> EnemyManager::SpawnFromData(const EnemySpawnData& data)
+{
+	auto enemy = CreateEnemy(data);
+	if (!enemy)return nullptr;
+	m_enemies.push_back(enemy);
+	//ボスの腕など//親の後ろに並べて、親の後に更新する
+	for (auto& child : enemy->CreateChildEnemies())
+	{
+		m_enemies.push_back(child);
+	}
+	return enemy;
 }
 
 bool EnemyManager::IsPhaseEnemiesAllDead() const

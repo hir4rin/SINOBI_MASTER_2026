@@ -18,11 +18,12 @@ namespace
 	constexpr float kBossAttackRiseScale = 1.22f;//ボス戦の攻撃の上昇の倍率//高さは2乗で効くので約1.5倍
 }
 
-void PhaseManager::Init(std::weak_ptr<EnemyManager> enemyManager, std::weak_ptr<Player> player)
+void PhaseManager::Init(std::weak_ptr<EnemyManager> enemyManager, std::weak_ptr<Player> player, int startPhase, int killCount)
 {
 	m_enemyManager = enemyManager;
 	m_player = player;
 	m_currentPhase = 0;
+	m_phaseStartKills.clear();
 
 	auto& data = DataManager::GetInstance();
 	m_transitions = data.GetPhaseFlow();
@@ -37,11 +38,17 @@ void PhaseManager::Init(std::weak_ptr<EnemyManager> enemyManager, std::weak_ptr<
 	ResolveAreaIndex();
 	assert(GetMissingAreaNames().empty() && "遷移表のエリア名がエリアCSVにありません");
 
+	if (startPhase > 0)
+	{
+		StartFromPhase(startPhase, killCount);
+		return;
+	}
+
 	//Startの行から始める
 	for (const auto& t : m_transitions)
 	{
 		if (t.from != 0 || t.condition != PhaseConditionType::Start)continue;
-		ChangePhase(t.to, t.event);
+		ChangePhase(t.to, t.event,t.eventParam,t.eventDelay);
 		return;
 	}
 	assert(false && "遷移表にStartの行がありません");
@@ -78,12 +85,46 @@ void PhaseManager::Update()
 		//条件が満たされているかチェック
 		if (!IsConditionFulfilled(trans))continue;
 
-		ChangePhase(trans.to, trans.event);
+		ChangePhase(trans.to, trans.event,trans.eventParam,trans.eventDelay);
 		return;
 	}
 }
 
-void PhaseManager::ChangePhase(int next, PhaseEvent event)
+void PhaseManager::StartFromPhase(int phase, int killCount)
+{
+	m_currentPhase = phase;
+	m_phaseFrame = 0;
+	m_killCountAtPhaseStart = killCount;
+	m_phaseStartKills[phase] = killCount;
+
+	if (auto enemyMgr = m_enemyManager.lock())
+	{
+		enemyMgr->SetTotalKillCount(killCount);
+		enemyMgr->StartPhase(phase);
+	}
+
+	//ボス戦の途中から始めるなら、視野角などはすぐ入れる(チュートリアルなどのイベントは起こさない)
+	//フェーズ番号はボス戦以降が小さくならない前提
+	for (const auto& t : m_transitions)
+	{
+		if (t.event != PhaseEvent::BossAppear || t.to <= 0 || t.to > phase)continue;
+		ApplyBossSettings(0.0f);
+		break;
+	}
+}
+
+void PhaseManager::ApplyBossSettings(float fovBlendFrame)
+{
+	auto player = m_player.lock();
+	if (!player)return;
+	if (auto cameraMgr = player->GetCameraManager().lock())
+	{
+		cameraMgr->SetFovOffset(kBossFovOffset, fovBlendFrame);
+	}
+	player->SetAttackRiseScale(kBossAttackRiseScale);
+}
+
+void PhaseManager::ChangePhase(int next, PhaseEvent event, const std::string& eventParam, int eventDelay)
 {
 	m_currentPhase = next;
 	m_phaseFrame = 0;
@@ -91,12 +132,13 @@ void PhaseManager::ChangePhase(int next, PhaseEvent event)
 	if (auto enemyMgr = m_enemyManager.lock())
 	{
 		m_killCountAtPhaseStart = enemyMgr->GetTotalKillCount();
+		if (next > 0) m_phaseStartKills[next] = m_killCountAtPhaseStart;
 		//-1(終了)なら敵は出さない
 		if (next > 0)
 		{
 			enemyMgr->StartPhase(next);
 		}
-		else if(next == -1)
+		else if(next == -1 && event != PhaseEvent::Ending)//エンディングはその後に合図を出す
 		{
 			//終了の合図だけ出す(遷移はSceneMain)
 			System::GetInstance().GetBattleMgr()->SetIsBattleEnd(true);
@@ -107,19 +149,17 @@ void PhaseManager::ChangePhase(int next, PhaseEvent event)
 	switch (event)
 	{
 	case PhaseEvent::BossAppear:
-		//printfDx("BossAppear\n");//仮
-		//ボス戦は視野角を広げる
-		if (auto player = m_player.lock())
-		{
-			if (auto cameraMgr = player->GetCameraManager().lock())
-			{
-				cameraMgr->SetFovOffset(kBossFovOffset, kBossFovBlendFrame);
-			}
-			player->SetAttackRiseScale(kBossAttackRiseScale);
-		}
+		ApplyBossSettings(kBossFovBlendFrame);
 		break;
 	case PhaseEvent::GameClear:
 		//printfDx("GameClear\n");//仮
+		break;
+	case PhaseEvent::Tutorial:
+		m_tutorialId = eventParam;
+		m_tutorialDelay = eventDelay;
+		break;
+	case PhaseEvent::Ending:
+		m_isEndingRequested = true;
 		break;
 	default:
 		break;
@@ -174,7 +214,12 @@ void PhaseManager::DebugSkipToBossPrevPhase()
 		toBoss = &t;
 		break;
 	}
-	if (!toBoss)return;
+	//ボスがいないステージ(列車など)は、最後のフェーズへ飛ぶ
+	if (!toBoss)
+	{
+		DebugSkipToLastPhase();
+		return;
+	}
 
 	//ボスのフェーズ中なら次のフェーズへ//プレイヤーはそのまま
 	if (m_currentPhase >= toBoss->to)
@@ -210,6 +255,48 @@ void PhaseManager::DebugSkipToBossPrevPhase()
 	player->GetRigidBody().ResetVel();
 }
 
+void PhaseManager::DebugSkipToLastPhase()
+{
+	//終わり(-1)へ進む行の from が最後のフェーズ
+	const PhaseTransition* toEnd = nullptr;
+	for (const auto& t : m_transitions)
+	{
+		if (t.to != -1 || t.from <= 0)continue;
+		toEnd = &t;
+		break;
+	}
+	if (!toEnd)return;
+	//もう最後のフェーズなら何もしない
+	if (m_currentPhase >= toEnd->from)return;
+
+	//今いる敵を消す//プレイヤーはそのまま
+	if (auto enemyMgr = m_enemyManager.lock())
+	{
+		enemyMgr->DebugClearEnemies();
+	}
+	ChangePhase(toEnd->from, PhaseEvent::None);
+}
+
+bool PhaseManager::IsTutorialReady() const
+{
+	return !m_tutorialId.empty() && m_phaseFrame >= m_tutorialDelay;
+}
+
+std::string PhaseManager::TakeTutorial()
+{
+	std::string id = m_tutorialId;
+	m_tutorialId.clear();//2回開かないように
+	m_tutorialDelay = 0;
+	return id;
+}
+
+bool PhaseManager::TakeEndingRequest()
+{
+	const bool isRequested = m_isEndingRequested;
+	m_isEndingRequested = false;
+	return isRequested;
+}
+
 bool PhaseManager::IsInArea(const PhaseArea& area, const Vector3& pos) const
 {
 	//箱の向きに合わせて、中心から見た位置に直す
@@ -228,6 +315,12 @@ int PhaseManager::GetPhaseKillCount() const
 	if (!enemyMgr)return 0;
 	//開始時の撃破数を引く
 	return enemyMgr->GetTotalKillCount() - m_killCountAtPhaseStart;
+}
+
+int PhaseManager::GetKillCountAtPhaseStart(int phase) const
+{
+	auto it = m_phaseStartKills.find(phase);
+	return it != m_phaseStartKills.end() ? it->second : -1;
 }
 
 void PhaseManager::DebugDraw() const

@@ -15,24 +15,28 @@ namespace
 	//const std::string kPlayerComboChainPath = "data/Player_CSV/ComboChain.csv";
 	const std::string kPlayerComboChainPath = "data/Player_CSV/ComboChain01.csv";
 
-    const std::string kEnemySwordmanAnimPath = "data/Enemy/EnemySwordmanAnim.csv";
-    const std::string kEnemySwordmanAttackPath = "data/Enemy/EnemySwordmanAttack.csv";
-    const std::string kEnemyGunnerAnimPath = "data/Enemy/EnemyGunnerAnim.csv";
-    const std::string kEnemyGunnerAttackPath = "data/Enemy/EnemyGunnerAttack.csv";
-    const std::string kEnemyBazookaAnimPath = "data/Enemy/EnemyBazookaAnim.csv";
-    const std::string kEnemyBazookaAttackPath = "data/Enemy/EnemyBazookaAttack.csv";
-    const std::string kBossEnemyPirateAnimPath = "data/Enemy/BossEnemyPirateAnim.csv";
-    const std::string kBossEnemyPirateAttackPath = "data/Enemy/BossEnemyPirateAttack.csv";
-    const std::string kBossEnemyPirateR1AnimPath = "data/Enemy/BossEnemyPirateR1Anim.csv";//第二ラウンド
-    const std::string kBossEnemyPirateR1AttackPath = "data/Enemy/BossEnemyPirateR1Attack.csv";//第二ラウンド
-    const std::string kBossEnemyKingmechAnimPath = "data/Enemy/BossEnemyKingmechAnim.csv";//新しいボス(Kingmech)
-    const std::string kBossEnemyKingmechAttackPath = "data/Enemy/BossEnemyKingmechAttack.csv";
-    const std::string kBossArmAnimPath = "data/Enemy/BossArmAnim.csv";//ボスの背中の腕//アニメ名はボスのモデルのもの
-    const std::string kEnemyStatusPath = "data/Enemy/EnemyStatus.csv";
-
-    const std::string kBossAnimPath = "data/Enemy/Boss/BossAnim.csv";
-
-    const std::string kPatrolRoutePath = "data/Enemy/Patrol/PatrolRoute";//後ろにルート番号と".csv"をつける
+    //敵のCSVは data/Enemy/CSV/ にまとめる//種類ごとのフォルダ名は Character/Enemy/ のフォルダ名と同じ
+    //全種類共通
+    const std::string kEnemyStatusPath = "data/Enemy/CSV/EnemyStatus.csv";
+    const std::string kPatrolRoutePath = "data/Enemy/CSV/Patrol/PatrolRoute";//後ろにルート番号と".csv"をつける
+    //ソードマン
+    const std::string kEnemySwordmanAnimPath = "data/Enemy/CSV/Swordman/EnemySwordmanAnim.csv";
+    const std::string kEnemySwordmanAttackPath = "data/Enemy/CSV/Swordman/EnemySwordmanAttack.csv";
+    //ガンナー
+    const std::string kEnemyGunnerAnimPath = "data/Enemy/CSV/Gunner/EnemyGunnerAnim.csv";
+    const std::string kEnemyGunnerAttackPath = "data/Enemy/CSV/Gunner/EnemyGunnerAttack.csv";
+    //バズーカ
+    const std::string kEnemyBazookaAnimPath = "data/Enemy/CSV/Bazooka/EnemyBazookaAnim.csv";
+    const std::string kEnemyBazookaAttackPath = "data/Enemy/CSV/Bazooka/EnemyBazookaAttack.csv";
+    //海賊のボス
+    const std::string kBossEnemyPirateAnimPath = "data/Enemy/CSV/BossPirate/BossEnemyPirateAnim.csv";//第一ラウンド
+    const std::string kBossEnemyPirateAttackPath = "data/Enemy/CSV/BossPirate/BossEnemyPirateAttack.csv";
+    const std::string kBossEnemyPirateR1AnimPath = "data/Enemy/CSV/BossPirate/BossEnemyPirateR1Anim.csv";//第二ラウンド
+    const std::string kBossEnemyPirateR1AttackPath = "data/Enemy/CSV/BossPirate/BossEnemyPirateR1Attack.csv";
+    const std::string kBossArmAnimPath = "data/Enemy/CSV/BossPirate/BossArmAnim.csv";//背中の腕//アニメ名はボスのモデルのもの
+    //Kingmech
+    const std::string kBossEnemyKingmechAnimPath = "data/Enemy/CSV/Kingmech/BossEnemyKingmechAnim.csv";
+    const std::string kBossEnemyKingmechAttackPath = "data/Enemy/CSV/Kingmech/BossEnemyKingmechAttack.csv";
 
     //壁ゾーン
     const std::string kWallZoneDirectory = "data/Stage/WallZones/";//後ろに"Stage001.csv"のようにステージ番号をつける
@@ -93,6 +97,22 @@ namespace
         AreaRotYDeg,
         PhaseAreaColumnNum,//列数
     };
+
+    //チェックポイント
+    const std::string kCheckpointDirectory = "data/Stage/Checkpoints/";//後ろに"Stage005.csv"
+    const char* const kCheckpointHeaderComment = "#name,posX,posY,posZ,rotYDeg,phase,radius";
+    enum CheckpointColumn : int
+    {
+        CheckpointName = 0,
+        CheckpointPosX,
+        CheckpointPosY,
+        CheckpointPosZ,
+        CheckpointRotYDeg,
+        CheckpointPhase,
+        CheckpointRadius,//省略可
+        CheckpointColumnNum,//列数
+    };
+    constexpr int kCheckpointMinColumnNum = CheckpointColumn::CheckpointRadius;
 
     const std::string kTutorialPath = "data/Tutorial/Tutorial.csv";
 
@@ -348,6 +368,11 @@ void DataManager::LoadPatrolRouteRawData()
     assert(!m_patrolRouteRawData.empty() && "PatrolRoute0.csvが開けませんでした");
 }
 
+void DataManager::LoadPlayerAnimData()
+{
+	LoadAnimData(kPlayerAnimPath, m_playerAnimData);
+}
+
 void DataManager::LoadTutorial()
 {
     std::vector<std::vector<std::string>> rawData;
@@ -540,6 +565,14 @@ void DataManager::LoadPhaseFlow(int stageNumber)
             if (!StringToPhaseEvent(tokens[PhaseFlowColumn::Event], t.event)) continue;//知らないイベントは飛ばす
         }
         t.param = tokens[PhaseFlowColumn::Param];//条件の値
+
+        if (tokens.size() > PhaseFlowColumn::EventParam)
+        {
+			t.eventParam = tokens[PhaseFlowColumn::EventParam];//チュートリアルのidなどのイベントのパラメータ
+
+        }
+     
+
         //try catchは失敗するかもしれない処理を試して、失敗したら別の処理をする
         try
         {
@@ -549,6 +582,11 @@ void DataManager::LoadPhaseFlow(int stageNumber)
             if (t.condition == PhaseConditionType::Timer || t.condition == PhaseConditionType::KillCount)
             {
                 t.intParam = std::stoi(t.param);
+            }
+            //空欄なら0のまま
+            if (tokens.size() > PhaseFlowColumn::EventDelay && !tokens[PhaseFlowColumn::EventDelay].empty())
+            {
+                t.eventDelay = std::stof(tokens[PhaseFlowColumn::EventDelay]);
             }
 
         }
@@ -617,12 +655,72 @@ bool DataManager::SavePhaseAreas(int stageNumber, const std::vector<PhaseArea>& 
     return true;
 }
 
+std::string DataManager::GetCheckpointFilePath(int stageNumber)
+{
+    std::ostringstream oss;
+    oss << kCheckpointDirectory << "Stage" << std::setw(3) << std::setfill('0') << stageNumber << ".csv";
+    return oss.str();
+}
+
+void DataManager::LoadCheckpoints(int stageNumber)
+{
+    m_checkpoints.clear();
+
+    std::ifstream file(GetCheckpointFilePath(stageNumber));
+    if (!file.is_open()) return;//無ければチェックポイント無し
+
+    std::string line;
+    while (std::getline(file, line))
+    {
+        if (!line.empty() && line.back() == '\r') line.pop_back();//改行コードの\rを消す
+        if (line.empty() || line[0] == '#') continue;//空行・コメントは飛ばす
+
+        auto tokens = Split(line, ',');
+        if (tokens.size() < kCheckpointMinColumnNum) continue;//列不足は飛ばす
+
+        //数値の欄が空欄・文字だとstd::stofの例外で止まる
+        CheckpointData cp;
+        cp.name = tokens[CheckpointColumn::CheckpointName];
+        cp.position = Vector3(std::stof(tokens[CheckpointColumn::CheckpointPosX]),
+            std::stof(tokens[CheckpointColumn::CheckpointPosY]), std::stof(tokens[CheckpointColumn::CheckpointPosZ]));
+        cp.rotYDeg = std::stof(tokens[CheckpointColumn::CheckpointRotYDeg]);
+        cp.phase = std::stoi(tokens[CheckpointColumn::CheckpointPhase]);
+        if (tokens.size() > CheckpointColumn::CheckpointRadius && !tokens[CheckpointColumn::CheckpointRadius].empty())
+        {
+            cp.radius = std::stof(tokens[CheckpointColumn::CheckpointRadius]);
+        }
+        m_checkpoints.push_back(cp);
+    }
+}
+
+bool DataManager::SaveCheckpoints(int stageNumber, const std::vector<CheckpointData>& checkpoints)
+{
+    //出力先フォルダが無ければ作る
+    std::filesystem::create_directories(kCheckpointDirectory);
+
+    std::ofstream file(GetCheckpointFilePath(stageNumber));
+    if (!file.is_open()) return false;
+
+    file << kCheckpointHeaderComment << "\n";
+    for (const auto& cp : checkpoints)
+    {
+        file << SanitizeCsvCell(cp.name) << ","
+            << cp.position.x << "," << cp.position.y << "," << cp.position.z << ","
+            << cp.rotYDeg << "," << cp.phase << "," << cp.radius << "\n";
+    }
+    if (!file.good()) return false;
+
+    m_checkpoints = checkpoints;//保存した内容を持っているデータにも反映する
+    return true;
+}
+
 const char* DataManager::WallZoneTypeToString(Collider::ColRole type)
 {
     switch (type)
     {
     case Collider::ColRole::WallKickZone: return "WallKickZone";
     case Collider::ColRole::WallRunZone: return "WallRunZone";
+    case Collider::ColRole::DeathZone: return "DeathZone";
     default: return "Unknown";
     }
 }
@@ -631,6 +729,7 @@ bool DataManager::StringToWallZoneType(const std::string& str, Collider::ColRole
 {
     if (str == "WallKickZone") { outType = Collider::ColRole::WallKickZone; return true; }
     if (str == "WallRunZone") { outType = Collider::ColRole::WallRunZone; return true; }
+    if (str == "DeathZone") { outType = Collider::ColRole::DeathZone; return true; }
     return false;
 }
 
@@ -669,6 +768,7 @@ bool DataManager::StringToPhaseEvent(const std::string& str, PhaseEvent& outEven
     if (str == "BossAppear") { outEvent = PhaseEvent::BossAppear; return true; }
     if (str == "GameClear") { outEvent = PhaseEvent::GameClear; return true; }
     if (str == "Tutorial") { outEvent = PhaseEvent::Tutorial; return true; }
+    if (str == "Ending") { outEvent = PhaseEvent::Ending; return true; }
     return false;
 }
 

@@ -33,6 +33,13 @@ public:
 		B,
 	};
 
+	//ヒット時のカメラの揺れの強さ
+	enum class ShakePower
+	{
+		Low,
+		High,
+	};
+
 	//攻撃パラメーター
 	struct AttackData
 	{
@@ -41,11 +48,17 @@ public:
 		Vector3 knockBackPower;//攻撃が当たったときの吹き飛ばしの力//YがY方向の吹き飛ばしの力、Xが水平面での吹き飛ばしの力
 		float knockBackFrame;//攻撃が当たった時の吹き飛ばす時間の割合
 		float hitStopTime;//攻撃が当たったときのヒットストップの時間
+		float hitStopFrame = 0.0f;//ヒットストップの長さ(フレーム)
+		float ownHitStop = 0.0f;//攻撃した側のヒットストップ
+		float ownHitStopFrame = 0.0f;//攻撃した側のヒットストップの長さ(フレーム)
+		bool allTimeScaleFlag = false;//trueなら個々ではなく全体のタイムスケールでヒットストップ
 		float kAttackColOffset;//攻撃判定を前に出す距離
 		bool isKirimomi;//吹っ飛ぶかどうか
 		AttackType attackType = AttackType::None;//弱攻撃か強攻撃か//プレイヤーの通常攻撃以外はNone
 		bool isLastHit = false;//最後の区間か
 		int comboIndex = -1;//コンボの段数
+		bool isCameraShake = false;//当たったときにカメラを揺らすか
+		ShakePower shakePower = ShakePower::Low;//揺れの強さ
 	};
 
 	//被ダメ情報
@@ -132,6 +145,7 @@ protected:
 	const std::string& GetAnimName(const std::string& key)const;//アニメーションの名前を取得する
 	std::unordered_map<std::string, float> m_animSpeeds;//アニメーションの再生速度(アニメCSVの3列目)//キーはGetAnimNameと同じ
 	float GetAnimSpeed(const std::string& key)const;//アニメーションの再生速度を取得する//無ければ1.0//ChangeAnimのtimescaleに渡す
+	bool HasAnim(const std::string& key)const;//アニメCSVにそのキーがあるか
 
 	std::shared_ptr<HitCol> m_hitCol;//やられ判定
 

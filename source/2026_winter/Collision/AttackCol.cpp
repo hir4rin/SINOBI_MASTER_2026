@@ -17,8 +17,10 @@ namespace
 {
 	constexpr float kAttackColOffset = 50.0f;//攻撃判定を前に出す距離//本来はここも攻撃ごとに変えるべき
 
-	constexpr float kCameraShakePower = 2.5f;//カメラの揺れの強さ
-	constexpr float kCameraShakeTime = 5.0f;//カメラの揺れの時間
+	constexpr float kCameraShakePowerLow = 6.5f;//カメラの揺れの強さ(low)
+	constexpr float kCameraShakeTimeLow = 8.0f;//カメラの揺れの時間(low)
+	constexpr float kCameraShakePowerHigh = 12.0f;//カメラの揺れの強さ(high)
+	constexpr float kCameraShakeTimeHigh = 10.0f;//カメラの揺れの時間(high)
 
 	constexpr float kFovPunchAngle = -15.0f;//FOVパンチの強さ(度)
 	constexpr float kFovPunchTime = 90.0f;//FOVパンチの長さ
@@ -144,7 +146,18 @@ void AttackCol::PlayerAttackOnCollision(Collider& other)
 				//最初にあたった攻撃だったらカメラを揺らす//必殺技中は揺らさない
 				if (m_hitIds.empty() && GetTag().role != Collider::ColRole::UltAttack)
 				{
-					cameraManager->StartCameraShake(kCameraShakePower, kCameraShakeTime);//カメラを揺らす
+					//CSVのIsCameraShakeがtrueの攻撃だけ揺らす
+					if (m_attackData->isCameraShake)
+					{
+						if (m_attackData->shakePower == CharacterBase::ShakePower::High)
+						{
+							cameraManager->StartCameraShake(kCameraShakePowerHigh, kCameraShakeTimeHigh);
+						}
+						else
+						{
+							cameraManager->StartCameraShake(kCameraShakePowerLow, kCameraShakeTimeLow);
+						}
+					}
 					//空中攻撃の最後の攻撃だったら
 					int comboIndex = m_attackData->comboIndex;
 					bool isAirAttack = comboIndex >= ComboIndex::AirAttack1 && comboIndex <= ComboIndex::AirAttack5;
@@ -161,8 +174,28 @@ void AttackCol::PlayerAttackOnCollision(Collider& other)
 				hitCol->OnDamageInterFace(*this, *m_attackData);
 				//リザルトのコンボ
 				if (auto recorder = System::GetInstance().GetBattleMgr()->GetResultRecorder().lock()) recorder->OnPlayerAttackHit();
-				//ヒットストップの受け渡し
-				//hitCol->SetTimeScaleInterFace(0.3f, 10.0f);
+				//ヒットストップ//フレーム0は無し、スロー中(必殺技・ジャスト回避)は入れない
+				const bool canHitStop = System::GetInstance().GetTimeScale() >= 1.0f && GetTag().role != Collider::ColRole::UltAttack;
+				if (m_attackData->allTimeScaleFlag)
+				{
+					//全体のタイムスケールで止める
+					if (canHitStop && m_attackData->hitStopFrame > 0.0f)
+					{
+						System::GetInstance().SetTimeScaleForFrames(m_attackData->hitStopTime, static_cast<int>(m_attackData->hitStopFrame));
+					}
+				}
+				else
+				{
+					if (canHitStop && m_attackData->hitStopFrame > 0.0f)
+					{
+						hitCol->SetTimeScaleInterFace(m_attackData->hitStopTime, m_attackData->hitStopFrame);
+					}
+					//自分のヒットストップは1振りで1回だけ
+					if (canHitStop && m_hitIds.empty() && m_attackData->ownHitStopFrame > 0.0f)
+					{
+						player->SetOwnTimeScale(m_attackData->ownHitStop, m_attackData->ownHitStopFrame);
+					}
+				}
 
 				//プレイヤーの攻撃が当たった時の処理//カメラシェイクや、内部ターゲットのセット
 				player->OnAttackHit(otherId);
@@ -197,6 +230,7 @@ void AttackCol::PlayerAttackOnCollision(Collider& other)
 			const bool isUltTriggerSkill = comboIndex == ComboIndex::SkillAttack1 ||
 				comboIndex == ComboIndex::AirSkillAttack1 ||
 				comboIndex == ComboIndex::SkillAttack2 ||
+				comboIndex == ComboIndex::SkillLightAttack1 ||
 				m_attackData->attackType == AttackType::ImpactSkillAttack;
 
 			bool isUltimating = player->GetIsUltimating() && m_attackData->isLastHit && isUltTriggerSkill;
@@ -307,6 +341,28 @@ void AttackCol::EnemyAttackOnCollision(Collider& other)
 			if (hitCol)
 			{
 				hitCol->OnDamageInterFace(*this, *m_attackData);
+
+				//ヒットストップ//フレーム0は無し、スロー中は入れない
+				if (System::GetInstance().GetTimeScale() >= 1.0f && m_attackData->allTimeScaleFlag)
+				{
+					//全体のタイムスケールで止める
+					if (m_attackData->hitStopFrame > 0.0f)
+					{
+						System::GetInstance().SetTimeScaleForFrames(m_attackData->hitStopTime, static_cast<int>(m_attackData->hitStopFrame));
+					}
+				}
+				else if (System::GetInstance().GetTimeScale() >= 1.0f)
+				{
+					if (m_attackData->hitStopFrame > 0.0f)
+					{
+						hitCol->SetTimeScaleInterFace(m_attackData->hitStopTime, m_attackData->hitStopFrame);
+					}
+					auto owner = m_owner.lock();
+					if (owner && m_attackData->ownHitStopFrame > 0.0f)
+					{
+						owner->SetOwnTimeScale(m_attackData->ownHitStop, m_attackData->ownHitStopFrame);
+					}
+				}
 			}
 		}
 	}
@@ -342,7 +398,7 @@ void AttackCol::PlayerGaugeUp(Collider& other)
 
 
 	//スキル攻撃・ガードブレイクアタックかどうか
-	const bool isSkillAttack = m_attackData->attackType == AttackType::SkillAttack ||
+	const bool isSkillAttack = m_attackData->attackType == AttackType::SkillHeavyAttack || m_attackData->attackType == AttackType::SkillLightAttack ||
 		m_attackData->attackType == AttackType::GuardBreakAttack;
 
 	//通常攻撃ならスキル攻撃をあげる

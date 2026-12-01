@@ -49,6 +49,12 @@ enum class AsyncData : int
 	KingmechMissileWarningEffect,//ミサイルの雨の予告の円(45F)
 	KingmechMissileFallEffect,//上から落ちてくるミサイル(15Fで着弾)
 	KingmechMissileExplodeEffect,//ミサイルの爆発
+	KingmechGatlingExplodeEffect,//投げ返したガトリングの爆発
+	KingmechSweepWindEffect,//横なぎの風圧
+	KingmechGroundPunchEffect,//地面パンチの衝撃
+	KingmechDashTrailEffect,//ダッシュアタックの突進中の土煙
+	KingmechDashImpactEffect,//ダッシュアタックのぶつかった衝撃
+	EnemyBazookaMissileEffect,//バズーカ兵のミサイル弾(本体・炎・煙)
 	//マスコット
 	MascotModel,
 	//ステージ
@@ -59,16 +65,26 @@ enum class AsyncData : int
 	TrainStageModel,//列車ステージの見た目(tools/TrainStage で生成)
 	TrainStageColModel,//列車ステージの当たり判定(箱だけの軽いモデル)
 	TrainTunnelModel,//列車ステージで流し続けるトンネル(Z方向に13200でループする)
+	TrainTrackModel,//トンネルの外の線路(トンネルと同じ位置・間隔で並べる。tools/TrainTunnel/build_track.py)
 	CyberStageModel,//ステージ1の見た目(UnityのCyberStageToolで生成)
 	CyberStageColModel,//ステージ1の当たり判定(箱だけの軽いモデル)
+	TutorialStageModel,//チュートリアルのステージの見た目(UnityのTutorialStageToolで生成)
+	TutorialStageColModel,//チュートリアルのステージの当たり判定
+	TrainingRoomModel,//トレーニングルームの見た目(UnityのTrainingRoomToolで生成)
+	TrainingRoomColModel,//トレーニングルームの当たり判定
 	AreaWallEffect,
 	WallBreakEffect,
 	//デバッグ
 	DebugGhostDashEffect,//スキルエフェクト確認用(F5キーで再生)
 	DebugGhostDash3DEffect,//スキルエフェクト確認用(F6キーで再生)
+	DebugGleamLight1Effect,//地上弱スキル1〜3段目の確認用(F9キーで順に再生)//1〜3は連続した値にしておく
+	DebugGleamLight2Effect,
+	DebugGleamLight3Effect,
 	GhostSkill3FallEffect,//スキル3の落下中の分身と残像//プレイヤーに追従させる
 	GhostSkill3ImpactEffect,//スキル3の着地の分身と閃光
+	GhostLaunchEffect,//スキル0(打ち上げ)の白い分身
 	BloodWingEffect,//必殺技状態の黒い片翼//必殺技状態の間プレイヤーの背中に追従させる
+	BloodWingActivateEffect,//必殺技状態に入るときの演出//血を背中に吸い込んで翼として弾ける
 	PlayerUltWeaponModel,//必殺技(PlayerStateUlt)中だけ持たせる刀身の長い刀	//敵が斬られたときの血しぶき(3パターンからランダムで再生する)
 	BloodHitEffect,//通常ヒットの血(横へ飛んで弧を描く)
 	BloodHitEffectC,//低く左右に広がる扇形
@@ -77,8 +93,40 @@ enum class AsyncData : int
 	BloodKillEffect,//確殺の血(長く噴き続ける)
 	BloodPartBreakEffect,//部位破壊の血(肩から噴いて滴り続ける)
 	BloodUltEffect,//血殺・トドメの白い血
+	UltBloodAbsorbEffect,//必殺技(LT2回)の溜めで周りの血を刀へ吸い込む
 	GuardBreakFlashEffect,//ガードブレイクの紫の閃光
 	GuardBreakShardsEffect,//ガードブレイクで飛び散るガラス片
+	HitWindEffect,//斬ったときの風(敵を巻く白い弧)
+	SkillHitEffect,//スキル攻撃が当たったときの風(赤黒)
+	JumpKickEffect,//地上からジャンプしたときの風の三日月と踏み跡の光
+	DashStartEffect,//ダッシュの入りの風
+	DashSparkleEffect,//ダッシュ中に肩の帯からこぼれる光の粒(ループ)
+	CheckpointIdleEffect,//チェックポイントの待機(光の柱・鬼火・紋)
+	CheckpointActivateEffect,//チェックポイントを踏んだ瞬間
+	HealEffect,//回復したときに足元から昇る筆の螺旋
+	ChargeChargeEffect,//溜め攻撃の溜め(赤黒の瘴気)
+	ChargeSlash1Effect,//溜め攻撃の1段目
+	ChargeSlash2Effect,//溜め攻撃の2段目
+	ChargeChargingEffect,//溜め中(吸い込む)
+	ChargeDoneEffect,//溜まった瞬間
+	ChargeChargedEffect,//溜まった後
+	//溜め中のエフェクトの案(F11 で切り替える)//並びは kChargeHoldNames と同じ
+	ChargeHoldA2Effect,
+	ChargeHoldA3Effect,
+	ChargeHoldA4Effect,
+	ChargeHoldA5Effect,
+	ChargeHoldCEffect,
+	ChargeHoldDEffect,
+	ChargeHoldD2Effect,
+	ChargeHoldD3Effect,
+	ChargeHoldD4Effect,
+	ChargeHoldD5Effect,
+	ChargeHoldEEffect,
+	ChargeHoldFEffect,
+	ChargeHoldHEffect,
+	ChargeHoldJEffect,
+	ChargeHoldKEffect,
+	ChargeHoldLEffect,
 	Goal,
 };
 
@@ -126,6 +174,13 @@ public:
 	void LoadStage(StageType type);
 	int GetHandle(AsyncData key) { return m_asyncHandles[key]; }
 
+	//溜め中のエフェクトの案の切り替え(確認用)//0 は今の A(赤黒の瘴気)
+	static constexpr int kChargeHoldTypeNum = 17;
+	void CycleChargeHoldType() { m_chargeHoldType = (m_chargeHoldType + 1) % kChargeHoldTypeNum; }
+	int GetChargeHoldType() const { return m_chargeHoldType; }
+	const char* GetChargeHoldName() const;
+	AsyncData GetChargeHoldEffectKey() const;
+
 	void Update();
 	//バトルマネージャー
 	void SetBattleMgr(std::weak_ptr<BattleManager> mgr) { m_battleMgr = mgr; }
@@ -144,6 +199,8 @@ private:
 	std::weak_ptr<BattleManager> m_battleMgr;//バトルマネージャー
 
 	std::unordered_map<AsyncData, int> m_asyncHandles; //非同期ロードのハンドルを保持するマップ
+
+	int m_chargeHoldType = 0;//溜め中のエフェクトの案
 
 	//ステージ用に読むもの(まだ読んでいなければ読み、ReleaseStage で消す)
 	void LoadStageModel(AsyncData key, const std::string& path);

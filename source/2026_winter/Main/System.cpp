@@ -40,15 +40,25 @@ namespace
 	const std::string kTrainStageModelPath = "data/Stage/TrainStage/TrainStage.mv1";
 	const std::string kTrainStageColModelPath = "data/Stage/TrainStage/TrainStageCol.mv1";
 	const std::string kTrainTunnelModelPath = "data/Stage/TrainTunnel/TrainTunnel.mv1";
+	const std::string kTrainTrackModelPath = "data/Stage/TrainTunnel/TrainTrack.mv1";
 	const std::string kCyberStageModelPath = "data/Stage/CyberStage/CyberStage.mv1";
 	const std::string kCyberStageColModelPath = "data/Stage/CyberStage/CyberStageCol.mv1";
+	const std::string kTutorialStageModelPath = "data/Stage/TutorialStage/TutorialStage.mv1";
+	const std::string kTutorialStageColModelPath = "data/Stage/TutorialStage/TutorialStageCol.mv1";
+	const std::string kTrainingRoomModelPath = "data/Stage/TrainingRoom/TrainingRoom.mv1";
+	const std::string kTrainingRoomColModelPath = "data/Stage/TrainingRoom/TrainingRoomCol.mv1";
 
 	//スキルエフェクト確認用
 	const std::string kDebugGhostDashEffectPath = "data/Effect/Skill/GhostDash.efk";
 	const std::string kDebugGhostDash3DEffectPath = "data/Effect/Skill/GhostDash3D.efk";
+	const std::string kDebugGleamLight1EffectPath = "data/Effect/Skill/GleamLight1.efk";
+	const std::string kDebugGleamLight2EffectPath = "data/Effect/Skill/GleamLight2.efk";
+	const std::string kDebugGleamLight3EffectPath = "data/Effect/Skill/GleamLight3.efk";
 	const std::string kGhostSkill3FallEffectPath = "data/Effect/Skill/GhostSkill3_Fall.efk";
 	const std::string kGhostSkill3ImpactEffectPath = "data/Effect/Skill/GhostSkill3_Impact.efk";
+	const std::string kGhostLaunchEffectPath = "data/Effect/Skill/GhostLaunch.efk";
 	const std::string kBloodWingEffectPath = "data/Effect/Skill/BloodWing.efk";//
+	const std::string kBloodWingActivateEffectPath = "data/Effect/Skill/BloodWingActivate.efk";
 
 	//敵が斬られたときの血しぶき
 	const std::string kBloodHitEffectPath = "data/Effect/Blood/BloodHit.efk";//通常ヒット
@@ -58,14 +68,66 @@ namespace
 	const std::string kBloodKillEffectPath = "data/Effect/Blood/BloodKill.efk";
 	const std::string kBloodPartBreakEffectPath = "data/Effect/Blood/BloodPartBreak.efk";
 	const std::string kBloodUltEffectPath = "data/Effect/Blood/BloodUlt.efk";
+	const std::string kUltBloodAbsorbEffectPath = "data/Effect/Blood/UltBloodAbsorb.efk";
 	//ガードブレイク
 	const std::string kGuardBreakFlashEffectPath = "data/Effect/GuardBreak/GuardBreakFlash.efk";
 	const std::string kGuardBreakShardsEffectPath = "data/Effect/GuardBreak/GuardBreakShards.efk";
+	//斬ったときの風
+	const std::string kHitWindEffectPath = "data/Effect/Hit/HitWind.efk";
+	const std::string kSkillHitEffectPath = "data/Effect/Hit/SkillHit.efk";
+	//地上からのジャンプ
+	const std::string kJumpKickEffectPath = "data/Effect/Move/JumpKick.efk";
+	//ダッシュ
+	const std::string kDashStartEffectPath = "data/Effect/Move/DashStart.efk";
+	const std::string kDashSparkleEffectPath = "data/Effect/Move/DashSparkle.efk";
+	//チェックポイント
+	const std::string kCheckpointIdleEffectPath = "data/Effect/Checkpoint/CheckpointIdle.efk";
+	const std::string kCheckpointActivateEffectPath = "data/Effect/Checkpoint/CheckpointActivate.efk";
+	//回復
+	const std::string kHealEffectPath = "data/Effect/Heal/HealSpiral.efk";
+	//溜め攻撃
+	const std::string kChargeEffectPath = "data/Effect/ChargeAttack/Charge.efk";
+	const std::string kChargeSlash1EffectPath = "data/Effect/ChargeAttack/Slash1.efk";
+	const std::string kChargeSlash2EffectPath = "data/Effect/ChargeAttack/Slash2.efk";
+	const std::string kChargeChargingEffectPath = "data/Effect/ChargeHold/W1_Charging.efk";
+	const std::string kChargeDoneEffectPath = "data/Effect/ChargeHold/W1_Done.efk";
+	const std::string kChargeChargedEffectPath = "data/Effect/ChargeHold/W1_Charged.efk";
+	//溜め中のエフェクトの案//AsyncData::ChargeHoldA2Effect からの並び
+	const char* const kChargeHoldPaths[] = {
+		"data/Effect/ChargeHold/A2_Hold.efk",
+		"data/Effect/ChargeHold/A3_Hold.efk",
+		"data/Effect/ChargeHold/A4_Hold.efk",
+		"data/Effect/ChargeHold/A5_Hold.efk",
+		"data/Effect/ChargeHold/C_Hold.efk",
+		"data/Effect/ChargeHold/D_Hold.efk",
+		"data/Effect/ChargeHold/D2_Hold.efk",
+		"data/Effect/ChargeHold/D3_Hold.efk",
+		"data/Effect/ChargeHold/D4_Hold.efk",
+		"data/Effect/ChargeHold/D5_Hold.efk",
+		"data/Effect/ChargeHold/E_Hold.efk",
+		"data/Effect/ChargeHold/F_Hold.efk",
+		"data/Effect/ChargeHold/H_Hold.efk",
+		"data/Effect/ChargeHold/J_Hold.efk",
+		"data/Effect/ChargeHold/K_Hold.efk",
+		"data/Effect/ChargeHold/L_Hold.efk",
+	};
+	//F11 で切り替える案の名前//0 は今の溜め(Charge.efk)
+	const char* const kChargeHoldNames[] = {
+		"A 赤黒の瘴気(今)", "A2 吸う→噴く", "A3 刃が黒く染まる", "A4 煙の色が変わる", "A5 吸う＋染まる", "C 風を呑む", "D 紅の闘気(火の粉が集まる)", "D2 黒い炎→紅に着火", "D3 だんだん大きく", "D4 刀から燃え移る", "D5 鼓動", "E 赤い雷", "F 重圧・地割れ",
+		"H 鬼の眼光", "J 残像が重なる", "K 動画の型(青→赤)", "L 白銀→紅",
+	};
 
 	//Kingmechのミサイルの雨
 	const std::string kKingmechMissileWarningEffectPath = "data/Effect/Kingmech/MissileWarning.efk";
 	const std::string kKingmechMissileFallEffectPath = "data/Effect/Kingmech/MissileFall.efk";
 	const std::string kKingmechMissileExplodeEffectPath = "data/Effect/Kingmech/MissileExplode.efk";
+	//Kingmechの攻撃
+	const std::string kKingmechGatlingExplodeEffectPath = "data/Effect/Kingmech/GatlingExplode.efk";
+	const std::string kKingmechSweepWindEffectPath = "data/Effect/Kingmech/SweepWind.efk";
+	const std::string kKingmechGroundPunchEffectPath = "data/Effect/Kingmech/GroundPunch.efk";
+	const std::string kKingmechDashTrailEffectPath = "data/Effect/Kingmech/DashTrail.efk";
+	const std::string kKingmechDashImpactEffectPath = "data/Effect/Kingmech/DashImpact.efk";
+	const std::string kEnemyBazookaMissileEffectPath = "data/Effect/Bazooka/BazookaMissile.efk";
 }
 
 void System::LoadCommon()
@@ -88,9 +150,14 @@ void System::LoadCommon()
 	//エフェクトは同期で読み込む
 	m_asyncHandles[AsyncData::DebugGhostDashEffect] = LoadEffekseerEffect(kDebugGhostDashEffectPath.c_str());
 	m_asyncHandles[AsyncData::DebugGhostDash3DEffect] = LoadEffekseerEffect(kDebugGhostDash3DEffectPath.c_str());
+	m_asyncHandles[AsyncData::DebugGleamLight1Effect] = LoadEffekseerEffect(kDebugGleamLight1EffectPath.c_str());
+	m_asyncHandles[AsyncData::DebugGleamLight2Effect] = LoadEffekseerEffect(kDebugGleamLight2EffectPath.c_str());
+	m_asyncHandles[AsyncData::DebugGleamLight3Effect] = LoadEffekseerEffect(kDebugGleamLight3EffectPath.c_str());
 	m_asyncHandles[AsyncData::GhostSkill3FallEffect] = LoadEffekseerEffect(kGhostSkill3FallEffectPath.c_str());
 	m_asyncHandles[AsyncData::GhostSkill3ImpactEffect] = LoadEffekseerEffect(kGhostSkill3ImpactEffectPath.c_str());
+	m_asyncHandles[AsyncData::GhostLaunchEffect] = LoadEffekseerEffect(kGhostLaunchEffectPath.c_str());
 	m_asyncHandles[AsyncData::BloodWingEffect] = LoadEffekseerEffect(kBloodWingEffectPath.c_str());
+	m_asyncHandles[AsyncData::BloodWingActivateEffect] = LoadEffekseerEffect(kBloodWingActivateEffectPath.c_str());
 	m_asyncHandles[AsyncData::BloodHitEffect] = LoadEffekseerEffect(kBloodHitEffectPath.c_str());
 	m_asyncHandles[AsyncData::BloodHitEffectC] = LoadEffekseerEffect(kBloodHitCEffectPath.c_str());
 	m_asyncHandles[AsyncData::BloodHitEffectD] = LoadEffekseerEffect(kBloodHitDEffectPath.c_str());
@@ -98,8 +165,38 @@ void System::LoadCommon()
 	m_asyncHandles[AsyncData::BloodKillEffect] = LoadEffekseerEffect(kBloodKillEffectPath.c_str());
 	m_asyncHandles[AsyncData::BloodPartBreakEffect] = LoadEffekseerEffect(kBloodPartBreakEffectPath.c_str());
 	m_asyncHandles[AsyncData::BloodUltEffect] = LoadEffekseerEffect(kBloodUltEffectPath.c_str());
+	m_asyncHandles[AsyncData::UltBloodAbsorbEffect] = LoadEffekseerEffect(kUltBloodAbsorbEffectPath.c_str());
 	m_asyncHandles[AsyncData::GuardBreakFlashEffect] = LoadEffekseerEffect(kGuardBreakFlashEffectPath.c_str());
 	m_asyncHandles[AsyncData::GuardBreakShardsEffect] = LoadEffekseerEffect(kGuardBreakShardsEffectPath.c_str());
+	m_asyncHandles[AsyncData::HitWindEffect] = LoadEffekseerEffect(kHitWindEffectPath.c_str());
+	m_asyncHandles[AsyncData::SkillHitEffect] = LoadEffekseerEffect(kSkillHitEffectPath.c_str());
+	m_asyncHandles[AsyncData::JumpKickEffect] = LoadEffekseerEffect(kJumpKickEffectPath.c_str());
+	m_asyncHandles[AsyncData::DashStartEffect] = LoadEffekseerEffect(kDashStartEffectPath.c_str());
+	m_asyncHandles[AsyncData::DashSparkleEffect] = LoadEffekseerEffect(kDashSparkleEffectPath.c_str());
+	m_asyncHandles[AsyncData::CheckpointIdleEffect] = LoadEffekseerEffect(kCheckpointIdleEffectPath.c_str());
+	m_asyncHandles[AsyncData::CheckpointActivateEffect] = LoadEffekseerEffect(kCheckpointActivateEffectPath.c_str());
+	m_asyncHandles[AsyncData::HealEffect] = LoadEffekseerEffect(kHealEffectPath.c_str());
+	m_asyncHandles[AsyncData::ChargeChargeEffect] = LoadEffekseerEffect(kChargeEffectPath.c_str());
+	m_asyncHandles[AsyncData::ChargeSlash1Effect] = LoadEffekseerEffect(kChargeSlash1EffectPath.c_str());
+	m_asyncHandles[AsyncData::ChargeSlash2Effect] = LoadEffekseerEffect(kChargeSlash2EffectPath.c_str());
+	m_asyncHandles[AsyncData::ChargeChargingEffect] = LoadEffekseerEffect(kChargeChargingEffectPath.c_str());
+	m_asyncHandles[AsyncData::ChargeDoneEffect] = LoadEffekseerEffect(kChargeDoneEffectPath.c_str());
+	m_asyncHandles[AsyncData::ChargeChargedEffect] = LoadEffekseerEffect(kChargeChargedEffectPath.c_str());
+	for (int i = 0; i < static_cast<int>(std::size(kChargeHoldPaths)); ++i)
+	{
+		m_asyncHandles[static_cast<AsyncData>(static_cast<int>(AsyncData::ChargeHoldA2Effect) + i)] = LoadEffekseerEffect(kChargeHoldPaths[i]);
+	}
+}
+
+const char* System::GetChargeHoldName() const
+{
+	return kChargeHoldNames[m_chargeHoldType];
+}
+
+AsyncData System::GetChargeHoldEffectKey() const
+{
+	if (m_chargeHoldType == 0) return AsyncData::ChargeChargeEffect;
+	return static_cast<AsyncData>(static_cast<int>(AsyncData::ChargeHoldA2Effect) + m_chargeHoldType - 1);
 }
 
 void System::LoadStage(StageType type)
@@ -121,10 +218,24 @@ void System::LoadStage(StageType type)
 		LoadStageModel(AsyncData::TrainStageModel, kTrainStageModelPath);
 		LoadStageModel(AsyncData::TrainStageColModel, kTrainStageColModelPath);
 		LoadStageModel(AsyncData::TrainTunnelModel, kTrainTunnelModelPath);
+		LoadStageModel(AsyncData::TrainTrackModel, kTrainTrackModelPath);
 		break;
 	case StageType::Cyber:
 		LoadStageModel(AsyncData::CyberStageModel, kCyberStageModelPath);
 		LoadStageModel(AsyncData::CyberStageColModel, kCyberStageColModelPath);
+		break;
+	case StageType::Tutorial:
+		LoadStageModel(AsyncData::TutorialStageModel, kTutorialStageModelPath);
+		LoadStageModel(AsyncData::TutorialStageColModel, kTutorialStageColModelPath);
+		break;
+	case StageType::Training:
+		LoadStageModel(AsyncData::TrainingRoomModel, kTrainingRoomModelPath);
+		LoadStageModel(AsyncData::TrainingRoomColModel, kTrainingRoomColModelPath);
+		//設定メニューでどの敵でも出せるように全部読む
+		for (int i = 0; i <= static_cast<int>(EnemyType::BossEnemyKingmech); ++i)
+		{
+			LoadEnemy(static_cast<EnemyType>(i));
+		}
 		break;
 	default:
 		break;
@@ -173,6 +284,10 @@ void System::LoadEnemy(EnemyType type)
 		LoadStageModel(AsyncData::EnemyBazookaWeaponModel, kEnemyBazookaWeaponModelPath);
 		LoadStageModel(AsyncData::EnemyGunnerPartLeftArmModel, kEnemyGunnerPartLeftArmModelPath);
 		LoadStageModel(AsyncData::EnemyPartHeadModel, kEnemyPartHeadModelPath);
+		//ミサイルの予告と爆発はKingmechのものを使う
+		LoadStageEffect(AsyncData::KingmechMissileWarningEffect, kKingmechMissileWarningEffectPath);
+		LoadStageEffect(AsyncData::KingmechMissileExplodeEffect, kKingmechMissileExplodeEffectPath);
+		LoadStageEffect(AsyncData::EnemyBazookaMissileEffect, kEnemyBazookaMissileEffectPath);
 		break;
 	case EnemyType::BossEnemyPirateR1:
 		//第二ラウンドは背中の腕も使う
@@ -191,6 +306,11 @@ void System::LoadEnemy(EnemyType type)
 		LoadStageEffect(AsyncData::KingmechMissileWarningEffect, kKingmechMissileWarningEffectPath);
 		LoadStageEffect(AsyncData::KingmechMissileFallEffect, kKingmechMissileFallEffectPath);
 		LoadStageEffect(AsyncData::KingmechMissileExplodeEffect, kKingmechMissileExplodeEffectPath);
+		LoadStageEffect(AsyncData::KingmechGatlingExplodeEffect, kKingmechGatlingExplodeEffectPath);
+		LoadStageEffect(AsyncData::KingmechSweepWindEffect, kKingmechSweepWindEffectPath);
+		LoadStageEffect(AsyncData::KingmechGroundPunchEffect, kKingmechGroundPunchEffectPath);
+		LoadStageEffect(AsyncData::KingmechDashTrailEffect, kKingmechDashTrailEffectPath);
+		LoadStageEffect(AsyncData::KingmechDashImpactEffect, kKingmechDashImpactEffectPath);
 		break;
 	default:
 		break;
@@ -248,6 +368,12 @@ void System::Terminate()
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechMissileWarningEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechMissileFallEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechMissileExplodeEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechGatlingExplodeEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechSweepWindEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechGroundPunchEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechDashTrailEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechDashImpactEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::EnemyBazookaMissileEffect]);
 	//mascot
 	MV1DeleteModel(m_asyncHandles[AsyncData::MascotModel]);
 
@@ -257,17 +383,27 @@ void System::Terminate()
 	MV1DeleteModel(m_asyncHandles[AsyncData::TrainStageModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::TrainStageColModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::TrainTunnelModel]);
+	MV1DeleteModel(m_asyncHandles[AsyncData::TrainTrackModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::CyberStageModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::CyberStageColModel]);
+	MV1DeleteModel(m_asyncHandles[AsyncData::TutorialStageModel]);
+	MV1DeleteModel(m_asyncHandles[AsyncData::TutorialStageColModel]);
+	MV1DeleteModel(m_asyncHandles[AsyncData::TrainingRoomModel]);
+	MV1DeleteModel(m_asyncHandles[AsyncData::TrainingRoomColModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::StageModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::StageModelCollider]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::AreaWallEffect]);
 	//デバッグ
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::DebugGhostDashEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::DebugGhostDash3DEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::DebugGleamLight1Effect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::DebugGleamLight2Effect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::DebugGleamLight3Effect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::GhostSkill3FallEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::GhostSkill3ImpactEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::GhostLaunchEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::BloodWingEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::BloodWingActivateEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::BloodHitEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::BloodHitEffectC]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::BloodHitEffectD]);
@@ -275,8 +411,27 @@ void System::Terminate()
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::BloodKillEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::BloodPartBreakEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::BloodUltEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::UltBloodAbsorbEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::GuardBreakFlashEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::GuardBreakShardsEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::HitWindEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::SkillHitEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::JumpKickEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::DashStartEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::DashSparkleEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::CheckpointIdleEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::CheckpointActivateEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::HealEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::ChargeChargeEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::ChargeSlash1Effect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::ChargeSlash2Effect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::ChargeChargingEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::ChargeDoneEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::ChargeChargedEffect]);
+	for (int i = 0; i < static_cast<int>(std::size(kChargeHoldPaths)); ++i)
+	{
+		DeleteEffekseerEffect(m_asyncHandles[static_cast<AsyncData>(static_cast<int>(AsyncData::ChargeHoldA2Effect) + i)]);
+	}
 
 }
 

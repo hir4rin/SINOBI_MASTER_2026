@@ -67,6 +67,9 @@ namespace
 	constexpr float kGuardBreakEffectHeight = 100.0f;//閃光・ガラス片を出す高さ(足元から)
 	constexpr float kGuardBreakEffectScale = 20.0f;//エフェクトの大きさ(1/20で作っている)
 	constexpr float kGuardBreakEffectSpeed = 1.0f;//エフェクトの速さ(チャンスのスローに関係なくこの速さ)
+
+	//トレーニング
+	constexpr int kTrainingAttackInterval = 90;//攻撃してくる: Idleに戻ってから次の技までのフレーム
 }
 
 EnemyBase::EnemyBase(std::weak_ptr<Player> player)
@@ -331,7 +334,7 @@ void EnemyBase::OnDamage(Collider& other, AttackData& data)
 	if(std::dynamic_pointer_cast<EnemyGuard>(m_currentState))
 	{
 		//もし、スキル攻撃や必殺技が当たったらそのままダメージ処理へ進む
-		if (data.attackType == AttackType::SkillAttack || data.attackType == AttackType::UltAttack)
+		if (data.attackType == AttackType::SkillHeavyAttack || data.attackType == AttackType::SkillLightAttack || data.attackType == AttackType::UltAttack)
 		{
 			//そのままダメージ処理
 		}
@@ -364,8 +367,11 @@ void EnemyBase::OnDamage(Collider& other, AttackData& data)
 	PlayBloodSplash(other);
 
 
-	//部位破壊率の確率で部位破壊する//部位破壊 * 被部位破壊率
-	if (!m_isPartBroken && Utility::IsHitRate(static_cast<int>(data.brokenRate * m_status.partBreakRate)))
+	//部位破壊率の確率で部位破壊する//部位破壊 * 被部位破壊率//トレーニングは必ず/しないを選べる
+	const bool isPartBreak =
+		(m_trainingPartBreak == TrainingPartBreak::Always) ||
+		(m_trainingPartBreak == TrainingPartBreak::Normal && Utility::IsHitRate(static_cast<int>(data.brokenRate * m_status.partBreakRate)));
+	if (!m_isPartBroken && isPartBreak)
 	{
 		OnPartBreak();
 		if (auto recorder = System::GetInstance().GetBattleMgr()->GetResultRecorder().lock()) recorder->AddTechnique(ResultData::Technique::PartBreak);
@@ -462,6 +468,8 @@ void EnemyBase::OnDamage(Collider& other, AttackData& data)
 		{
 			//空中・打ち上げ中は死なない(空中コンボを続けられるように、体力を1残す)
 			m_hp = 1;
+			//もし、スキル技以上なら着地したとき死亡
+			//m_isDieOut = true;
 		}
 	}
 
@@ -614,7 +622,9 @@ void EnemyBase::CautionMove(Vector3 target, float distance)
 	float dist = toEnemy.Magnitude();
 	if (dist < distance)
 	{
-		Vector3 backVec = toEnemy.Normalize() * (distance - dist) * kCautionBackVecRate;//半径を維持するためのベクトル//
+		//半径を維持するためのベクトル//足りない距離が大きくても下がる速さで止める
+		const float backLength = (std::min)((distance - dist) * kCautionBackVecRate, m_status.backSpeed);
+		Vector3 backVec = toEnemy.Normalize() * backLength;
 		m_rb.m_vel += backVec;
 	}
 }
@@ -722,6 +732,20 @@ void EnemyBase::PlayBloodSplash(Collider& other)
 	}
 	const Vector3 bloodPos(m_rb.m_pos.x, m_rb.m_pos.y + kBloodSplashHeight, m_rb.m_pos.z);
 	const int playingHandle = PlayBlood(effect, bloodPos);
+
+	//斬ったときの風(必殺技中・スキル血殺は出さない)//スキル攻撃は色付きの豪華な方
+	//スキル血殺になるのは、必殺技状態でのスキル1・2と着地(AttackCol と同じ条件)
+	const int comboIndex = m_attackData.comboIndex;
+	const bool isKessatsuSkill = player->GetIsUltimating() &&
+		(comboIndex == ComboIndex::SkillAttack1 || comboIndex == ComboIndex::AirSkillAttack1 ||
+			comboIndex == ComboIndex::SkillAttack2 || m_attackData.attackType == AttackType::ImpactSkillAttack);
+	if (!isUltimating && !isKessatsuSkill)
+	{
+		const bool isSkill = m_attackData.attackType == AttackType::SkillHeavyAttack || m_attackData.attackType == AttackType::SkillLightAttack ||
+			m_attackData.attackType == AttackType::ImpactSkillAttack;
+		const int windHandle = PlayBlood(isSkill ? AsyncData::SkillHitEffect : AsyncData::HitWindEffect, bloodPos);
+		EffectManager::GetInstance().AddHitWind(windHandle);//血殺が始まったら消す
+	}
 
 	//必殺技中の血は、タイムスケールに関係なくkBloodSplashUltSpeedの速さで飛ばす
 	//(当たった直後にスローがかかるので、EffectManagerが毎フレーム速さを設定し直す)
@@ -1030,6 +1054,10 @@ void EnemyBase::InitializeAttackList(const std::vector<std::vector<std::string>>
 		node.knockBackY = std::stof(tokens[EnemyAttackNodeType::KnockBackY]);
 		node.isKirimomi = tokens[EnemyAttackNodeType::IsKirimomi] == "1" ? true : false;//CSVの値が1ならtrue、0ならfalse
 		node.hitStopTime = std::stof(tokens[EnemyAttackNodeType::HitStopTime]);
+		node.hitStopFrame = tokens[EnemyAttackNodeType::HitStopFrame].empty() ? 0.0f : std::stof(tokens[EnemyAttackNodeType::HitStopFrame]);
+		node.ownHitStop = tokens[EnemyAttackNodeType::OwnHitStop].empty() ? 0.0f : std::stof(tokens[EnemyAttackNodeType::OwnHitStop]);
+		node.ownHitStopFrame = tokens[EnemyAttackNodeType::OwnHitStopFrame].empty() ? 0.0f : std::stof(tokens[EnemyAttackNodeType::OwnHitStopFrame]);
+		node.allTimeScaleFlag = tokens[EnemyAttackNodeType::AllTimeScaleFlag] == "1";
 
 		//当たり判定
 		node.colRadius = std::stof(tokens[EnemyAttackNodeType::ColRadius]);
@@ -1117,4 +1145,50 @@ void EnemyBase::InitializeStatus(const std::vector<std::vector<std::string>>& ra
 		return;
 	}
 	assert(false && "EnemyStatus.csvに自分の種類の行がありません");
+}
+
+void EnemyBase::SetTraining(TrainingAi ai, bool isLockHp, TrainingPartBreak partBreak)
+{
+	m_trainingAi = ai;
+	m_isTrainingLockHp = isLockHp;
+	m_trainingPartBreak = partBreak;
+	m_trainingAttackTimer = 0;
+	//ふつう以外はIdleから動かない(EnemyManager が毎フレーム SetDebugIdle で反映する)
+	m_isDebugStopAI = (ai != TrainingAi::Normal);
+}
+
+void EnemyBase::UpdateTraining()
+{
+	if (m_isLifeZero || m_isExecuted)return;
+	if (m_isTrainingLockHp) m_hp = m_status.hp;
+
+	const bool isIdle = std::dynamic_pointer_cast<EnemyIdle>(m_currentState) != nullptr;
+	switch (m_trainingAi)
+	{
+	case TrainingAi::Guard:
+		//ガードが終わってIdleに戻ったら、またガードする
+		if (isIdle) ChangeState(std::make_shared<EnemyGuard>(GetWeakPtr()));
+		break;
+	case TrainingAi::Attack:
+	{
+		if (!isIdle)
+		{
+			m_trainingAttackTimer = 0;
+			break;
+		}
+		if (++m_trainingAttackTimer < kTrainingAttackInterval)break;
+		m_trainingAttackTimer = 0;
+		//連撃の2撃目など(attackRange が0以下)は単体では出さない
+		std::vector<int> candidates;
+		for (int i = 0; i < static_cast<int>(m_attackList.size()); ++i)
+		{
+			if (m_attackList[i].attackRange > 0.0f) candidates.push_back(i);
+		}
+		if (candidates.empty())break;
+		DebugExecuteAttack(candidates[GetRand(static_cast<int>(candidates.size()) - 1)]);
+		break;
+	}
+	default:
+		break;
+	}
 }

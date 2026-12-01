@@ -28,11 +28,13 @@ private:
 	int  SelectAnimInit();//アニメーションの初期化//コンボの段数によってアニメーションを変える
 
 	void SwingSeCheck();//振りのSEを出すタイミング(ComboNodeのseFrameRate/seNameを使う)
+	void UpdateSlashEffect();//CSVの区間の間、刀の軌跡を伸ばす
 private:
 	AttackType m_attackType;//攻撃のタイプ//弱攻撃か強攻撃か
 	int m_nextComboIndex = -1;//次のコンボの段数
 	bool m_isComboInputReserved = false;//コンボ入力を受け付けたかどうかのフラグ
 	bool m_isSkillAttackReserved = false;//スキル攻撃の予約がされているかどうかのフラグ
+	AttackType m_reservedSkillType = AttackType::SkillHeavyAttack;//予約したスキルの種類//LB+Xで弱、LB+Yで強
 
 	bool m_isSwingSePlayed = false;//振りのSEを再生したかどうか
 

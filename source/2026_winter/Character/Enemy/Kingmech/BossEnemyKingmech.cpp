@@ -18,6 +18,8 @@
 #include "Character/Enemy/Kingmech/State/KingmechMissileTurn.h"
 #include "Character/Enemy/Kingmech/State/KingmechGatlingSupply.h"
 #include "Character/Enemy/Kingmech/State/KingmechFinisher.h"
+#include "Render/EffectManager.h"
+#include "EffekseerForDXLib.h"
 
 
 
@@ -54,7 +56,14 @@ namespace
 
 	constexpr int kGatlingExplodeDamage = 300;//投げ返したガトリングの爆発のダメージ
 	constexpr float kFinisherRimWidth = 14.0f;//切り口の光の幅
+	constexpr float kFinisherPivotOffset = 120.0f;//半分が倒れる軸(足元の、切り口から外へずらした所)
 
+	//攻撃のエフェクト//フレームは攻撃のアニメのフレーム
+	constexpr float kAttackEffectScale = 20.0f;//1/20で作っている
+	constexpr float kSweepEffectFrame = 44.5f;//横なぎ//腕を振り始める(47で前、50で右)
+	constexpr float kGroundPunchEffectFrame = 29.0f;//地面パンチ//左手が地面に着く
+	constexpr float kDashImpactFrame = 22.0f;//ダッシュアタック//ぶつかる(判定の始まり)
+	const char* kPunchHandFrameName = "hand_l";//地面パンチの手
 }
 
 
@@ -138,16 +147,17 @@ void BossEnemyKingmech::Update()
 	//押し戻しの処理が続かないように消す//縦の速度(重力)は空中のステート(HitAir,HitDrop,AirFall)が自分で作る
 	m_rb.m_vel = Vector3(0, 0, 0);
 
-	//デバッグ用//Qを押した瞬間だけBossEnemyKingmechAttack.csvを読み込み直して攻撃データを更新する
-	bool isQPressed = CheckHitKey(KEY_INPUT_Q) != 0;
-	if (isQPressed && !m_wasQPressed)
+
+	//デバッグ用//F8を押した瞬間だけBossEnemyKingmechAttack.csvを読み込み直して攻撃データを更新する
+	bool isReloadPressed = CheckHitKey(KEY_INPUT_F8) != 0;
+	if (isReloadPressed && !m_wasReloadPressed)
 	{
 		DataManager::GetInstance().ReloadBossEnemyKingmechAttackRawData();
 		InitializeAttackList(DataManager::GetInstance().GetBossEnemyKingmechAttackRawData());
 		DataManager::GetInstance().ReloadEnemyStatusRawData();
 		InitializeStatus(DataManager::GetInstance().GetEnemyStatusRawData(), kStatusType);
 	}
-	m_wasQPressed = isQPressed;
+	m_wasReloadPressed = isReloadPressed;
 
 	//デバッグ用//Iを押した瞬間だけBossEnemyKingmechAnim.csvを読み込み直す//次にアニメが切り替わったときから効く
 	bool isIPressed = CheckHitKey(KEY_INPUT_I) != 0;
@@ -226,6 +236,87 @@ void BossEnemyKingmech::Update()
 
 	//ガトリング//腕の位置を使うのでアニメーションの更新の後
 	m_gatling->Update();
+
+	//攻撃のエフェクト//手の位置を使うのでアニメーションの更新の後
+	UpdateAttackEffect();
+}
+
+void BossEnemyKingmech::UpdateAttackEffect()
+{
+	auto attack = std::dynamic_pointer_cast<EnemyAttack>(m_currentState);
+	if (!attack)
+	{
+		m_effectAttackState.reset();
+		//中断されたら土煙を止める//出た分はその場に残って消える
+		if (m_dashTrailHandle != -1)GetEffekseer3DManager()->StopRoot(m_dashTrailHandle);
+		m_dashTrailHandle = -1;
+		return;
+	}
+
+	auto& effect = EffectManager::GetInstance();
+	const float rotY = GetModelFacingRotY();
+
+	//新しい攻撃に入った
+	if (m_effectAttackState.lock() != attack)
+	{
+		m_effectAttackState = attack;
+		m_isAttackEffectPlayed = false;
+		if (m_dashTrailHandle != -1)GetEffekseer3DManager()->StopRoot(m_dashTrailHandle);
+		m_dashTrailHandle = -1;
+		//ダッシュアタックは走り出しから土煙
+		if (m_currentAttackIndex == kDashAttackIndex)
+		{
+			m_dashTrailHandle = effect.Play(AsyncData::KingmechDashTrailEffect, m_rb.m_pos, rotY, kAttackEffectScale);
+		}
+	}
+
+	const float frame = m_anim.GetNowAnimFrame();
+	switch (m_currentAttackIndex)
+	{
+	case kSlashAttackIndex:
+		//横なぎ//体を中心に、腕の通り道に風圧の弧
+		if (!m_isAttackEffectPlayed && frame >= kSweepEffectFrame)
+		{
+			effect.Play(AsyncData::KingmechSweepWindEffect, m_rb.m_pos, rotY, kAttackEffectScale);
+			m_isAttackEffectPlayed = true;
+		}
+		break;
+	case kLandAttackIndex:
+		//地面パンチ//左手の真下の地面
+		if (!m_isAttackEffectPlayed && frame >= kGroundPunchEffectFrame)
+		{
+			const Vector3 hand(MV1GetFramePosition(m_modelHandle, MV1SearchFrame(m_modelHandle, kPunchHandFrameName)));
+			const Vector3 pos(hand.x, m_rb.m_pos.y, hand.z);
+			effect.Play(AsyncData::KingmechGroundPunchEffect, pos, rotY, kAttackEffectScale);
+			m_isAttackEffectPlayed = true;
+		}
+		break;
+	case kDashAttackIndex:
+		//突進中は土煙をボスの足元についていかせる
+		if (m_dashTrailHandle != -1)
+		{
+			SetPosPlayingEffekseer3DEffect(m_dashTrailHandle, m_rb.m_pos.x, m_rb.m_pos.y, m_rb.m_pos.z);
+		}
+		//ぶつかった衝撃
+		if (!m_isAttackEffectPlayed && frame >= kDashImpactFrame)
+		{
+			effect.Play(AsyncData::KingmechDashImpactEffect, m_rb.m_pos, rotY, kAttackEffectScale);
+			m_isAttackEffectPlayed = true;
+			//突進が終わったので土煙を止める
+			if (m_dashTrailHandle != -1)GetEffekseer3DManager()->StopRoot(m_dashTrailHandle);
+			m_dashTrailHandle = -1;
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+float BossEnemyKingmech::GetModelFacingRotY()const
+{
+	//モデルの前は-Z
+	const VECTOR front = VTransformSR(VGet(0.0f, 0.0f, -1.0f), MV1GetMatrix(m_modelHandle));
+	return atan2f(front.x, front.z);
 }
 
 void BossEnemyKingmech::Draw()
@@ -242,28 +333,35 @@ void BossEnemyKingmech::Draw()
 
 void BossEnemyKingmech::DrawFinisherCut()
 {
-	auto& shader = ModelShaderManager::GetInstance();
-	const FinisherCut& cut = m_finisherCut;
 	const MATRIX baseMat = MV1GetMatrix(m_modelHandle);
-
-	//下半身
-	const Vector3 lowerNormal = cut.normal * -1.0f;
-	shader.SetCutPlane(lowerNormal.ToDxLibVector(), lowerNormal.Dot(cut.hinge), kFinisherRimWidth);
-	shader.DrawModel(m_modelHandle);
-	m_gatling->Draw();
-
-	//上半身//面ごとずらす
-	const MATRIX rot = MGetRotAxis(cut.front.ToDxLibVector(), cut.tilt);
-	const Vector3 movedHinge = cut.hinge + cut.slideDir * cut.slide;
-	const MATRIX offset = MMult(MMult(MGetTranslate((cut.hinge * -1.0f).ToDxLibVector()), rot), MGetTranslate(movedHinge.ToDxLibVector()));
-	const Vector3 movedNormal(VTransformSR(cut.normal.ToDxLibVector(), rot));
-	shader.SetCutPlane(movedNormal.ToDxLibVector(), movedNormal.Dot(movedHinge), kFinisherRimWidth);
-	MV1SetMatrix(m_modelHandle, MMult(baseMat, offset));
-	shader.DrawModel(m_modelHandle);
-	m_gatling->Draw(offset);
-
+	DrawFinisherHalf(1.0f, baseMat);
+	DrawFinisherHalf(-1.0f, baseMat);
 	MV1SetMatrix(m_modelHandle, baseMat);
-	shader.ClearCutPlane();
+	ModelShaderManager::GetInstance().ClearCutPlane();
+}
+
+void BossEnemyKingmech::DrawFinisherHalf(float sign, const MATRIX& baseMat)
+{
+	const FinisherCut& cut = m_finisherCut;
+	const Vector3 normal = cut.normal * sign;
+	const Vector3 pivot = cut.center + normal * kFinisherPivotOffset;
+
+	//上が外へ倒れる向きに回す
+	MATRIX rot = MGetRotAxis(cut.front.ToDxLibVector(), cut.tilt);
+	if (Vector3(VTransformSR(VGet(0.0f, 1.0f, 0.0f), rot)).Dot(normal) < 0.0f)
+	{
+		rot = MGetRotAxis(cut.front.ToDxLibVector(), -cut.tilt);
+	}
+	const Vector3 movedPivot = pivot + normal * cut.slide;
+	const MATRIX offset = MMult(MMult(MGetTranslate((pivot * -1.0f).ToDxLibVector()), rot), MGetTranslate(movedPivot.ToDxLibVector()));
+
+	//面も一緒に動かす
+	const Vector3 movedNormal(VTransformSR(normal.ToDxLibVector(), rot));
+	const Vector3 movedCenter(VTransform(cut.center.ToDxLibVector(), offset));
+	ModelShaderManager::GetInstance().SetCutPlane(movedNormal.ToDxLibVector(), movedNormal.Dot(movedCenter), kFinisherRimWidth);
+	MV1SetMatrix(m_modelHandle, MMult(baseMat, offset));
+	ModelShaderManager::GetInstance().DrawModel(m_modelHandle);
+	m_gatling->Draw(offset);
 }
 
 void BossEnemyKingmech::ApplyPos()
@@ -289,9 +387,9 @@ void BossEnemyKingmech::StartFinisher()
 	if (auto player = m_player.lock())player->RequestBossFinisher(GetSharedPtr());
 }
 
-void BossEnemyKingmech::StartFinisherCut(const Vector3& normal, const Vector3& hinge, const Vector3& front, const Vector3& slideDir)
+void BossEnemyKingmech::StartFinisherCut(const Vector3& normal, const Vector3& center, const Vector3& front)
 {
-	m_finisherCut = { true, normal, hinge, front, slideDir, 0.0f, 0.0f };
+	m_finisherCut = { true, normal, center, front, 0.0f, 0.0f };
 }
 
 void BossEnemyKingmech::SetFinisherCutMove(float slide, float tilt)
@@ -604,7 +702,7 @@ void BossEnemyKingmech::OnDamage(Collider& other, AttackData& data)
 	if (std::dynamic_pointer_cast<EnemyGuard>(m_currentState))
 	{
 		//もし、スキル攻撃や必殺技が当たったらそのままダメージ処理へ進む
-		if (data.attackType == AttackType::SkillAttack || data.attackType == AttackType::UltAttack)
+		if (data.attackType == AttackType::SkillHeavyAttack || data.attackType == AttackType::SkillLightAttack || data.attackType == AttackType::UltAttack)
 		{
 			//そのままダメージ処理
 		}

@@ -9,6 +9,8 @@
 #include "Collision/HitCol.h"
 #include "Character/Enemy/State/Locomotion/EnemyIdle.h"
 #include "Render/ModelShaderManager.h"
+#include "Character/Enemy/Bazooka/EnemyBazookaMissile.h"
+#include "Character/Player/Player.h"
 
 namespace
 {
@@ -20,6 +22,8 @@ namespace
 
 	constexpr float kPartJumpUpSpeed = 15.0f;//切り離した瞬間の上向きの速度
 	constexpr float kPartJumpSideSpeed = 6.0f;//切り離した瞬間の横方向(敵の右側)の速度
+
+	constexpr int kMissileAttackIndex = 1;//ミサイルを撃つ攻撃(EnemyBazookaAttack.csvのindex)
 }
 
 
@@ -141,16 +145,16 @@ void EnemyBazooka::Update()
 		m_isPartBroken = true;
 	}
 
-	//デバッグ用//Qを押した時だけEnemyBazookaAttack.csvを読み込み直して攻撃データを更新する
-	bool isQPressed = CheckHitKey(KEY_INPUT_Q) != 0;
-	if (isQPressed && !m_wasQPressed)
+	//デバッグ用//F8を押した時だけEnemyBazookaAttack.csvを読み込み直して攻撃データを更新する
+	bool isReloadPressed = CheckHitKey(KEY_INPUT_F8) != 0;
+	if (isReloadPressed && !m_wasReloadPressed)
 	{
 		DataManager::GetInstance().ReloadEnemyBazookaAttackRawData();
 		InitializeAttackList(DataManager::GetInstance().GetEnemyBazookaAttackRawData());
 		DataManager::GetInstance().ReloadEnemyStatusRawData();
 		InitializeStatus(DataManager::GetInstance().GetEnemyStatusRawData(), kStatusType);
 	}
-	m_wasQPressed = isQPressed;
+	m_wasReloadPressed = isReloadPressed;
 
 	if (m_isBreakLeftArm)
 	{
@@ -231,6 +235,34 @@ void EnemyBazooka::SetOpacity(float rate)
 	if (m_weapon) m_weapon->SetOpacity(rate);
 	MV1SetOpacityRate(m_leftArmModelHandle, rate);
 	MV1SetOpacityRate(m_headModelHandle, rate);
+}
+
+bool EnemyBazooka::UseAttackCol() const
+{
+	return m_currentAttackIndex != kMissileAttackIndex;
+}
+
+void EnemyBazooka::OnAttackFire()
+{
+	//近接の攻撃では撃たない
+	if (m_currentAttackIndex != kMissileAttackIndex)return;
+
+	auto player = m_player.lock();
+	if (!player || !m_weapon) return;
+
+	Vector3 startPos = m_weapon->GetMuzzlePos();
+	Vector3 targetPos = player->GetRigidBody().GetPos();//撃った瞬間の足元//追尾しない
+
+	auto missile = std::make_shared<EnemyBazookaMissile>(GetWeakPtr(), startPos, targetPos);
+	missile->Init();
+	m_firedMissiles.push_back(missile);//EnemyManagerが取りに来る
+}
+
+std::vector<std::shared_ptr<EnemyBazookaMissile>> EnemyBazooka::TakeFiredMissiles()
+{
+	std::vector<std::shared_ptr<EnemyBazookaMissile>> missiles;
+	missiles.swap(m_firedMissiles);//swapで中身を入れ替えると、m_firedMissilesは空になる
+	return missiles;
 }
 
 void EnemyBazooka::SetUpBreakLeftArm()

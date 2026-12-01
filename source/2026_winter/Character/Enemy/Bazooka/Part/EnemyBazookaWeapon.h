@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <memory>
+#include "Math/Vector3.h"
 
 class EnemyBazooka;
 
@@ -15,11 +16,14 @@ public:
 	void Draw();
 
 	void SetOpacity(float rate);//本体と一緒に消えるように不透明度を設定する
+	Vector3 GetMuzzlePos()const;//弾頭の先のワールド座標//ミサイルの発射位置
 
 private:
 	std::weak_ptr<EnemyBazooka> m_owner;//持ち主のバズーカ兵
 	int m_modelHandle = -1;//RPG7のモデルのハンドル
 	int m_slotIndex = -1;//装備しているボーン(右手)のフレーム番号
+
+	int m_muzzleFrame = -1;//弾頭の先のフレーム番号
 
 	//手元からのずれ
 	float m_offsetX = 0.0f;//右手のボーンから見たX軸方向のオフセット

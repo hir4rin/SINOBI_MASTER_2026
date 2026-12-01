@@ -6,6 +6,7 @@
 
 class EnemyBase;
 class Player;
+class EnemyBazookaMissile;
 
 class EnemyManager
 {
@@ -31,12 +32,16 @@ public:
 	void StartPhase(int phase);//そのフェーズの敵を出す
 	bool IsPhaseEnemiesAllDead()const;
 	int GetTotalKillCount()const { return m_totalKillCount; }
+	void SetTotalKillCount(int count) { m_totalKillCount = count; }//リスポーン用
 	//Group内の敵がすべて死んだかどうか
 	bool IsGroupAllDead(const std::string& groupId)const;
 	void DebugClearEnemies();//デバッグ用//敵と死体を全部消す
+	//配置データ1つ分の敵を出す(トレーニング用。フェーズの全滅判定には入れない)
+	std::shared_ptr<EnemyBase> SpawnFromData(const EnemySpawnData& data);
 private:
 	void SpawnEnemy();
 	void UpdateCorpses();//死体の数が上限を超えたら、古い順に消す
+	void UpdateMissiles();//敵が撃った弾を受け取って動かし、終わったものを消す
 
 	std::shared_ptr<EnemyBase> CreateEnemy(const EnemySpawnData& data);//配置データ1つ分の敵を作る
 
@@ -48,6 +53,7 @@ private:
 
 	std::vector<std::shared_ptr<EnemyBase>> m_enemies;
 	std::deque<std::shared_ptr<EnemyBase>> m_corpses;//死体を死んだ順に並べたもの
+	std::vector<std::shared_ptr<EnemyBazookaMissile>> m_missiles;//敵が撃った弾//撃った敵が倒されても飛び続ける
 
 	std::weak_ptr<Player> m_player;//プレイヤーの弱参照
 

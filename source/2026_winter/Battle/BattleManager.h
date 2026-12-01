@@ -15,7 +15,23 @@ public:
 	{
 		bool isPlaying = false;
 		float whiteRate = 0.0f;//白いフラッシュ
-		float slashRate = 0.0f;//斬撃の線
+		bool isCutLine = false;//ボスが切れる線に斬撃を出す
+		Vector3 cutTop;//切れる線の上の端(ワールド)
+		Vector3 cutBottom;//下の端
+	};
+
+	//エンディングの画面(クレジット・ロゴ)
+	struct EndingScreen
+	{
+		bool isPlaying = false;//HUDを消す
+		int creditIndex = -1;//出しているクレジット(-1なら無し)
+		int creditFrame = 0;//そのクレジットが出てからのフレーム
+		int logoFrame = -1;//ロゴが出てからのフレーム(-1なら無し)
+		int radioIndex = -1;//無線の字幕(-1なら無し)
+		int radioFrame = 0;//その字幕が出てからのフレーム
+		float blackRate = 0.0f;//画面を黒くする
+		float skipPromptAlpha = 0.0f;//スキップの案内
+		float skipHoldRate = 0.0f;//スキップの長押しのゲージ
 	};
 
 	BattleManager();
@@ -25,7 +41,7 @@ public:
 	void Update();
 
 	//burstPos:白い爆発を出すワールド座標
-	void SetUltStart(int frames, const Vector3& burstPos) { m_ultCount = frames; m_isUltimating = true; m_ultBurstPos = burstPos; };
+	void SetUltStart(int frames, const Vector3& burstPos);
 	const Vector3& GetUltBurstPos()const { return m_ultBurstPos; }
 	bool GetIsUltimating() { return m_isUltimating; };
 	void SetUltEnd() { m_ultCount = -1; m_isUltimating = false; };
@@ -54,6 +70,7 @@ public:
 	std::weak_ptr<BloodDecalManager> GetBloodDecalMgr() { return m_bloodDecalMgr; }
 	std::weak_ptr<ResultRecorder> GetResultRecorder() { return m_resultRecorder; }
 	FinisherScreen& GetFinisherScreen() { return m_finisherScreen; }
+	EndingScreen& GetEndingScreen() { return m_endingScreen; }
 
 	//画面に血を付ける(暗殺・確殺。ScreenBloodUIが受け取る)
 	void RequestScreenBlood() { m_isScreenBloodRequested = true; }
@@ -77,6 +94,7 @@ private:
 
 	bool m_isBattleEnd = false;//バトルが終わったか
 	FinisherScreen m_finisherScreen;
+	EndingScreen m_endingScreen;
 	bool m_isScreenBloodRequested = false;//画面の血
 
 };

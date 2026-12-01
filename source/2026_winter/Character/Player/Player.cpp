@@ -17,7 +17,7 @@
 #include "Camera/Camera.h"
 #include "Collision/SphereShape.h"
 #include "Collision/CapsuleShape.h"
-//#include "../../../Stage/Stage.h"
+#include "Stage/Stage.h"
 #include "Main/Input.h"
 #include "EffekseerForDXLib.h"
 //#include "../Effect/EffectManager.h"
@@ -60,6 +60,10 @@ namespace
 	constexpr float kBloodWingDownOffset = 0.0f;//翼の付け根をボーンから下にずらす距離
 	constexpr float kBloodWingTiltFollowRate = 0.5f;//体の傾きに翼を追従させる割合(0で向きだけ、1でボーンと同じだけ傾く)
 	constexpr float kBloodWingBackLean = -15.0f * DX_PI_F / 180.0f;//翼を背中側(カメラ側)に倒す角度//マイナスで後ろに倒れる
+	constexpr float kBloodWingActivateDelay = 40.0f;//発動の演出から翼を出すまで//演出の血が弾けるフレームに合わせる
+
+	constexpr float kHealRate = 0.4f;//1回の回復量(最大HPに対する割合)
+	constexpr float kHealEffectScale = 20.0f;//回復のエフェクトのスケール//1/20で作っている
 
 	constexpr float kRotationLerpFactor = 0.1f;//モデルの向きを目標角度に近づける割合(ほぼlerp)
 
@@ -74,6 +78,59 @@ namespace
 	constexpr float kHeadLookCameraDistance = 1000.0f;//カメラの向きを見るときに、前方のどれくらい先の点を見るか
 
 	const char* const kLookCsvPath = "data/Player/Look/PlayerLook.csv";//マテリアルごとの法線マップ・マスク画像と強さ(CharacterLook が読む)
+
+	//足の軌跡(ジャンプの白いもや)
+	const char* const kLeftCalfFrameName = "calf_l";
+	const char* const kLeftFootFrameName = "foot_l";
+	const char* const kLeftBallFrameName = "ball_l";
+	const char* const kRightCalfFrameName = "calf_r";
+	const char* const kRightFootFrameName = "foot_r";
+	const char* const kRightBallFrameName = "ball_r";
+	constexpr float kFootTrailBaseRate = 0.6f;//帯の根元//足首からすねへの割合
+	constexpr float kFootTrailTipExtend = 0.5f;//帯の先//つま先をさらに伸ばす割合(足首→つま先)
+	constexpr float kFootTrailLife = 14.0f;
+	constexpr float kFootTrailMinMove = 1.0f;
+	constexpr float kFootTrailHazeAlpha = 160.0f;
+	constexpr float kFootTrailStreakAlpha = 80.0f;
+	constexpr float kFootTrailStreakGlowAlpha = 25.0f;
+	constexpr float kFootTrailEdgeAlpha = 0.0f;
+	constexpr float kFootTrailFadePower = 0.8f;
+
+	//肩から光の帯(ダッシュ中)
+	const char* const kLeftClavicleFrameName = "clavicle_l";
+	const char* const kLeftUpperarmFrameName = "upperarm_l";
+	const char* const kRightClavicleFrameName = "clavicle_r";
+	const char* const kRightUpperarmFrameName = "upperarm_r";
+	constexpr float kShoulderTrailBack = 12.0f;//肩から背中側へずらす
+	constexpr float kShoulderTrailDown = 4.0f;//肩から下へずらす
+	constexpr float kShoulderTrailOut = 10.0f;//肩から外側へずらす
+	constexpr float kShoulderTrailHalfWidth = 2.0f;//筋の幅の半分//外側に45°傾けた向きに広げる
+	constexpr float kShoulderTrailSwaySide = 6.0f;//なびきの横の幅
+	constexpr float kShoulderTrailSwayUp = 4.0f;//なびきの縦の幅
+	constexpr float kShoulderTrailSwaySpeed = 0.3f;//なびきの速さ(1フレームに進む角度)
+	constexpr float kShoulderTrailLife = 12.0f;
+	constexpr float kShoulderTrailMinMove = 1.0f;
+	constexpr float kShoulderTrailHazeAlpha = 34.0f;//まわりのぼんやりした光
+	constexpr float kShoulderTrailStreakAlpha = 173.0f;//筋
+	constexpr float kShoulderTrailStreakGlowAlpha = 120.0f;//筋を加算で重ねる
+	constexpr float kShoulderTrailEdgeAlpha = 0.0f;
+	constexpr float kShoulderTrailFadePower = 0.7f;
+	constexpr int kShoulderTrailTintR = 150;//もや・加算の線の色(淡い水色)
+	constexpr int kShoulderTrailTintG = 215;
+	constexpr int kShoulderTrailTintB = 255;
+	//出直すたびの場所のばらつき(x 外側 / y 上 / z 後ろ)
+	constexpr float kShoulderStrandOutMin = -4.0f;
+	constexpr float kShoulderStrandOutMax = 14.0f;
+	constexpr float kShoulderStrandUpMin = -6.0f;
+	constexpr float kShoulderStrandUpMax = 10.0f;
+	constexpr float kShoulderStrandBackMin = 0.0f;
+	constexpr float kShoulderStrandBackMax = 10.0f;
+	constexpr float kShoulderStrandOnMin = 8.0f;//出ている長さ
+	constexpr float kShoulderStrandOnMax = 16.0f;
+	constexpr float kShoulderStrandOffMin = 2.0f;//消えている長さ
+	constexpr float kShoulderStrandOffMax = 7.0f;
+	const char* const kShoulderTrailTexturePath = "data/Effect/Move/Texture/MW_WindStrand_a.png";
+	const char* const kShoulderTrailGlowTexturePath = "data/Effect/Move/Texture/MW_RibbonGlow_a.png";
 }
 
 
@@ -109,6 +166,38 @@ Player::Player()
 	//必殺技状態の翼の付け根のボーン
 	m_bloodWingFrame = MV1SearchFrame(m_modelHandle, kBloodWingFrameName);
 
+	//足の軌跡
+	m_calfFrame[0] = MV1SearchFrame(m_modelHandle, kLeftCalfFrameName);
+	m_footFrame[0] = MV1SearchFrame(m_modelHandle, kLeftFootFrameName);
+	m_ballFrame[0] = MV1SearchFrame(m_modelHandle, kLeftBallFrameName);
+	m_calfFrame[1] = MV1SearchFrame(m_modelHandle, kRightCalfFrameName);
+	m_footFrame[1] = MV1SearchFrame(m_modelHandle, kRightFootFrameName);
+	m_ballFrame[1] = MV1SearchFrame(m_modelHandle, kRightBallFrameName);
+	const PlayerSwordTrail::Style footStyle = { kFootTrailLife, kFootTrailMinMove, kFootTrailHazeAlpha,
+		kFootTrailStreakAlpha, kFootTrailStreakGlowAlpha, kFootTrailEdgeAlpha, kFootTrailFadePower };
+	for (auto& trail : m_footTrail) trail.SetStyle(footStyle);
+
+	//肩の光の帯
+	m_clavicleFrame[0] = MV1SearchFrame(m_modelHandle, kLeftClavicleFrameName);
+	m_upperarmFrame[0] = MV1SearchFrame(m_modelHandle, kLeftUpperarmFrameName);
+	m_clavicleFrame[1] = MV1SearchFrame(m_modelHandle, kRightClavicleFrameName);
+	m_upperarmFrame[1] = MV1SearchFrame(m_modelHandle, kRightUpperarmFrameName);
+	const PlayerSwordTrail::Style shoulderStyle = { kShoulderTrailLife, kShoulderTrailMinMove, kShoulderTrailHazeAlpha,
+		kShoulderTrailStreakAlpha, kShoulderTrailStreakGlowAlpha, kShoulderTrailEdgeAlpha, kShoulderTrailFadePower,
+		kShoulderTrailTintR, kShoulderTrailTintG, kShoulderTrailTintB };
+	for (auto& strands : m_shoulderStrand)
+	{
+		for (int i = 0; i < kShoulderStrandNum; ++i)
+		{
+			auto& strand = strands[i];
+			strand.trail.SetStyle(shoulderStyle);
+			strand.trail.SetTextures(kShoulderTrailTexturePath, kShoulderTrailTexturePath, kShoulderTrailGlowTexturePath);
+			//最初から全部そろって出ないようにずらす
+			strand.timer = static_cast<float>(GetRand(static_cast<int>(kShoulderStrandOnMax)));
+			strand.phase = static_cast<float>(GetRand(628)) * 0.01f;
+		}
+	}
+
 	//法線マップ・遮蔽・光沢の画像と強さ(マテリアルの名前で当てる)
 	m_look.Load(m_modelHandle, kLookCsvPath);
 }
@@ -120,6 +209,8 @@ Player::~Player()
 		m_currentState->Exit();//状態を抜ける
 	}
 	if (m_bloodWingPlayingHandle != -1)StopEffekseer3DEffect(m_bloodWingPlayingHandle);
+	if (m_bloodWingActivateHandle != -1)StopEffekseer3DEffect(m_bloodWingActivateHandle);
+	if (m_healEffectHandle != -1)StopEffekseer3DEffect(m_healEffectHandle);
 	MV1DeleteModel(m_modelHandle);
 	DeleteGraph(m_whiteHandle);
 }
@@ -180,10 +271,28 @@ void Player::Init()
 	m_lockOnManager->Init(GetWeakPtr(), m_cameraManager, m_enemyManager);
 }
 
+int g_trailCapture = 0;//[TEMP_TRAIL]
 void Player::Update(Camera& camera)
 {
 	//ライト(雑実装)
 	auto& input = Input::GetInstance();
+
+	//[TEMP_TRAIL] 確認用
+	{
+		static int s_trailFrame = 0;
+		++s_trailFrame;
+		if (strstr(GetCommandLineA(), "-trailtest") && s_trailFrame >= 100 && g_trailCapture == 0 && IsFloor())
+		{
+			ChangeState(std::make_shared<PlayerStateJump>(GetWeakPtr()));
+			g_trailCapture = 1;
+		}
+		if (strstr(GetCommandLineA(), "-dashtest"))
+		{
+			if (s_trailFrame == 100) input.StartRecord({ { 10, { "Up" } }, { 1, { "Up", "L3" } }, { 80, { "Up" } }, { 40, {} } });
+			if (g_trailCapture == 0 && (std::dynamic_pointer_cast<PlayerStateFastRun>(m_currentState) || s_trailFrame == 200)) g_trailCapture = 1;
+			if (s_trailFrame % 10 == 0) { FILE* fp = nullptr; fopen_s(&fp, "Log/dashtest.txt", "a"); if (fp) { fprintf(fp, "f%d %s up=%d floor=%d y=%.1f\n", s_trailFrame, typeid(*m_currentState).name(), input.IsPressed("Up") ? 1 : 0, IsFloor() ? 1 : 0, m_rb.m_pos.y); fclose(fp); } }
+		}
+	}
 
 	//被ダメ後の無敵時間の更新
 	if (m_damageInfo.damageTimer > 0.0f)
@@ -203,17 +312,32 @@ void Player::Update(Camera& camera)
 		{
 			m_isUltimating = false;
 		}
+
+		/*if (input.IsTriggered("A"))
+		{
+			if (!std::dynamic_pointer_cast<PlayerStateStartMovie>(m_currentState))
+			{
+				ChangeState(std::make_shared< PlayerStateStartMovie>(GetWeakPtr()));
+				return;
+			}
+			else
+			{
+				ChangeState(std::make_shared< PlayerStateIdle>(GetWeakPtr()));
+				return;
+			}
+		}*/
+
 	}
 #endif
 
-	//デバッグ用//Qを押した瞬間だけComboChain.csvを読み込み直してコンボノードを更新する
-	bool isQPressed = CheckHitKey(KEY_INPUT_Q) != 0;
-	if (isQPressed && !m_wasQPressed)
+	//デバッグ用//F8を押した瞬間だけComboChain.csvを読み込み直してコンボノードを更新する
+	bool isReloadPressed = CheckHitKey(KEY_INPUT_F8) != 0;
+	if (isReloadPressed && !m_wasReloadPressed)
 	{
 		DataManager::GetInstance().ReloadComboRawData();
 		InitializeComboChain();
 	}
-	m_wasQPressed = isQPressed;
+	m_wasReloadPressed = isReloadPressed;
 
 
 	//LTを押したとき
@@ -228,11 +352,22 @@ void Player::Update(Camera& camera)
 		else
 		{
 			m_isUltimating = true;
+			StartBloodWingActivate();
 		}
 	}
 
+	//RBで回復
+	if (input.IsTriggered("RB"))
+	{
+		Heal();
+	}
+	HealEffectUpdate();
+
 	//押し戻しの処理が続かないように消す//縦の速度(重力)は空中のステート(Jump,Fall,Attack)が自分で作る
 	m_rb.m_vel = Vector3(0, 0, 0);
+
+	//落下死したら止める(リスポーンまで)
+	if (m_deathCause == DeathCause::Fall || CheckFallDeath())return;
 
 	//ロックオンと内部ターゲットの更新
 	m_lockOnManager->Update();
@@ -247,13 +382,24 @@ void Player::Update(Camera& camera)
 		else ChangeState(std::make_shared<PlayerStateBossFinisher>(GetWeakPtr()));
 	}
 
+	m_swordTrail.SetEmitting(false);//攻撃のStateがCSVの区間の間だけtrueにする
+	SetFootTrailEmitting(false);//ジャンプの間だけtrueにする
+	SetShoulderTrailEmitting(false);//ダッシュの間だけtrueにする
+	m_shoulderSwayFrame += System::GetInstance().GetTimeScale() * m_ownTimeScale;
+	UpdateShoulderStrands();
 	if (m_currentState)
 	{
 		m_currentState->Update();//状態の更新
 	}
+	//軌跡に刀の位置を足すのは、押し戻しの後の位置で描くときに行う
+	m_isTrailSamplePending = true;
+	m_trailTimeScale = System::GetInstance().GetTimeScale() * m_ownTimeScale;
 	//頭を敵やカメラの方に向ける//アニメーションの更新(各Stateの中)の後に呼ぶ
 	UpdatePlayerHeadLook();
 
+
+	//演出で血を吸い込んでいる間は翼を出さない//BloodWingUpdate は1フレームに2回呼ばれるのでここで減らす
+	if (m_bloodWingDelay > 0.0f)m_bloodWingDelay -= System::GetInstance().GetTimeScale();
 
 	//これらは押し戻しの時に呼ばれないのでずれる→そこでも呼ぶ必要あり
 	BloodWingUpdate();
@@ -284,14 +430,40 @@ void Player::Update(Camera& camera)
 }
 void Player::Draw()
 {
-	//スキル攻撃中はモデルを描画しない(代わりにスキルのエフェクトが出ている)
-	if (!m_isSkillInvisible)
+	//スキル攻撃中はモデルを描画しない(代わりにスキルのエフェクトが出ている)//演出で隠しているときも描かない
+	if (!m_isSkillInvisible && !m_isHidden)
 	{
 		//モデルの描画
 		//ステージの明かりの光も足す
 		m_look.Draw(m_modelHandle);//読めていなければ今まで通りの描き方になる
 
-		m_weapon->Draw();//武器
+		m_weapon->Draw(m_swordTrail.IsEmitting());//武器//軌跡を出している間は刀身を光らせる
+	}
+	//刀の軌跡//画面の刀と同じ位置になるよう、描く直前の刀の位置を足す
+	if (m_isTrailSamplePending)
+	{
+		Vector3 base, tip;
+		m_weapon->GetBladePos(base, tip);
+		m_swordTrail.Sample(base, tip, m_trailTimeScale);
+		for (int i = 0; i < 2; ++i)
+		{
+			GetFootTrailPos(i, base, tip);
+			m_footTrail[i].Sample(base, tip, m_trailTimeScale);
+			for (int j = 0; j < kShoulderStrandNum; ++j)
+			{
+				auto& strand = m_shoulderStrand[i][j];
+				strand.trail.SetEmitting(m_isShoulderTrailEmitting && strand.isOn);
+				GetShoulderTrailPos(i, j, base, tip);
+				strand.trail.Sample(base, tip, m_trailTimeScale);
+			}
+		}
+		m_isTrailSamplePending = false;
+	}
+	m_swordTrail.Draw();
+	for (auto& trail : m_footTrail) trail.Draw();
+	for (auto& strands : m_shoulderStrand)
+	{
+		for (auto& strand : strands) strand.trail.Draw();
 	}
 	//コンボチェーンの描画
 	for (int i = 0; i < m_comboChain.size(); ++i)
@@ -348,6 +520,7 @@ void Player::OnDamage(Collider& other, AttackData& data)
 		if (m_hp <= 0)
 		{
 			//死亡ステートにする
+			m_deathCause = DeathCause::Hp;
 			ChangeState(std::make_shared<PlayerStateDie>(GetWeakPtr(), data));
 			return;
 		}
@@ -412,11 +585,32 @@ Vector3 Player::CalcKnockBackDir(Collider& other)
 	return dir.Normalize();
 }
 
+bool Player::CheckFallDeath()
+{
+	//HPで死んでいる最中は見ない
+	if (m_deathCause != DeathCause::None)return false;
+	if (IsEndingJumping())return false;//列車から飛び降りて落ちている間は死なない
+	auto stage = m_stage.lock();
+	if (!stage)return false;
+
+	bool isFall = m_rb.m_pos.y < stage->GetKillY() ||
+		stage->IsInWallZone(Collider::ColRole::DeathZone, *this);
+	if (!isFall)return false;
+
+	m_deathCause = DeathCause::Fall;
+	m_isDead = true;
+	m_rb.m_moveVel = Vector3(0, 0, 0);
+	return true;
+}
+
 void Player::OnParried()
 {
 	//死亡中は何もしない
 	if (std::dynamic_pointer_cast<PlayerStateDie>(m_currentState))return;
 	if (std::dynamic_pointer_cast<PlayerAttackParried>(m_currentState))return;
+	
+	//空中ならはじかせない
+	if (!m_wasFloor)return;
 
 	//敵パリィに遷移
 	ChangeState(std::make_shared<PlayerAttackParried>(GetWeakPtr()));
@@ -637,6 +831,85 @@ bool Player::IsMoveState() const
 		std::dynamic_pointer_cast<PlayerStateFastRun>(m_currentState);
 }
 
+void Player::SetFootTrailEmitting(bool isEmitting)
+{
+	for (auto& trail : m_footTrail) trail.SetEmitting(isEmitting);
+}
+
+void Player::SetShoulderTrailEmitting(bool isEmitting)
+{
+	m_isShoulderTrailEmitting = isEmitting;
+}
+
+void Player::UpdateShoulderStrands()
+{
+	auto randRange = [](float min, float max) { return min + (max - min) * static_cast<float>(GetRand(1000)) * 0.001f; };
+	const float speed = System::GetInstance().GetTimeScale() * m_ownTimeScale;
+	for (auto& strands : m_shoulderStrand)
+	{
+		for (auto& strand : strands)
+		{
+			strand.timer -= speed;
+			if (strand.timer > 0.0f) continue;
+			strand.isOn = !strand.isOn;
+			if (strand.isOn)
+			{
+				//出直すたびに別の場所から
+				strand.timer = randRange(kShoulderStrandOnMin, kShoulderStrandOnMax);
+				strand.offset = Vector3(randRange(kShoulderStrandOutMin, kShoulderStrandOutMax),
+					randRange(kShoulderStrandUpMin, kShoulderStrandUpMax),
+					randRange(kShoulderStrandBackMin, kShoulderStrandBackMax));
+				strand.phase = randRange(0.0f, DX_TWO_PI_F);
+			}
+			else
+			{
+				strand.timer = randRange(kShoulderStrandOffMin, kShoulderStrandOffMax);
+			}
+		}
+	}
+}
+
+void Player::GetShoulderTrailPos(int side, int index, Vector3& base, Vector3& tip) const
+{
+	if (m_clavicleFrame[side] < 0 || m_upperarmFrame[side] < 0)
+	{
+		base = tip = m_rb.m_pos;
+		return;
+	}
+	const Vector3 clavicle = Vector3(MV1GetFramePosition(m_modelHandle, m_clavicleFrame[side]));
+	const Vector3 upperarm = Vector3(MV1GetFramePosition(m_modelHandle, m_upperarmFrame[side]));
+	Vector3 forward = Vector3(m_targetVec.x, 0.0f, m_targetVec.z);
+	if (forward.Magnitude() > 0.0f) forward = forward.Normalize();
+	//体の中心から肩への横の向き(外側)
+	Vector3 out = upperarm - clavicle;
+	out.y = 0.0f;
+	if (out.Magnitude() > 0.0f) out = out.Normalize();
+	//筋ごとにずらしてなびかせる
+	const ShoulderStrand& strand = m_shoulderStrand[side][index];
+	const float phase = m_shoulderSwayFrame * kShoulderTrailSwaySpeed + strand.phase;
+	Vector3 center = upperarm - forward * (kShoulderTrailBack + strand.offset.z) + out * (kShoulderTrailOut + strand.offset.x);
+	center = center + out * (sinf(phase) * kShoulderTrailSwaySide)
+		+ Vector3(0.0f, sinf(phase * 1.3f) * kShoulderTrailSwayUp - kShoulderTrailDown + strand.offset.y, 0.0f);
+	//筋の面を外側へ45°傾ける(真後ろから見ても幅が出るように)
+	const Vector3 widthDir = (out + Vector3(0.0f, 1.0f, 0.0f)).Normalize();
+	base = center - widthDir * kShoulderTrailHalfWidth;
+	tip = center + widthDir * kShoulderTrailHalfWidth;
+}
+
+void Player::GetFootTrailPos(int side, Vector3& base, Vector3& tip) const
+{
+	if (m_calfFrame[side] < 0 || m_footFrame[side] < 0 || m_ballFrame[side] < 0)
+	{
+		base = tip = m_rb.m_pos;
+		return;
+	}
+	const Vector3 calf = Vector3(MV1GetFramePosition(m_modelHandle, m_calfFrame[side]));
+	const Vector3 foot = Vector3(MV1GetFramePosition(m_modelHandle, m_footFrame[side]));
+	const Vector3 ball = Vector3(MV1GetFramePosition(m_modelHandle, m_ballFrame[side]));
+	base = foot + (calf - foot) * kFootTrailBaseRate;
+	tip = ball + (ball - foot) * kFootTrailTipExtend;
+}
+
 bool Player::CanInputAssasinState() const
 {
 	return std::dynamic_pointer_cast<PlayerStateIdle>(m_currentState) ||
@@ -737,6 +1010,11 @@ void Player::InitializeComboChain()
 		node.knockBackXZ = std::stof(tokens[ComboNodeType::knockBackXZ]);
 		node.knockBackY = std::stof(tokens[ComboNodeType::knockBackY]);
 		node.isKirimomi = tokens[ComboNodeType::IsKirimomi] == "1" ? true : false;//CSVの値が1ならtrue、0ならfalse
+		node.hitStopTime = tokens[ComboNodeType::HitStopTime].empty() ? 0.0f : std::stof(tokens[ComboNodeType::HitStopTime]);
+		node.hitStopFrame = tokens[ComboNodeType::HitStopFrame].empty() ? 0.0f : std::stof(tokens[ComboNodeType::HitStopFrame]);
+		node.ownHitStop = tokens[ComboNodeType::OwnHitStop].empty() ? 0.0f : std::stof(tokens[ComboNodeType::OwnHitStop]);
+		node.ownHitStopFrame = tokens[ComboNodeType::OwnHitStopFrame].empty() ? 0.0f : std::stof(tokens[ComboNodeType::OwnHitStopFrame]);
+		node.allTimeScaleFlag = tokens[ComboNodeType::AllTimeScaleFlag] == "1";
 		node.seFrameRate = std::stof(tokens[ComboNodeType::SeFrameRate]);
 		node.seName = tokens[ComboNodeType::SeName];
 		//当たり判定のフレーム//;で区切って複数書いたら多段ヒット
@@ -763,6 +1041,44 @@ void Player::InitializeComboChain()
 		node.comboInputEndFrame = tokens[ComboNodeType::ComboInputEndFrame].empty() ? -1.0f : std::stof(tokens[ComboNodeType::ComboInputEndFrame]);
 		node.cancelFrame = tokens[ComboNodeType::CancelFrame].empty() ? -1.0f : std::stof(tokens[ComboNodeType::CancelFrame]);
 		node.actionCancelFrame = tokens[ComboNodeType::ActionCancelFrame].empty() ? -1.0f : std::stof(tokens[ComboNodeType::ActionCancelFrame]);
+		//刀の軌跡を伸ばす区間//開始と終了を別の列に;区切りで(当たり判定の列と同じ)//列が無い・空欄なら出さない
+		{
+			auto readFrames = [&tokens](int col)
+				{
+					std::vector<float> frames;
+					if (col >= static_cast<int>(tokens.size())) return frames;
+					std::string text = tokens[col];
+					if (!text.empty() && text.back() == '\r') text.pop_back();
+					std::istringstream ss(text);
+					std::string frame;
+					while (std::getline(ss, frame, ';'))
+					{
+						if (!frame.empty()) frames.push_back(std::stof(frame));
+					}
+					return frames;
+				};
+			const std::vector<float> starts = readFrames(ComboNodeType::SlashStart);
+			const std::vector<float> ends = readFrames(ComboNodeType::SlashEnd);
+			assert(starts.size() == ends.size() && "slashStartとslashEndの数が合ってない");
+			for (size_t i = 0; i < starts.size() && i < ends.size(); ++i)
+			{
+				node.slashWindows.push_back({ starts[i], ends[i] });
+			}
+		}
+		//ヒット時のカメラの揺れ//列が無い・空欄なら揺らさない
+		{
+			auto readText = [&tokens](int col)
+				{
+					if (col >= static_cast<int>(tokens.size())) return std::string();
+					std::string text = tokens[col];
+					if (!text.empty() && text.back() == '\r') text.pop_back();
+					return text;
+				};
+			const std::string shake = readText(ComboNodeType::IsCameraShake);
+			node.isCameraShake = shake == "true" || shake == "TRUE" || shake == "1";
+			const std::string power = readText(ComboNodeType::ShakePowerCol);
+			node.shakePower = (power == "high" || power == "HIGH") ? ShakePower::High : ShakePower::Low;
+		}
 		m_comboChain.push_back(node);
 	}
 
@@ -805,10 +1121,21 @@ void Player::BloodWingUpdate()
 			StopEffekseer3DEffect(m_bloodWingPlayingHandle);
 			m_bloodWingPlayingHandle = -1;
 		}
+		if (m_bloodWingActivateHandle != -1)
+		{
+			StopEffekseer3DEffect(m_bloodWingActivateHandle);
+			m_bloodWingActivateHandle = -1;
+		}
+		m_bloodWingDelay = 0.0f;
 		return;
 	}
+	//発動の演出が終わったらハンドルを捨てる
+	if (m_bloodWingActivateHandle != -1 && IsEffekseer3DEffectPlaying(m_bloodWingActivateHandle) != 0)
+	{
+		m_bloodWingActivateHandle = -1;
+	}
 	//出始めは翼が広がるアニメーションから再生する//エフェクト側で消えずにループし続ける
-	if (m_bloodWingPlayingHandle == -1)
+	if (m_bloodWingPlayingHandle == -1 && m_bloodWingDelay <= 0.0f)
 	{
 		m_bloodWingPlayingHandle = PlayEffekseer3DEffect(System::GetInstance().GetHandle(AsyncData::BloodWingEffect));
 		SetScalePlayingEffekseer3DEffect(m_bloodWingPlayingHandle, kBloodWingScale, kBloodWingScale, kBloodWingScale);
@@ -840,7 +1167,6 @@ void Player::BloodWingUpdate()
 	//付け根をボーンから背中側・下にずらす//体の傾きに合わせてずらす向きも回す
 	Vector3 offset = VTransformSR(VGet(0.0f, -kBloodWingDownOffset, -kBloodWingBackOffset), effectRot);
 	Vector3 pos = rootPos + offset;
-	SetPosPlayingEffekseer3DEffect(m_bloodWingPlayingHandle, pos.x, pos.y, pos.z);
 
 	//翼を背中側(カメラ側)に倒す//エフェクトのローカルのX軸回り
 	effectRot = MMult(MGetRotX(kBloodWingBackLean), effectRot);
@@ -849,7 +1175,63 @@ void Player::BloodWingUpdate()
 	float rotX = asinf(std::clamp(-effectRot.m[2][1], -1.0f, 1.0f));
 	float rotY = atan2f(effectRot.m[2][0], effectRot.m[2][2]);
 	float rotZ = atan2f(effectRot.m[0][1], effectRot.m[1][1]);
-	SetRotationPlayingEffekseer3DEffect(m_bloodWingPlayingHandle, rotX, rotY, rotZ);
+
+	//翼と発動の演出は同じ付け根・向きにする
+	for (int handle : { m_bloodWingPlayingHandle, m_bloodWingActivateHandle })
+	{
+		if (handle == -1)continue;
+		SetPosPlayingEffekseer3DEffect(handle, pos.x, pos.y, pos.z);
+		SetRotationPlayingEffekseer3DEffect(handle, rotX, rotY, rotZ);
+	}
+}
+
+float Player::GetUltBladeRate() const
+{
+	if (!m_weapon)return 1.0f;
+	return m_weapon->GetUltBladeRate();
+}
+
+void Player::StartBloodWingActivate()
+{
+	//前の演出・翼が残っていたら消して出し直す
+	if (m_bloodWingActivateHandle != -1)StopEffekseer3DEffect(m_bloodWingActivateHandle);
+	if (m_bloodWingPlayingHandle != -1)
+	{
+		StopEffekseer3DEffect(m_bloodWingPlayingHandle);
+		m_bloodWingPlayingHandle = -1;
+	}
+	m_bloodWingActivateHandle = PlayEffekseer3DEffect(System::GetInstance().GetHandle(AsyncData::BloodWingActivateEffect));
+	SetScalePlayingEffekseer3DEffect(m_bloodWingActivateHandle, kBloodWingScale, kBloodWingScale, kBloodWingScale);
+	m_bloodWingDelay = kBloodWingActivateDelay;
+	BloodWingUpdate();//出た瞬間から背中に合わせる
+}
+
+void Player::Heal()
+{
+	//死んでいる・満タンなら使わない
+	int maxHp = GetMaxHp();
+	if (m_hp <= 0 || m_hp >= maxHp)return;
+
+	m_hp = (std::min)(maxHp, m_hp + static_cast<int>(maxHp * kHealRate));
+
+	//前のエフェクトが残っていたら消して出し直す
+	if (m_healEffectHandle != -1)StopEffekseer3DEffect(m_healEffectHandle);
+	m_healEffectHandle = PlayEffekseer3DEffect(System::GetInstance().GetHandle(AsyncData::HealEffect));
+	SetScalePlayingEffekseer3DEffect(m_healEffectHandle, kHealEffectScale, kHealEffectScale, kHealEffectScale);
+	HealEffectUpdate();
+}
+
+void Player::HealEffectUpdate()
+{
+	if (m_healEffectHandle == -1)return;
+	//終わったらハンドルを捨てる
+	if (IsEffekseer3DEffectPlaying(m_healEffectHandle) != 0)
+	{
+		m_healEffectHandle = -1;
+		return;
+	}
+	//足元についていく
+	SetPosPlayingEffekseer3DEffect(m_healEffectHandle, m_rb.m_pos.x, m_rb.m_pos.y, m_rb.m_pos.z);
 }
 
 //回転行列の回転量だけを割合で弱める(回転軸はそのまま)

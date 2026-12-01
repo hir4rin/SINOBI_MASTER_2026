@@ -3,6 +3,7 @@
 #include "Character/Enemy/Bazooka/EnemyBazooka.h"
 #include "Main/System.h"
 #include "Render/ModelShaderManager.h"
+#include <algorithm>
 
 namespace
 {
@@ -39,6 +40,8 @@ EnemyBazookaWeapon::EnemyBazookaWeapon(std::weak_ptr<EnemyBazooka> owner)
 	//右手のボーンを名前で探す//見つからなければ固定の番号を使う
 	m_slotIndex = MV1SearchFrame(bazooka->m_modelHandle, kHandFrameName);
 	if (m_slotIndex < 0)m_slotIndex = kDefaultSlotIndex;
+
+	m_muzzleFrame = MV1SearchFrame(m_modelHandle, "Muzzle");   // 見つからないと -1
 }
 
 EnemyBazookaWeapon::~EnemyBazookaWeapon()
@@ -80,4 +83,10 @@ void EnemyBazookaWeapon::Draw()
 void EnemyBazookaWeapon::SetOpacity(float rate)
 {
 	MV1SetOpacityRate(m_modelHandle, rate);
+}
+
+Vector3 EnemyBazookaWeapon::GetMuzzlePos() const
+{
+	if (m_modelHandle < 0 || m_muzzleFrame < 0)return Vector3();
+	return Vector3::FromDxLibVector(MV1GetFramePosition(m_modelHandle, m_muzzleFrame));
 }

@@ -21,6 +21,8 @@ public:
     void Draw()override;
     bool IsChainAttackLookAtPlayer()const override { return true; }//連撃の2撃目でプレイヤーの方を向く
     bool HasDebugWindow()const override { return true; }//デバッグウィンドウを出す
+    bool IsBoss()const override { return true; }
+    const char* GetBossName()const override { return "キングメック"; }//仮の名前
     void DrawDebugWindowExtra()override;//ミサイルのターンに行くボタン
 
     void OnCollision(Collider& other)override;
@@ -36,9 +38,9 @@ public:
 
     //トドメのムービー
     void StartFinisher();
-    void StartFinisherCut(const Vector3& normal, const Vector3& hinge, const Vector3& front, const Vector3& slideDir);//真っ二つにする
-    void SetFinisherCutMove(float slide, float tilt);//上半身のずれ
-    void HideForFinisher();//爆発で消える
+    void StartFinisherCut(const Vector3& normal, const Vector3& center, const Vector3& front);//縦に真っ二つにする
+    void SetFinisherCutMove(float slide, float tilt);//左右の半分が外へずれて傾く
+    void HideForFinisher();//割れた後に消す(先のフェーズがあるとき)
     bool IsFinisherAnimStopped()const { return m_finisherCut.isActive; }
     bool HasMissile()const { return !m_missiles.empty(); }//飛んでいるミサイルがあるか
 protected:
@@ -60,15 +62,17 @@ private:
     struct FinisherCut
     {
         bool isActive = false;
-        Vector3 normal;//上半身の側を向く
-        Vector3 hinge;//面の上の点
+        Vector3 normal;//横向き//片方の半分の側を向く
+        Vector3 center;//面の上の点(足元)
         Vector3 front;//傾ける軸
-        Vector3 slideDir;//ずれる向き
         float slide = 0.0f;
         float tilt = 0.0f;
     };
 
     void DrawFinisherCut();
+    void DrawFinisherHalf(float sign, const MATRIX& baseMat);//sign:+1でnormalの側、-1で反対側
+    void UpdateAttackEffect();//攻撃のアニメに合わせてエフェクトを出す
+    float GetModelFacingRotY()const;//モデルが向いている向き(Y軸回転)//エフェクトの+Zを前に合わせる
     void CutGatling(Collider& other, AttackData& data);//切り上げでガトリングを切り落とす
     void OnGatlingExploded();//投げ返されたガトリングが爆発した//ガトリングから呼ばれる
 
@@ -83,7 +87,12 @@ private:
     bool m_isFinisherHidden = false;//爆発で消えた
     FinisherCut m_finisherCut;
 
-    bool m_wasQPressed = false;//前のフレームにQを押していたか//デバッグ用の攻撃データ読み込み直しを押した瞬間だけ行うため
+    //攻撃のエフェクト
+    std::weak_ptr<EnemyStateBase> m_effectAttackState;//エフェクトを見ている攻撃のステート//変わったら出し直す
+    bool m_isAttackEffectPlayed = false;//この攻撃のエフェクトを出したか
+    int m_dashTrailHandle = -1;//ボスについていくダッシュの土煙//ぶつかったら離す
+
+    bool m_wasReloadPressed = false;//前のフレームにF8を押していたか//デバッグ用の攻撃データ読み込み直しを押した瞬間だけ行うため
     bool m_wasIPressed = false;//前のフレームにIを押していたか//デバッグ用のアニメCSV読み込み直し
     bool m_wasMPressed = false;//前のフレームにMを押していたか//デバッグ用のミサイル発射
 

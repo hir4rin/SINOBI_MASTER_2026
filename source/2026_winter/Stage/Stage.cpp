@@ -7,6 +7,10 @@
 #include "Render/ModelShaderManager.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <sstream>
+#include <string>
 
 namespace
 {
@@ -21,19 +25,28 @@ namespace
 	constexpr float kFloorCheckStartY = 800.0f;//床を調べる線分の開始高さ(モデル座標)//以前の配置(-800)でキャラが立っていた床を拾うため
 	constexpr float kFloorCheckEndY = -100000.0f;//床を調べる線分の終了高さ(モデル座標)
 	constexpr float kGameStageDefaultPosY = -800.0f;//床が見つからなかったときのステージの高さ
+	constexpr float kKillYMargin = 500.0f;//当たり判定のモデルの一番下からどれだけ下で落下死にするか
 
 	//列車ステージのトンネル
 	constexpr float kTunnelLength = 13200.0f;//トンネル1本の長さ(この長さで継ぎ目なくつながる)
 	constexpr float kTunnelOffsetY = -150.0f;//トンネルのレール上面の高さ(列車のデッキの上面=0から見て)
 	constexpr float kTunnelScrollSpeed = -20.0f;//1フレームに流す距離(列車の速さ)
 	constexpr float kTunnelDrawRange = 6000.0f;//カメラから前後この距離までのトンネルを描く(SceneMainのファークリップより少し長く)
+	constexpr float kTunnelExitSizeRate = 0.85f;//出口の穴の大きさ(トンネルの外側の大きさに対して)
+	constexpr int kTunnelExitArchDiv = 24;//出口の丸い所の分け方
+	constexpr float kTunnelExitHaloRate = 1.15f;//出口のまわりの光のにじみの大きさ
+	constexpr int kTunnelExitHaloAlpha = 90;
+	constexpr float kTrackLampLightRange = 2500.0f;//プレイヤーからこの距離までの線路脇の灯りを明かりにする(TrainLighting の kActiveDistance)
 
 	//列車ステージの明るさ(戦う場所を明るく、トンネルと遠くを暗くする)
 	constexpr float kTunnelColorScale = 0.45f;//トンネルの明るさ
+	constexpr float kTrackColorScale = 0.7f;//トンネルの外の線路の明るさ
 	constexpr float kTrainColorScale = 1.15f;//列車の明るさ
-	constexpr float kTrainFogStart = 2000.0f;//フォグがかかり始める距離
+	constexpr float kTrainFogStart = 1500.0f;//フォグがかかり始める距離
 	constexpr float kTrainFogEnd = 5000.0f;//真っ暗になる距離(SceneMainのファークリップ)
-	constexpr int kTrainFogColor = 8;//フォグの色(ほぼ黒)
+	constexpr int kTrainFogR = 3;//フォグの色(紺に近い黒)
+	constexpr int kTrainFogG = 5;
+	constexpr int kTrainFogB = 12;
 
 	//ステージ1の夜のフォグ(近くはそのまま、遠くの建物を空の地平線の色に沈める。カメラのファー5000より手前で消しきる)
 	constexpr float kNightFogStart = 2200.0f;
@@ -85,6 +98,23 @@ void Stage::GameInit(const StageInfo& info)
 		const COLOR_F tunnelScale = GetColorF(kTunnelColorScale, kTunnelColorScale, kTunnelColorScale, 1.0f);
 		MV1SetAmbColorScale(m_tunnelHandle, tunnelScale);
 		MV1SetDifColorScale(m_tunnelHandle, tunnelScale);
+		//置いた位置から見た、進む向きの端(モデルのフレームがずれているので実際に測る)
+		MV1SetPosition(m_tunnelHandle, VGet(0.0f, 0.0f, 0.0f));
+		MV1SetupReferenceMesh(m_tunnelHandle, -1, TRUE);
+		const MV1_REF_POLYGONLIST ref = MV1GetReferenceMesh(m_tunnelHandle, -1, TRUE);
+		m_tunnelFrontOffset = (GetTrainForwardZ() > 0.0f) ? ref.MaxPosition.z : ref.MinPosition.z;
+		m_tunnelHalfWidth = (ref.MaxPosition.x - ref.MinPosition.x) * 0.5f;
+		m_tunnelMinY = ref.MinPosition.y;
+		m_tunnelMaxY = ref.MaxPosition.y;
+		MV1TerminateReferenceMesh(m_tunnelHandle, -1, TRUE);
+		//トンネルの外の線路(トンネルと同じ位置に置けばレールがつながる)
+		m_trackHandle = MV1DuplicateModel(System::GetInstance().GetHandle(AsyncData::TrainTrackModel));
+		if (m_trackHandle != -1)
+		{
+			const COLOR_F trackScale = GetColorF(kTrackColorScale, kTrackColorScale, kTrackColorScale, 1.0f);
+			MV1SetAmbColorScale(m_trackHandle, trackScale);
+			MV1SetDifColorScale(m_trackHandle, trackScale);
+		}
 		//列車はマテリアルの環境光が明るさのほとんどなので、環境光だけ上げる
 		MV1SetAmbColorScale(m_stageViewHandle, GetColorF(kTrainColorScale, kTrainColorScale, kTrainColorScale, 1.0f));
 	}
@@ -119,20 +149,48 @@ void Stage::GameInit(const StageInfo& info)
 	MV1RefreshCollInfo(m_stageModelHandle, -1);//ずらした位置で当たり判定を作り直す
 	BuildMeshBoxes();
 
+	//当たり判定のモデルの一番下より下に落ちたら落下死
+	MV1SetupReferenceMesh(m_stageModelHandle, -1, TRUE);
+	MV1_REF_POLYGONLIST ref = MV1GetReferenceMesh(m_stageModelHandle, -1, TRUE);
+	m_killY = ref.MinPosition.y - kKillYMargin;
+	MV1TerminateReferenceMesh(m_stageModelHandle, -1, TRUE);
+
 	//明かりのCSV(番号は敵配置と同じ。無いステージは何もしない)
 	m_lights.Load(info.enemySpawnNumber, m_pos_graphic);
 	if (m_useNightFog) m_lights.SetFogRange(kNightFogStart, kNightFogEnd);
+
+	//列車ステージのライティング(トンネルと一緒に流れる明かり・車内の暖色)
+	if (m_tunnelHandle != -1)
+	{
+		m_trainLighting = std::make_unique<TrainLighting>();
+		m_trainLighting->Init(m_tunnelHandle, m_pos_graphic, kTunnelOffsetY);
+		m_trainSparks = std::make_unique<TrainSparks>();
+		m_trainSparks->Init(m_pos_graphic);
+		m_outside = std::make_unique<TrainOutside>();
+		m_outside->Init(m_pos_graphic, kTunnelOffsetY, GetTrainForwardZ());
+	}
+
+	//扉(無いステージは何もしない)
+	LoadGates(info.enemySpawnNumber);
 }
 
 Stage::~Stage()
 {
+	m_trainLighting.reset();//キャラの光・空気感を戻す
+	m_trainSparks.reset();//再生中の火花を止めてエフェクトを消す
+	m_outside.reset();
 	MV1DeleteModel(m_stageModelHandle);
 	MV1DeleteModel(m_stageViewHandle);
 	if (m_tunnelHandle != -1)
 	{
 		MV1DeleteModel(m_tunnelHandle);
 	}
+	if (m_trackHandle != -1)
+	{
+		MV1DeleteModel(m_trackHandle);
+	}
 	ClearWallZones();
+	ClearGates();
 }
 
 void Stage::Update()
@@ -143,9 +201,66 @@ void Stage::Update()
 	if (m_tunnelHandle != -1)
 	{
 		//スローのときはトンネルもゆっくり流す
-		m_tunnelScroll += kTunnelScrollSpeed * System::GetInstance().GetTimeScale();
+		const float move = kTunnelScrollSpeed * m_tunnelSpeedScale * System::GetInstance().GetTimeScale();
+		m_tunnelScroll += move;
 		m_tunnelScroll = std::fmod(m_tunnelScroll, kTunnelLength);
+		if (m_hasTunnelExit) m_tunnelExitZ += move;
 	}
+}
+
+float Stage::GetTunnelSpeed() const
+{
+	return std::fabs(kTunnelScrollSpeed) * m_tunnelSpeedScale;
+}
+
+float Stage::GetTrainForwardZ() const
+{
+	//トンネルが流れる向きの逆へ進む
+	return (kTunnelScrollSpeed < 0.0f) ? 1.0f : -1.0f;
+}
+
+Stage::FogSetting Stage::GetTrainFog() const
+{
+	return { kTrainFogR, kTrainFogG, kTrainFogB, kTrainFogStart, kTrainFogEnd };
+}
+
+float Stage::StartTunnelExit(float baseZ, float minDistance)
+{
+	if (m_tunnelHandle == -1) return 0.0f;
+	//minDistance 先より向こうで、一番近いトンネルの継ぎ目を出口にする
+	const float forward = GetTrainForwardZ();
+	const float target = baseZ + forward * minDistance;
+	const float origin = m_pos_graphic.z + m_tunnelScroll + m_tunnelFrontOffset;
+	const float index = forward > 0.0f ? std::ceil((target - origin) / kTunnelLength) : std::floor((target - origin) / kTunnelLength);
+	m_tunnelExitZ = origin + index * kTunnelLength;
+	m_hasTunnelExit = true;
+	return GetTunnelExitDistance(baseZ);
+}
+
+float Stage::GetTunnelExitDistance(float z) const
+{
+	if (!m_hasTunnelExit) return 1.0e9f;
+	return (m_tunnelExitZ - z) * GetTrainForwardZ();
+}
+
+void Stage::UpdateLights(const Vector3& playerPos)
+{
+	m_lights.Update(playerPos);
+	if (m_trainLighting && m_hasTunnelExit && m_outside)
+	{
+		//出口より先のトンネルの明かりを消し、線路脇の灯りを流す
+		m_trainLighting->SetTunnelExit(m_tunnelExitZ, GetTrainForwardZ());
+		m_outside->GetLampLights(m_tunnelExitZ, playerPos.z, kTrackLampLightRange, m_trackLampBuffer);
+		m_trainLighting->SetTrackLamps(m_trackLampBuffer);
+	}
+	if (m_trainLighting) m_trainLighting->Update(playerPos, m_tunnelScroll, kTunnelLength);
+	if (m_trainSparks) m_trainSparks->Update(playerPos);
+}
+
+void Stage::DrawLightDebugWindow()
+{
+	m_lights.DrawDebugWindow();
+	if (m_trainLighting) m_trainLighting->DrawDebugWindow();
 }
 
 void Stage::Draw() const
@@ -158,8 +273,9 @@ void Stage::Draw() const
 	{
 		SetFogEnable(TRUE);
 		SetFogMode(DX_FOGMODE_LINEAR);
-		SetFogColor(kTrainFogColor, kTrainFogColor, kTrainFogColor);
-		SetFogStartEnd(kTrainFogStart, kTrainFogEnd);
+		const FogSetting fog = m_hasFogOverride ? m_fogOverride : GetTrainFog();
+		SetFogColor(fog.r, fog.g, fog.b);
+		SetFogStartEnd(fog.start, fog.end);
 	}
 	const bool useNightFog = m_useNightFog;
 	if (useNightFog)
@@ -170,10 +286,19 @@ void Stage::Draw() const
 		SetFogStartEnd(kNightFogStart, kNightFogEnd);
 	}
 
+	//抜けた後の夜の空と、出口の光は背景として先に描く(出口より先の列車も上に重なって見える)
+	if (m_outside) m_outside->DrawSky();
+	DrawTunnelExitLight();
+
 	//いつもの光＋明かりを1回で描く(明かりの無いステージはいつもの描画)
 	CullMeshes();
 	ModelShaderManager::GetInstance().DrawModel(m_stageViewHandle);
+	for (auto& gate : m_gates)
+	{
+		gate->Draw();
+	}
 	DrawTunnel();
+	if (m_outside && m_hasTunnelExit) m_outside->DrawLamps(m_tunnelExitZ);
 
 	//キャラやエフェクトにはかけない
 	if (useTrainFog || useNightFog)
@@ -182,6 +307,13 @@ void Stage::Draw() const
 		SetFogStartEnd(kFogOffStart, kFogOffEnd);
 		SetFogEnable(FALSE);
 	}
+	if (m_outside && m_hasTunnelExit) m_outside->DrawGlows(m_tunnelExitZ);
+}
+
+void Stage::SetOutsideRate(float rate)
+{
+	if (m_outside) m_outside->SetRate(rate);
+	if (m_trainLighting) m_trainLighting->SetOutsideRate(rate);
 }
 
 void Stage::DrawTunnel() const
@@ -197,8 +329,58 @@ void Stage::DrawTunnel() const
 	for (int i = first; i <= last; ++i)
 	{
 		const float z = m_pos_graphic.z + i * kTunnelLength + m_tunnelScroll;
-		MV1SetPosition(m_tunnelHandle, VGet(m_pos_graphic.x, m_pos_graphic.y + kTunnelOffsetY, z));
-		ModelShaderManager::GetInstance().DrawModel(m_tunnelHandle);
+		//出口より先はトンネルの代わりに線路だけ描く
+		const bool isOutside = m_hasTunnelExit && GetTunnelExitDistance(z + m_tunnelFrontOffset) < -1.0f;
+		const int handle = isOutside ? m_trackHandle : m_tunnelHandle;
+		if (handle == -1) continue;
+		MV1SetPosition(handle, VGet(m_pos_graphic.x, m_pos_graphic.y + kTunnelOffsetY, z));
+		ModelShaderManager::GetInstance().DrawModel(handle);
+	}
+}
+
+void Stage::DrawTunnelExitLight() const
+{
+	if (!m_hasTunnelExit || GetTunnelExitDistance(GetCameraPosition().z) <= 0.0f) return;
+	//出口の穴(上が丸いアーチ)を明るい色で塗る
+	const float bottom = m_pos_graphic.y + kTunnelOffsetY + m_tunnelMinY;
+	const float spring = m_pos_graphic.y;//ここから上を丸くする
+	const float halfWidth = m_tunnelHalfWidth * kTunnelExitSizeRate;
+	const float archHeight = (m_pos_graphic.y + kTunnelOffsetY + m_tunnelMaxY - spring) * kTunnelExitSizeRate;
+	const float centerX = m_pos_graphic.x;
+	const unsigned int color = GetColor(m_exitLightR, m_exitLightG, m_exitLightB);
+	SetFogEnable(FALSE);
+	SetUseLighting(FALSE);
+	SetUseBackCulling(FALSE);//どちらから見ても描く
+	SetUseZBuffer3D(FALSE);//後から描くステージが上に重なるように
+	SetWriteZBuffer3D(FALSE);
+	//外側にうっすら光のにじみ、その内側に穴
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kTunnelExitHaloAlpha);
+	DrawArch(centerX, bottom, spring, halfWidth * kTunnelExitHaloRate, archHeight * kTunnelExitHaloRate, color);
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+	DrawArch(centerX, bottom, spring, halfWidth, archHeight, color);
+	SetWriteZBuffer3D(TRUE);//Application::Init で有効にしている
+	SetUseZBuffer3D(TRUE);
+	SetUseBackCulling(TRUE);
+	SetUseLighting(TRUE);
+	SetFogEnable(TRUE);
+}
+
+void Stage::DrawArch(float centerX, float bottom, float spring, float halfWidth, float archHeight, unsigned int color) const
+{
+	const VECTOR baseL = VGet(centerX - halfWidth, bottom, m_tunnelExitZ);
+	const VECTOR baseR = VGet(centerX + halfWidth, bottom, m_tunnelExitZ);
+	const VECTOR springL = VGet(centerX - halfWidth, spring, m_tunnelExitZ);
+	const VECTOR springR = VGet(centerX + halfWidth, spring, m_tunnelExitZ);
+	DrawTriangle3D(baseL, baseR, springR, color, TRUE);
+	DrawTriangle3D(baseL, springR, springL, color, TRUE);
+	const VECTOR center = VGet(centerX, spring, m_tunnelExitZ);
+	for (int i = 0; i < kTunnelExitArchDiv; ++i)
+	{
+		const float a0 = DX_PI_F * i / kTunnelExitArchDiv;
+		const float a1 = DX_PI_F * (i + 1) / kTunnelExitArchDiv;
+		const VECTOR p0 = VGet(centerX + cosf(a0) * halfWidth, spring + sinf(a0) * archHeight, m_tunnelExitZ);
+		const VECTOR p1 = VGet(centerX + cosf(a1) * halfWidth, spring + sinf(a1) * archHeight, m_tunnelExitZ);
+		DrawTriangle3D(center, p0, p1, color, TRUE);
 	}
 }
 
@@ -295,6 +477,24 @@ const WallZoneData& Stage::GetWallZoneData(int index) const
 	return m_wallZones.at(index)->GetData();
 }
 
+const WallZoneData* Stage::FindWallZoneData(const std::string& name) const
+{
+	for (const auto& zone : m_wallZones)
+	{
+		if (zone->GetData().name == name) return &zone->GetData();
+	}
+	return nullptr;
+}
+
+bool Stage::IsInWallZoneNamed(const std::string& name, const Collider& col) const
+{
+	for (const auto& zone : m_wallZones)
+	{
+		if (zone->GetData().name == name && zone->IsOverlap(col)) return true;
+	}
+	return false;
+}
+
 void Stage::SetWallZoneData(int index, const WallZoneData& data)
 {
 	m_wallZones.at(index)->SetData(data);
@@ -339,6 +539,10 @@ void Stage::DrawWallZones(int selectedIndex) const
 		{
 			color = GetColor(255, 128, 0);//壁キックはオレンジ
 		}
+		else if (zone->GetRole() == Collider::ColRole::DeathZone)
+		{
+			color = GetColor(255, 0, 0);//落下死は赤
+		}
 		else
 		{
 			color = GetColor(0, 200, 255);//壁走りは水色
@@ -354,4 +558,109 @@ void Stage::ClearWallZones()
 		CollisionManager::GetInstance().ReleaseCollider(zone);
 	}
 	m_wallZones.clear();
+}
+
+void Stage::LoadGates(int stageNumber)
+{
+	ClearGates();
+	char path[64];
+	snprintf(path, sizeof(path), "data/Stage/Gates/Stage%03d.csv", stageNumber);
+	std::ifstream file(path);
+	if (!file.is_open()) return;
+
+	//name,model,pos(3),rotYDeg,closePhase,openPhase,delayFrame,moveFrame,move(3),scale(3),colOffset(3),colHalf(3)[,size(3)]
+	constexpr int kColumnNum = 22;
+	std::string line;
+	while (std::getline(file, line))
+	{
+		if (!line.empty() && line.back() == '\r') line.pop_back();
+		if (line.empty() || line[0] == '#') continue;
+
+		std::istringstream ss(line);
+		std::string token;
+		std::vector<std::string> t;
+		while (std::getline(ss, token, ','))
+		{
+			t.push_back(token);
+		}
+		if (t.size() < kColumnNum) continue;
+
+		GateData data;
+		try
+		{
+			auto vec = [&](int i) { return Vector3(std::stof(t[i]), std::stof(t[i + 1]), std::stof(t[i + 2])); };
+			data.name = t[0];
+			data.model = t[1];
+			data.pos = vec(2);
+			data.rotYDeg = std::stof(t[5]);
+			data.closePhase = std::stoi(t[6]);
+			data.openPhase = std::stoi(t[7]);
+			data.delayFrame = std::stoi(t[8]);
+			data.moveFrame = std::stoi(t[9]);
+			data.openMove = vec(10);
+			data.openScale = vec(13);
+			data.colOffset = vec(16);
+			data.colHalf = vec(19);
+			if (t.size() >= kColumnNum + 3) data.size = vec(22);
+		}
+		catch (...)
+		{
+			continue;//数値にできない行は飛ばす
+		}
+		auto gate = std::make_shared<Gate>();
+		gate->Init(data, m_pos_graphic);
+		m_gates.push_back(gate);
+	}
+}
+
+void Stage::ClearGates()
+{
+	for (auto& gate : m_gates)
+	{
+		CollisionManager::GetInstance().ReleaseCollider(gate);
+	}
+	m_gates.clear();
+}
+
+void Stage::UpdateGates(int currentPhase)
+{
+	for (auto& gate : m_gates)
+	{
+		gate->Update(currentPhase);
+	}
+}
+
+void Stage::SnapGates(int currentPhase)
+{
+	for (auto& gate : m_gates)
+	{
+		gate->Snap(currentPhase);
+	}
+}
+
+MV1_COLL_RESULT_POLY Stage::CollCheckCameraLine(const Vector3& start, const Vector3& end) const
+{
+	MV1_COLL_RESULT_POLY best = MV1CollCheck_Line(m_stageModelHandle, -1, start.ToDxLibVector(), end.ToDxLibVector());
+	float bestDist = best.HitFlag ? (Vector3::FromDxLibVector(best.HitPosition) - start).sqMagnitude() : -1.0f;
+	for (auto& gate : m_gates)
+	{
+		MV1_COLL_RESULT_POLY hit;
+		if (!gate->CollCheckCameraLine(start, end, hit)) continue;
+		const float dist = (Vector3::FromDxLibVector(hit.HitPosition) - start).sqMagnitude();
+		if (bestDist < 0.0f || dist < bestDist)
+		{
+			best = hit;
+			bestDist = dist;
+		}
+	}
+	return best;
+}
+
+void Stage::DrawGateCols() const
+{
+	for (auto& gate : m_gates)
+	{
+		gate->DrawCol(gate->GetIsActive() ? GetColor(255, 60, 60) : GetColor(80, 255, 80));
+		gate->DrawCameraBox(GetColor(80, 200, 255));
+	}
 }

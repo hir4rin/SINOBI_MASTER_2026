@@ -1,10 +1,96 @@
-frame 0 period 13.9ms: Update=3.3 Draw(rest)=0.2 ImGui=0.4 Flip=0.2 ImGui(out)=0.0 Wait=8.8
-frame 191 refresh +2 (1 Ç™ê≥èÌ)
-frame 192 total 33.3ms: Update=24.8 Draw(rest)=4.5 ImGui=0.0 Flip=0.8 ImGui(out)=0.0 Wait=3.1
-frame 191 period 33.3ms: Update=24.8 Draw(rest)=4.5 ImGui=0.0 Flip=0.8 ImGui(out)=0.0 Wait=3.1
-frame 317 refresh +64 (1 Ç™ê≥èÌ)
-frame 318 total 1067.5ms: Update=1063.3 Draw:Bg=0.0 Draw:Stage=0.3 Draw:Enemy=0.2 Draw:Player=0.3 Draw:Effect=0.0 Draw:UI=0.1 Draw(rest)=0.0 ImGui=0.0 Flip=0.1 ImGui(out)=0.0 Wait=3.3
-frame 317 period 1067.5ms: Update=1063.3 Draw:Bg=0.0 Draw:Stage=0.3 Draw:Enemy=0.2 Draw:Player=0.3 Draw:Effect=0.0 Draw:UI=0.1 Draw(rest)=0.0 ImGui=0.0 Flip=0.1 ImGui(out)=0.0 Wait=3.3
-frame 318 refresh +2 (1 Ç™ê≥èÌ)
-frame 319 total 33.3ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Enemy=0.0 Upd:Collision=0.1 Update=0.0 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.3 Draw:Effect=0.0 Draw:UI=0.2 Draw(rest)=0.0 ImGui=0.1 Flip=25.4 ImGui(out)=0.0 Wait=6.9
-frame 318 period 33.3ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Enemy=0.0 Upd:Collision=0.1 Update=0.0 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.3 Draw:Effect=0.0 Draw:UI=0.2 Draw(rest)=0.0 ImGui=0.1 Flip=25.4 ImGui(out)=0.0 Wait=6.9
+frame 1 total 272.0ms: Update=3.2 Draw(rest)=259.3 ImGui=0.9 PresentWait=0.0 Flip=0.3 ImGui(out)=0.0 Wait=7.2
+frame 0 period 272.1ms: Update=3.2 Draw(rest)=259.3 ImGui=0.9 PresentWait=0.0 Flip=0.3 ImGui(out)=0.0 Wait=7.2
+frame 413 refresh +2 (1 Ç™ê≥èÌ)
+frame 414 total 34.0ms: Update=0.2 Draw(rest)=17.1 ImGui=0.0 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=16.5
+frame 413 period 34.1ms: Update=0.2 Draw(rest)=17.1 ImGui=0.0 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=16.5
+frame 416 refresh +2 (1 Ç™ê≥èÌ)
+frame 417 total 33.7ms: Update=0.3 Draw(rest)=16.5 ImGui=0.1 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=16.6
+frame 416 period 33.7ms: Update=0.3 Draw(rest)=16.5 ImGui=0.1 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=16.6
+frame 417 refresh +2 (1 Ç™ê≥èÌ)
+frame 418 total 33.4ms: Update=0.2 Draw(rest)=15.7 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=17.2
+frame 417 period 33.5ms: Update=0.2 Draw(rest)=15.7 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=17.2
+frame 418 refresh +2 (1 Ç™ê≥èÌ)
+frame 419 total 33.1ms: Update=0.2 Draw(rest)=17.4 ImGui=0.0 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=15.2
+frame 418 period 33.2ms: Update=0.2 Draw(rest)=17.4 ImGui=0.0 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=15.2
+frame 419 refresh +2 (1 Ç™ê≥èÌ)
+frame 420 total 33.4ms: Update=0.2 Draw(rest)=16.1 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=16.8
+frame 419 period 33.5ms: Update=0.2 Draw(rest)=16.1 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=16.8
+frame 554 period 23.0ms: Update=1.5 Draw(rest)=3.7 ImGui=5.6 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=5.1
+frame 555 period 9.8ms: Update=1.1 Draw(rest)=2.7 ImGui=0.3 PresentWait=3.9 Flip=0.2 ImGui(out)=0.0 Wait=1.5
+frame 754 refresh +137 (1 Ç™ê≥èÌ)
+frame 755 total 2285.7ms: Update=2152.3 Draw(rest)=116.7 ImGui=0.1 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=16.3
+frame 754 period 2285.8ms: Update=2152.3 Draw(rest)=116.7 ImGui=0.1 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=16.3
+frame 1216 refresh +2 (1 Ç™ê≥èÌ)
+frame 1217 total 33.3ms: Update=14.5 Draw(rest)=4.5 ImGui=0.0 PresentWait=0.0 Flip=0.8 ImGui(out)=0.0 Wait=13.4
+frame 1216 period 33.4ms: Update=14.5 Draw(rest)=4.5 ImGui=0.0 PresentWait=0.0 Flip=0.8 ImGui(out)=0.0 Wait=13.4
+frame 1506 refresh +98 (1 Ç™ê≥èÌ)
+frame 1507 total 1634.4ms: Update=1621.6 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.1 Draw:Effect=0.0 Draw:UI=0.2 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=12.0
+frame 1506 period 1634.5ms: Update=1621.6 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.1 Draw:Effect=0.0 Draw:UI=0.2 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=12.0
+frame 1507 refresh +5 (1 Ç™ê≥èÌ)
+frame 1508 total 83.2ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.2 Update=0.1 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.2 Draw:Effect=0.1 Draw:UI=0.2 Draw(rest)=0.0 ImGui=0.0 PresentWait=6.8 Flip=58.5 ImGui(out)=0.0 Wait=16.6
+frame 1507 period 83.2ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.2 Update=0.1 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.2 Draw:Effect=0.1 Draw:UI=0.2 Draw(rest)=0.0 ImGui=0.0 PresentWait=6.8 Flip=58.5 ImGui(out)=0.0 Wait=16.6
+frame 5386 refresh +2 (1 Ç™ê≥èÌ)
+frame 5387 total 32.8ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.2 Update=0.1 Draw:Bg=0.0 Draw:Stage=0.0 Draw:Enemy=0.1 Draw:Player=0.0 Draw:Effect=0.1 Draw:UI=0.1 Draw(rest)=0.0 ImGui=0.0 PresentWait=7.3 Flip=9.7 ImGui(out)=0.0 Wait=15.0
+frame 5386 period 32.8ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.2 Update=0.1 Draw:Bg=0.0 Draw:Stage=0.0 Draw:Enemy=0.1 Draw:Player=0.0 Draw:Effect=0.1 Draw:UI=0.1 Draw(rest)=0.0 ImGui=0.0 PresentWait=7.3 Flip=9.7 ImGui(out)=0.0 Wait=15.0
+frame 7485 refresh +3 (1 Ç™ê≥èÌ)
+frame 7486 total 50.0ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.1 Update=38.8 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.0 Draw:Effect=0.1 Draw:UI=0.0 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=10.4
+frame 7485 period 50.1ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.1 Update=38.8 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.0 Draw:Effect=0.1 Draw:UI=0.0 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=10.4
+frame 10194 refresh +3 (1 Ç™ê≥èÌ)
+frame 10195 total 50.0ms: Update=47.9 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=1.8
+frame 10194 period 50.0ms: Update=47.9 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=1.8
+frame 10706 period 21.2ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=1.3 ImGui(out)=0.0 Wait=7.3
+frame 10708 period 13.6ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=0.7 ImGui(out)=0.0 Wait=4.8
+frame 10866 period 20.7ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=0.2 ImGui(out)=0.0 Wait=8.5
+frame 10867 period 12.7ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=0.7 ImGui(out)=0.0 Wait=3.9
+frame 11528 period 21.0ms: Update=0.8 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.1 Flip=2.2 ImGui(out)=0.0 Wait=5.9
+frame 11529 period 12.1ms: Update=0.2 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.7 Flip=0.9 ImGui(out)=0.0 Wait=3.1
+frame 11854 refresh +88 (1 Ç™ê≥èÌ)
+frame 11855 total 1468.3ms: Update=1463.0 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.0 Draw:Player=0.2 Draw:Effect=0.1 Draw:UI=0.6 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=4.1
+frame 11854 period 1468.3ms: Update=1463.0 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.0 Draw:Player=0.2 Draw:Effect=0.1 Draw:UI=0.6 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=4.1
+frame 11855 refresh +8 (1 Ç™ê≥èÌ)
+frame 11856 total 133.6ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.1 Update=0.1 Draw:Bg=0.2 Draw:Stage=0.0 Draw:Enemy=0.0 Draw:Player=0.1 Draw:Effect=0.0 Draw:UI=0.0 Draw(rest)=0.0 ImGui=0.0 PresentWait=7.3 Flip=116.3 ImGui(out)=0.0 Wait=9.3
+frame 11855 period 133.6ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.1 Update=0.1 Draw:Bg=0.2 Draw:Stage=0.0 Draw:Enemy=0.0 Draw:Player=0.1 Draw:Effect=0.0 Draw:UI=0.0 Draw(rest)=0.0 ImGui=0.0 PresentWait=7.3 Flip=116.3 ImGui(out)=0.0 Wait=9.3
+frame 14673 refresh +2 (1 Ç™ê≥èÌ)
+frame 14674 total 33.4ms: Update=26.7 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=6.4
+frame 14673 period 33.4ms: Update=26.7 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=6.4
+frame 15329 period 23.5ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=2.3 ImGui(out)=0.0 Wait=6.6
+frame 15330 period 12.4ms: Update=0.2 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.7 Flip=0.7 ImGui(out)=0.0 Wait=1.7
+frame 15336 period 13.9ms: Update=0.6 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.2 Flip=0.8 ImGui(out)=0.0 Wait=5.1
+frame 15338 refresh +2 (1 Ç™ê≥èÌ)
+frame 15339 total 33.0ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=14.2 ImGui(out)=0.0 Wait=10.7
+frame 15338 period 33.2ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=14.2 ImGui(out)=0.0 Wait=10.7
+frame 15589 refresh +2 (1 Ç™ê≥èÌ)
+frame 15590 total 33.1ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=14.9 ImGui(out)=0.0 Wait=10.2
+frame 15589 period 33.1ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=14.9 ImGui(out)=0.0 Wait=10.2
+frame 15803 period 25.6ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=0.8 ImGui(out)=0.0 Wait=7.6
+frame 15804 refresh +2 (1 Ç™ê≥èÌ)
+frame 15805 total 24.3ms: Update=0.2 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.6 Flip=0.9 ImGui(out)=0.0 Wait=15.4
+frame 15804 period 28.1ms: Update=0.2 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.6 Flip=0.9 ImGui(out)=0.0 Wait=15.4
+frame 15805 period 13.5ms: Update=0.3 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.6 Flip=2.8 ImGui(out)=0.0 Wait=2.4
+frame 16126 refresh +111 (1 Ç™ê≥èÌ)
+frame 16127 total 1852.4ms: Update=1844.6 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.2 Draw:Effect=0.0 Draw:UI=0.8 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=6.3
+frame 16126 period 1852.4ms: Update=1844.6 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.2 Draw:Effect=0.0 Draw:UI=0.8 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=6.3
+frame 16127 refresh +14 (1 Ç™ê≥èÌ)
+frame 16128 total 233.3ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.2 Update=0.1 Draw:Bg=0.2 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.1 Draw:Effect=0.1 Draw:UI=0.0 Draw(rest)=0.0 ImGui=0.0 PresentWait=6.9 Flip=216.5 ImGui(out)=0.0 Wait=8.9
+frame 16127 period 233.4ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.2 Update=0.1 Draw:Bg=0.2 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.1 Draw:Effect=0.1 Draw:UI=0.0 Draw(rest)=0.0 ImGui=0.0 PresentWait=6.9 Flip=216.5 ImGui(out)=0.0 Wait=8.9
+frame 29385 refresh +2 (1 Ç™ê≥èÌ)
+frame 29386 total 33.4ms: Upd:Before=0.1 Upd:Player=0.0 Upd:Collision=0.3 Update=20.3 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.0 Draw:Effect=0.1 Draw:UI=0.1 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=12.0
+frame 29385 period 33.4ms: Upd:Before=0.1 Upd:Player=0.0 Upd:Collision=0.3 Update=20.3 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.0 Draw:Effect=0.1 Draw:UI=0.1 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.1 ImGui(out)=0.0 Wait=12.0
+frame 29610 refresh +37 (1 Ç™ê≥èÌ)
+frame 29611 total 617.9ms: Update=616.1 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.1 Draw:Effect=0.1 Draw:UI=0.1 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=1.1
+frame 29610 period 618.4ms: Update=616.1 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.1 Draw:Player=0.1 Draw:Effect=0.1 Draw:UI=0.1 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=1.1
+frame 29611 refresh +8 (1 Ç™ê≥èÌ)
+frame 29612 total 132.7ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.4 Update=0.1 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.2 Draw:Player=0.0 Draw:Effect=0.0 Draw:UI=0.5 Draw(rest)=0.0 ImGui=0.0 PresentWait=6.4 Flip=112.2 ImGui(out)=0.0 Wait=12.5
+frame 29611 period 132.7ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.4 Update=0.1 Draw:Bg=0.0 Draw:Stage=0.1 Draw:Enemy=0.2 Draw:Player=0.0 Draw:Effect=0.0 Draw:UI=0.5 Draw(rest)=0.0 ImGui=0.0 PresentWait=6.4 Flip=112.2 ImGui(out)=0.0 Wait=12.5
+frame 30168 refresh +2 (1 Ç™ê≥èÌ)
+frame 30169 total 33.3ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.4 Update=0.8 Draw:Bg=0.0 Draw:Stage=0.2 Draw:Enemy=0.1 Draw:Player=0.0 Draw:Effect=1.4 Draw:UI=0.1 Draw(rest)=0.0 ImGui=0.0 PresentWait=4.6 Flip=11.6 ImGui(out)=0.0 Wait=13.7
+frame 30168 period 33.4ms: Upd:Before=0.1 Upd:Player=0.1 Upd:Collision=0.4 Update=0.8 Draw:Bg=0.0 Draw:Stage=0.2 Draw:Enemy=0.1 Draw:Player=0.0 Draw:Effect=1.4 Draw:UI=0.1 Draw(rest)=0.0 ImGui=0.0 PresentWait=4.6 Flip=11.6 ImGui(out)=0.0 Wait=13.7
+frame 35334 refresh +2 (1 Ç™ê≥èÌ)
+frame 35335 total 33.4ms: Update=29.3 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=3.8
+frame 35334 period 33.4ms: Update=29.3 Draw(rest)=0.0 ImGui=0.0 PresentWait=0.0 Flip=0.2 ImGui(out)=0.0 Wait=3.8
+frame 35793 period 23.5ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.7 Flip=1.2 ImGui(out)=0.0 Wait=7.9
+frame 35794 period 9.3ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.7 Flip=0.8 ImGui(out)=0.0 Wait=0.4
+frame 35881 period 21.3ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=0.3 ImGui(out)=0.0 Wait=8.4
+frame 35882 period 12.1ms: Update=0.2 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.7 Flip=0.5 ImGui(out)=0.0 Wait=3.6
+frame 35885 period 20.0ms: Update=0.1 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.8 Flip=0.6 ImGui(out)=0.0 Wait=8.1
+frame 35886 period 13.6ms: Update=0.2 Draw(rest)=0.1 ImGui=0.0 PresentWait=7.7 Flip=0.3 ImGui(out)=0.0 Wait=5.0

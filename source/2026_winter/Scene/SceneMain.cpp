@@ -2,6 +2,7 @@
 #include "Scene/SceneController.h"
 #include "DxLib.h"
 #include <cmath>
+#include <cstring>
 #include <unordered_map>
 #include "Character/Player/Player.h"
 #include "Character/Enemy/Swordman/EnemySwordman.h"
@@ -14,21 +15,32 @@
 #include "Render/EffectManager.h"
 #include "Render/BloodDecalManager.h"
 #include "Render/ModelShaderManager.h"
+#include "Render/SwordLook.h"
 #include "Stage/Stage.h"
 #include "Stage/SkyBox.h"
+#include "Stage/TunnelEnding.h"
+#include "Stage/TutorialFinale.h"
 #include "Main/Input.h"
 #include "Main/System.h"
 #include "Battle/BattleManager.h"
 #include "Battle/PhaseManager.h"
+#include "Battle/CheckpointManager.h"
 #include "Main/Game.h"
 #include "Main/imguiApp.h"
 #include "Main/FrameProfiler.h"
 #include "Scene/PauseScene.h"
+#include "Scene/TrainingMenuScene.h"
+#include "Battle/TrainingManager.h"
 #include "Scene/ResultScene.h"
+#include "Scene/TutorialScene.h"
+#include "Scene/GameOverScene.h"
 #include "Battle/ResultRecorder.h"
 #include "Stage/WallZone/WallZoneEditor.h"
 #include "Stage/Phase/PhaseAreaEditor.h"
+#include "Stage/Phase/CheckpointEditor.h"
 #include "UI/UIManager.h"
+#include "Camera/CameraState/PlayerStartMovieCamera/PlayerStartMovieCutCamera.h"
+#include "Camera/CameraState/PlayerStartMovieCamera/PlayerStartMovieLandCamera.h"
 #include "imgui.h"
 
 namespace
@@ -67,15 +79,16 @@ namespace
 	//スキルエフェクト確認用
 	constexpr float kDebugSkillEffectScale = 20.0f;//分身モデルは1/20で作っているので20倍して元の大きさに戻す
 	constexpr float kDebugSkillEffectDistance = 300.0f;//プレイヤーの正面のどこを中心にするか
+	constexpr int kChargeHoldLabelFrame = 120;//F11で切り替えた案の名前を出すフレーム
 }
 
-SceneMain::SceneMain(SceneController& controller, StageType stageType) :
+SceneMain::SceneMain(SceneController& controller, StageType stageType, std::optional<RespawnInfo> respawn) :
 	Scene(controller),
 	m_frameCount(0),
 	m_fadeFrame(0),
-	m_stageType(stageType)
-{
-	m_updateFunc = static_cast<UpdateFunc_t>(&SceneMain::NormalUpdate);
+	m_stageType(stageType),
+	m_respawn(respawn)
+{	m_updateFunc = static_cast<UpdateFunc_t>(&SceneMain::NormalUpdate);
 	m_drawFunc = static_cast<DrawFunc_t>(&SceneMain::NormalDraw);
 	Init();
 }
@@ -150,6 +163,17 @@ void SceneMain::Init()
 	m_player->SetEnemyManager(m_enemyManager);
 	m_player->Init();
 
+	//チェックポイント(無ければ空。前のステージのが残らないように毎回読む)
+	DataManager::GetInstance().LoadCheckpoints(stageInfo.enemySpawnNumber);
+	//リスポーンならチェックポイントに置く
+	const int respawnIndex = m_respawn ? m_respawn->checkpointIndex : -1;
+	const auto& checkpoints = DataManager::GetInstance().GetCheckpoints();
+	const CheckpointData* respawnCp = (respawnIndex >= 0 && respawnIndex < static_cast<int>(checkpoints.size())) ? &checkpoints[respawnIndex] : nullptr;
+	if (respawnCp)
+	{
+		m_player->SetPos(respawnCp->position);
+		m_player->SetFacing(respawnCp->rotYDeg * DX_PI_F / 180.0f);
+	}
 
 	//敵の生成
 	m_enemyManager->SetPlayer(m_player);
@@ -161,7 +185,15 @@ void SceneMain::Init()
 	{
 		DataManager::GetInstance().LoadPhaseFlow(stageInfo.enemySpawnNumber);
 		DataManager::GetInstance().LoadPhaseAreas(stageInfo.enemySpawnNumber);
-		m_phaseManager->Init(m_enemyManager, m_player);
+		const int startPhase = respawnCp ? respawnCp->phase : 0;
+		m_phaseManager->Init(m_enemyManager, m_player, startPhase, m_respawn ? m_respawn->killCount : 0);
+		if (m_respawn) m_stage->SnapGates(m_phaseManager->GetCurrentPhase());
+	}
+	else if (m_stageType == StageType::Training)
+	{
+		//トレーニングは設定メニューの値で敵を出す
+		m_training = std::make_shared<TrainingManager>();
+		m_training->Init(m_enemyManager, m_player);
 	}
 	else
 	{
@@ -172,19 +204,37 @@ void SceneMain::Init()
 	}
 	m_phaseAreaEditor = std::make_unique<PhaseAreaEditor>();
 	m_phaseAreaEditor->SetStageNumber(stageInfo.enemySpawnNumber);
+	m_checkpointManager = std::make_shared<CheckpointManager>();
+	m_checkpointManager->Init(m_player, respawnCp ? respawnIndex : -1);
+	m_checkpointEditor = std::make_unique<CheckpointEditor>();
+	m_checkpointEditor->SetStageNumber(stageInfo.enemySpawnNumber);
 
 
 	m_battleManager = std::make_shared<BattleManager>();
 	m_battleManager->Init();
 	System::GetInstance().SetBattleMgr(m_battleManager);
 	if (auto bloodMgr = m_battleManager->GetBloodDecalMgr().lock()) bloodMgr->Init(m_stage->GetStageModelHandle(), m_stage->GetStageViewHandle());
+	//記録は死ぬ前の続きから
+	if (m_respawn)
+	{
+		if (auto recorder = m_battleManager->GetResultRecorder().lock()) *recorder = m_respawn->recorder;
+	}
 
 	//プレイヤー追従カメラ
-	m_cameraManager->Init(m_player, m_stage);
+	//リスポーンはチェックポイントの向きの後ろから始める
+	const float cameraAngleH = respawnCp ? respawnCp->rotYDeg * DX_PI_F / 180.0f : 0.0f;
+	m_cameraManager->Init(m_player, m_stage, cameraAngleH);
+	m_cameraManager->SetCheckpointManager(m_checkpointManager);
+	if (m_stageType == StageType::Cyber && !m_respawn) StartPlayerStartMovie(PlayerStartMovieFrame::Kind::Roof);
+	if (m_stageType == StageType::Tutorial)
+	{
+		if (!m_respawn) StartPlayerStartMovie(PlayerStartMovieFrame::Kind::Fall);
+		m_tutorialFinale = std::make_unique<TutorialFinale>(m_stage, m_player, m_cameraManager);
+	}
 
 	//インゲーム用のUIを生成する(プレイヤーなどを参照するUIがあるので最後に行う)
 	m_uiManager = std::make_unique<UIManager>();
-	m_uiManager->InGameInit(m_cameraManager, m_player);
+	m_uiManager->InGameInit(m_cameraManager, m_player, m_enemyManager);
 }
 
 void SceneMain::Update()
@@ -223,6 +273,13 @@ void SceneMain::NormalUpdate()
 	//(名前の入力中にPキーでポーズが開いたり、矢印キーでカメラが動いたりしないように)
 	const bool isImGuiTyping = battleMgr->GetStageEditMode() && ImGui::GetIO().WantCaptureKeyboard;
 
+	//トレーニングはStartで設定メニューを積む(ポーズの代わり)
+	if (m_training && input.IsTriggered("Start") && !isImGuiTyping)
+	{
+		m_controller.PushScene(std::make_shared<TrainingMenuScene>(m_controller, m_training));
+		return;
+	}
+
 	//Startでポーズシーンを積む
 	if (input.IsTriggered("Start") && !isImGuiTyping)
 	{
@@ -233,7 +290,14 @@ void SceneMain::NormalUpdate()
 			m_cameraManager->GetActiveCamera()->Exit();
 			m_cameraManager->SetPhotoCamera();
 		}
-		m_controller.PushScene(std::make_shared<PauseScene>(m_controller));
+		PauseUI::Record record;
+		record.stageName = StageData::GetInfo(m_stageType).name;
+		if (auto recorder = battleMgr->GetResultRecorder().lock())
+		{
+			record.elapsedFrame = recorder->GetClearFrame();
+		}
+		record.killCount = m_enemyManager->GetTotalKillCount();
+		m_controller.PushScene(std::make_shared<PauseScene>(m_controller, record));
 		return;
 	}
 
@@ -280,15 +344,31 @@ void SceneMain::NormalUpdate()
 	m_player->Update(*m_camera);
 	FrameProfiler::GetInstance().Mark("Upd:Player");
 	m_enemyManager->Update();
+	if (m_training) m_training->Update();
 	m_phaseManager->Update();
-	FrameProfiler::GetInstance().Mark("Upd:Enemy");
+	m_checkpointManager->Update();
+	m_stage->UpdateGates(m_phaseManager->GetCurrentPhase());//押し戻しの前に開け閉めする	FrameProfiler::GetInstance().Mark("Upd:Enemy");
 	m_stage->Update();
 	CollisionManager::GetInstance().Update();
 	FrameProfiler::GetInstance().Mark("Upd:Collision");
 	System::GetInstance().Update();
 	m_battleManager->Update();//Systemでタイムスケールを戻した後に更新する
+
+	//エンディング(最後のフェーズの遷移表の event が Ending)
+	//F7 か起動の引数 -ending で、敵を消してすぐ始める(確認用)
+	const bool isF7Pressed = CheckHitKey(KEY_INPUT_F7) != 0;
+	const bool isDebugEnding = (isF7Pressed && !m_wasF7Pressed) || (m_frameCount == 2 && strstr(GetCommandLineA(), "-ending"));
+	m_wasF7Pressed = isF7Pressed;
+	if (isDebugEnding && !m_ending)
+	{
+		m_enemyManager->DebugClearEnemies();
+		m_phaseManager->DebugFinish();
+	}
+	if ((m_phaseManager->TakeEndingRequest() || isDebugEnding) && !m_ending) StartEnding();
+	if (m_ending) m_ending->Update();
+	if (m_tutorialFinale) m_tutorialFinale->Update();
 	//押し戻しの後のプレイヤーの位置で、近い明かりを点ける
-	m_stage->GetLights().Update(m_player->GetRigidBody().GetPos());
+	m_stage->UpdateLights(m_player->GetRigidBody().GetPos());
 
 	m_cameraManager->Update();
 
@@ -307,22 +387,50 @@ void SceneMain::NormalUpdate()
 	m_wasF4Pressed = isF4Pressed;
 //#endif
 
-	//F5/F6キーでスキルエフェクトを再生する(エフェクト確認用)
+	//F5/F6/F9キーでスキルエフェクトを再生する(エフェクト確認用)
 	const bool isF5Pressed = CheckHitKey(KEY_INPUT_F5) != 0;
 	const bool isF6Pressed = CheckHitKey(KEY_INPUT_F6) != 0;
+	const bool isF9Pressed = CheckHitKey(KEY_INPUT_F9) != 0;
 	if (isF5Pressed && !m_wasF5Pressed)
 	{
-		PlayDebugSkillEffect(System::GetInstance().GetHandle(AsyncData::DebugGhostDashEffect));
+		PlayDebugSkillEffect(System::GetInstance().GetHandle(AsyncData::DebugGhostDashEffect), kDebugSkillEffectDistance);
 	}
 	if (isF6Pressed && !m_wasF6Pressed)
 	{
-		PlayDebugSkillEffect(System::GetInstance().GetHandle(AsyncData::DebugGhostDash3DEffect));
+		PlayDebugSkillEffect(System::GetInstance().GetHandle(AsyncData::DebugGhostDash3DEffect), kDebugSkillEffectDistance);
+	}
+	//地上弱スキル//押すたびに1→2→3段目
+	//1,2は強スキルと同じく敵の位置(正面)に出す//3はプレイヤーの足元から、ゲームでは逆を向くので180度ずらす
+	if (isF9Pressed && !m_wasF9Pressed)
+	{
+		const auto key = static_cast<AsyncData>(static_cast<int>(AsyncData::DebugGleamLight1Effect) + m_debugGleamStep);
+		const bool isStep3 = m_debugGleamStep == 2;
+		PlayDebugSkillEffect(System::GetInstance().GetHandle(key), isStep3 ? 0.0f : kDebugSkillEffectDistance, isStep3 ? DX_PI_F : 0.0f);
+		m_debugGleamStep = (m_debugGleamStep + 1) % 3;
 	}
 	m_wasF5Pressed = isF5Pressed;
 	m_wasF6Pressed = isF6Pressed;
+	m_wasF9Pressed = isF9Pressed;
+
+	//F11で溜め中のエフェクトの案を切り替える(確認用)
+	const bool isF11Pressed = CheckHitKey(KEY_INPUT_F11) != 0;
+	if (isF11Pressed && !m_wasF11Pressed)
+	{
+		System::GetInstance().CycleChargeHoldType();
+		m_chargeHoldLabelFrame = kChargeHoldLabelFrame;
+	}
+	m_wasF11Pressed = isF11Pressed;
+	if (m_chargeHoldLabelFrame > 0) --m_chargeHoldLabelFrame;
 
 	//再生中のエフェクトを、このフレームのタイムスケールに合わせて進める(自分の速さを持つエフェクトの設定し直しもここで行う)
 	EffectManager::GetInstance().Update();
+
+	//プレイヤーが死んだらゲームオーバーシーンを積む
+	if (m_player->GetIsDead())
+	{
+		m_controller.PushScene(std::make_shared<GameOverScene>(m_controller, m_stageType, MakeRespawnInfo()));
+		return;
+	}
 
 	//バトルが終わったらフェードアウトしてリザルトへ
 	if (m_battleManager->GetIsBattleEnd())
@@ -331,19 +439,76 @@ void SceneMain::NormalUpdate()
 		m_updateFunc = static_cast<UpdateFunc_t>(&SceneMain::FadeOutUpdate);
 		m_drawFunc = static_cast<DrawFunc_t>(&SceneMain::FadeOutDraw);
 	}
+	//チュートリアルを開く
+	if (m_phaseManager->IsTutorialReady() && CanOpenTutorial())
+	{
+		m_controller.PushScene(std::make_shared<TutorialScene>(m_controller, m_phaseManager->TakeTutorial()));
+	}
+
+
 }
 
-void SceneMain::PlayDebugSkillEffect(int effectHandle)
+void SceneMain::PlayDebugSkillEffect(int effectHandle, float forwardDistance, float rotOffset)
 {
 	const Vector3 playerPos = m_player->GetRigidBody().GetPos();
 	const Vector3 forward = m_player->GetTargetVec();
-	const Vector3 center = playerPos + forward * kDebugSkillEffectDistance;
+	const Vector3 center = playerPos + forward * forwardDistance;
 
 	const int playingHandle = PlayEffekseer3DEffect(effectHandle);
 	SetPosPlayingEffekseer3DEffect(playingHandle, center.x, center.y, center.z);
 	//プレイヤーと同じ向きにする
-	SetRotationPlayingEffekseer3DEffect(playingHandle, 0.0f, atan2f(forward.x, forward.z), 0.0f);
+	SetRotationPlayingEffekseer3DEffect(playingHandle, 0.0f, atan2f(forward.x, forward.z) + rotOffset, 0.0f);
 	SetScalePlayingEffekseer3DEffect(playingHandle, kDebugSkillEffectScale, kDebugSkillEffectScale, kDebugSkillEffectScale);
+}
+
+bool SceneMain::CanOpenTutorial() const
+{
+	if (m_battleManager->GetIsUltimating())return false;//血殺中
+	if (m_battleManager->GetIsEventPlaying())return false;//イベント中
+	if (m_player->GetIsAssasinating())return false;//暗殺中
+	if (m_player->GetGuardBreakChanceState())return false;//ガードブレイクのチャンス中
+	return true;
+}
+
+void SceneMain::StartEnding()
+{
+	if (!m_stage->HasTunnel())
+	{
+		m_battleManager->SetIsBattleEnd(true);
+		return;
+	}
+	m_ending = std::make_unique<TunnelEnding>(m_stage, m_player, m_cameraManager);
+}
+
+RespawnInfo SceneMain::MakeRespawnInfo() const
+{
+	RespawnInfo info;
+	if (auto recorder = m_battleManager->GetResultRecorder().lock()) info.recorder = *recorder;
+	info.recorder.OnPlayerDead();
+
+	const CheckpointData* cp = m_checkpointManager->GetLastCheckpoint();
+	if (!cp) return info;//最初から(撃破数も0)
+	info.checkpointIndex = m_checkpointManager->GetLastIndex();
+	if (cp->phase > 0)
+	{
+		//フェーズが始まっていればその時の数、まだなら今の数(そのフェーズの敵は出し直す)
+		const int startKill = m_phaseManager->GetKillCountAtPhaseStart(cp->phase);
+		info.killCount = startKill >= 0 ? startKill : m_enemyManager->GetTotalKillCount();
+	}
+	return info;
+}
+
+void SceneMain::StartPlayerStartMovie(PlayerStartMovieFrame::Kind kind)
+{
+	PlayerStartMovieFrame frame;
+	frame.kind = kind;
+	frame.origin = m_player->GetRigidBody().GetPos();
+	Vector3 front = m_player->GetTargetVec();
+	front.y = 0.0f;
+	if (front.Magnitude() > 0.0f) frame.front = front.Normalize();
+
+	m_player->StartStartMovie(frame);
+	m_cameraManager->ChangeState(std::make_shared<PlayerStartMovieCutCamera>(m_cameraManager, frame));
 }
 
 void SceneMain::FadeOutUpdate()
@@ -401,9 +566,27 @@ void SceneMain::NormalDraw()
 	Effekseer_Sync3DSetting();
 	DrawEffekseer3D();
 	FrameProfiler::GetInstance().Mark("Draw:Effect");
+	//[TEMP_TRAIL] 確認用
+	{
+		extern int g_trailCapture;
+		if (g_trailCapture > 0 && g_trailCapture <= 70)
+		{
+			char path[64];
+			sprintf_s(path, "Log/trail_%03d.png", g_trailCapture++);
+			int w = 0, h = 0;
+			GetDrawScreenSize(&w, &h);
+			SaveDrawScreenToPNG(0, 0, w, h, path);
+		}
+	}
 
 	
 	m_uiManager->Draw();
+
+	//F11で切り替えた溜め中のエフェクトの案の名前
+	if (m_chargeHoldLabelFrame > 0)
+	{
+		DrawFormatString(20, 200, GetColor(255, 230, 120), "溜めエフェクト[F11]: %s", System::GetInstance().GetChargeHoldName());
+	}
 	FrameProfiler::GetInstance().Mark("Draw:UI");
 	//カクつきの切り分け(F2。Release でも出す)
 	if (imguiApp::GetInstance().IsDebugUIVisible())m_cameraManager->DrawDebugWindow();
@@ -414,13 +597,16 @@ void SceneMain::NormalDraw()
 	//ボスのデバッグウィンドウ(F2で表示/非表示)
 	if (imguiApp::GetInstance().IsDebugUIVisible())m_enemyManager->DrawDebugWindows();
 	//ステージの明かりの調整(F2で表示/非表示。明かりの無いステージでは出ない)
-	if (imguiApp::GetInstance().IsDebugUIVisible())m_stage->GetLights().DrawDebugWindow();
+	if (imguiApp::GetInstance().IsDebugUIVisible())m_stage->DrawLightDebugWindow();
 	//キャラの見た目(光の色・ふちの光など)の調整
 	if (imguiApp::GetInstance().IsDebugUIVisible())CharacterLook::DrawDebugWindow();
+	//プレイヤーの刀の見た目(映り込み・刃文・刃先の光)
+	if (imguiApp::GetInstance().IsDebugUIVisible())SwordLook::DrawDebugWindow();
 	m_phaseManager->DebugDraw();
 	m_player->GetLockOnManager()->DebugDraw();
 	//ステージ編集中はエディタ側で(選択中を白にして)描く
 	if (!System::GetInstance().GetBattleMgr()->GetStageEditMode())m_phaseManager->DrawAreas();
+	m_stage->DrawGateCols();//扉の当たり判定(赤=閉、緑=開)
 	DrawFormatString(0, 0, GetColor(255, 255, 255), "FRAME:%d", m_frameCount);
 #endif
 
@@ -445,6 +631,10 @@ void SceneMain::NormalDraw()
 			m_cameraManager->GetPhotoCameraTarget());
 		m_phaseAreaEditor->DrawAreas(*m_phaseManager);
 		m_phaseAreaEditor->DrawWindow(*m_phaseManager, *m_stage, m_player.get(),
+			m_cameraManager->GetPhotoCameraTarget());
+		m_checkpointEditor->DrawCheckpoints(*m_checkpointManager);
+		m_checkpointEditor->DrawWindow(*m_checkpointManager, *m_stage, m_player.get(),
+			m_cameraManager->GetPhotoCameraPos(),
 			m_cameraManager->GetPhotoCameraTarget());
 	}
 
