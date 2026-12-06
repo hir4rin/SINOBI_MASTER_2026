@@ -18,24 +18,22 @@ public:
 	struct Settings
 	{
 		int enemyType = 0;//刀 / 銃 / バズーカ / 混ぜる / ボス(Kingmech)
-		int enemyCount = 1;//1 / 3 / 5
+		int enemyCount = 0;//1 / 3 / 5
 		int enemyAi = 0;//立っているだけ / ガードし続ける / 攻撃してくる / ふつう
-		int respawn = 0;//すぐ出し直す / 出し直さない
 		int enemyHp = 0;//ふつう / 無限
 		int partBreak = 0;//ふつう(確率) / 必ず / しない
+		int enemyUnaware = 0;//OFF / ON(気付いていない・ボスは対象外)
 		int playerHp = 0;//無限 / ふつう
-		int gauge = 0;//無限 / ふつう
+		int gauge = 1;//無限 / ふつう
 		bool operator==(const Settings&)const = default;
 	};
 	enum class EnemyTypeItem { Swordman, Gunner, Bazooka, Mix, Boss, Num };
 	enum class EnemyCountItem { One, Three, Five, Num };
 
-	void Init(std::weak_ptr<EnemyManager> enemyManager, std::weak_ptr<Player> player);
+	void Init(std::weak_ptr<EnemyManager> enemyManager, std::weak_ptr<Player> player, const Settings& settings);
 	void Update();
 
 	const Settings& GetSettings()const { return m_settings; }
-	//設定を変えて敵を出し直す
-	void Apply(const Settings& settings);
 	//今の設定で敵を全部消して出し直す
 	void Respawn();
 	//プレイヤーをスタートに戻す

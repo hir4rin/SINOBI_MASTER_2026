@@ -40,7 +40,7 @@ void PlayerStateMove::Enter()
 	}
 	//切り替わったフレームも止まらないように、今の速度を入れておく(前のステートで0にされているため)
 	player->m_rb.m_vel = player->m_rb.m_moveVel;
-	//System::GetInstance().GetSoundManager().PlaySELoop("WalkSE");
+	System::GetInstance().GetSoundManager().PlaySELoop("Footstep");
 }
 
 void PlayerStateMove::Update()
@@ -60,7 +60,7 @@ void PlayerStateMove::Update()
 	}
 
 	//確殺
-	if (input.IsTriggered("Y") && player->CanPartBrokenFinish())
+	if (!input.IsTriggered("LB") && input.IsTriggered("Y") && player->CanPartBrokenFinish())
 	{
 		player->ChangeState(std::make_shared<PlayerStatePartBrokenKill>(m_owner));
 		return;
@@ -124,7 +124,7 @@ void PlayerStateMove::Update()
 
 void PlayerStateMove::Exit()
 {
-	//System::GetInstance().GetSoundManager().StopSE("WalkSE");
+	System::GetInstance().GetSoundManager().StopSE("Footstep");
 }
 
 void PlayerStateMove::DebugDraw()

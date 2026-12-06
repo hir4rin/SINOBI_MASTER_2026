@@ -19,6 +19,7 @@
 #include "CameraState/PartBroken/PartBrokenBCameraStart.h"
 #include "CameraState/BattleSmoothCamera.h"
 #include "CameraState/BossPartThrowCamera.h"
+#include "CameraState/GuardBreakCamera.h"
 #include "CameraState/UltChargeCamera.h"
 #include "CameraState/BossFinisherCamera.h"
 #include "CameraState/EndingCamera.h"
@@ -41,7 +42,7 @@
 
 namespace
 {
-	constexpr float kPhotoCamSpeed = 20.0f;//フォトモード中のカメラ移動速度
+	constexpr float kPhotoCameraSpeed = 20.0f;//フォトモード中のカメラ移動速度
 	constexpr float kPhotoAngleSpeed = 0.03f;//フォトモード中のカメラ回転速度
 	//constexpr float kPhotoLookDistance = 500.0f;//注視点までの距離
 	constexpr float kPhotoAngleVClamp = 0.49f;//フォトモード中の垂直角度の可動範囲(DX_PI_Fに対する倍率)
@@ -63,6 +64,16 @@ namespace
 	constexpr float kSnapLogDist = 5.0f;//当たり判定でこれ以上一瞬で寄ったら記録する
 	constexpr float kJumpMoveChange = 20.0f;//カメラの1フレームの移動が前のフレームからこれ以上変わったら記録する
 	constexpr float kJumpTurnChange = 2.0f;//カメラの向きの1フレームの回転(度)が前のフレームからこれ以上変わったら記録する
+
+	constexpr float kAirCameraAngleV = 10.0f * DX_PI_F / 180.0f;//注視点からカメラを下げる角度(見上げる)
+	constexpr float kAirCameraTargetHeight = 120.0f;//注視点の高さ(足元から)//地上150
+	constexpr float kAirCameraInFrame = 10.0f;//見上げに変わるフレーム数
+	constexpr float kAirCameraOutFrame = 15.0f;//着地して戻るフレーム数
+	constexpr float kAirCameraRiseRate = 0.25f;//上がるときに高さへ付いていく速さ
+	constexpr float kAirCameraFallRate = 0.1f;//下がるときに高さへ付いていく速さ
+	constexpr float kAirCameraMinHeight = 50.0f;//カメラを飛んだ床からこれより下げない
+	constexpr float kDropCameraAngleV = 30.0f * DX_PI_F / 180.0f;//下りる攻撃で注視点からカメラを上げる角度(見下ろす)
+	constexpr float kDropCameraTurnFrame = 15.0f;//見上げから見下ろしへ切り替えるフレーム数
 }
 
 CameraManager::CameraManager()
@@ -114,16 +125,22 @@ void CameraManager::Update()
 	SyncLookingNextState();
 
 	m_currentState->Update();
+
+	//空中攻撃中は描画用の位置・注視点だけ書き換える
+	Vector3 statePos = m_currentState->GetPos();
+	Vector3 stateTarget = m_currentState->GetTarget();
+	ApplyAirAttackCamera(statePos, stateTarget);
+	m_renderTarget = stateTarget;
 	//カメラに反映//stageとの当たり判定もする
-	Vector3 renderPos = FixStageCollision(m_currentState->GetPos(), m_currentState->GetTarget());
+	Vector3 renderPos = FixStageCollision(statePos,stateTarget);
 	renderPos += CameraShakeUpdate();
 	m_renderPos = renderPos;
 
 	m_renderFov = m_currentState->GetFov() + FovOffsetUpdate() + FovPunchUpdate();
 	m_renderFov = std::clamp(m_renderFov, kFovMin, kFovMax);
-	CheckCameraJump(m_currentState->GetTarget());
+	CheckCameraJump(m_renderTarget);
 
-	SetCameraPositionAndTarget_UpVecY(m_renderPos.ToDxLibVector(), m_currentState->GetTarget().ToDxLibVector());
+	SetCameraPositionAndTarget_UpVecY(m_renderPos.ToDxLibVector(), m_renderTarget.ToDxLibVector());
 	SetupCamera_Perspective(m_renderFov);
 	return;
 
@@ -213,6 +230,7 @@ bool CameraManager::IsFovOffsetCamera() const
 		type == CameraStateBase::Type::LockOnCamera ||
 		type == CameraStateBase::Type::BattleSmoothCamera ||
 		type == CameraStateBase::Type::BossPartThrowCamera ||
+		type == CameraStateBase::Type::GuardBreakCamera ||
 		type == CameraStateBase::Type::LookingNextCamera;
 }
 CameraManager::CheckSwitch& CameraManager::Switch()
@@ -278,6 +296,7 @@ const char* CameraManager::GetCameraTypeName(int type)
 	case CameraStateBase::Type::AirAssasinCameraStart: return "AirAssasinCameraStart";
 	case CameraStateBase::Type::BattleSmoothCamera: return "BattleSmoothCamera";
 	case CameraStateBase::Type::BossPartThrowCamera: return "BossPartThrowCamera";
+	case CameraStateBase::Type::GuardBreakCamera: return "GuardBreakCamera";
 	case CameraStateBase::Type::BossFinisherCamera: return "BossFinisherCamera";
 	case CameraStateBase::Type::EndingCamera: return "EndingCamera";
 	case CameraStateBase::Type::TitleCamera: return "TitleCamera";
@@ -369,7 +388,7 @@ void CameraManager::ApplyCameraSettings()
 	auto battleMgr = System::GetInstance().GetBattleMgr();
 	if (battleMgr->GetPhotoMode() || battleMgr->GetStageEditMode())
 	{
-		SetCameraPositionAndTarget_UpVecY(m_photoCamPos.ToDxLibVector(), m_photoCamTarget.ToDxLibVector());
+		SetCameraPositionAndTarget_UpVecY(m_photoCameraPos.ToDxLibVector(), m_photoCameraTarget.ToDxLibVector());
 		SetupCamera_Perspective(imguiApp::GetInstance().GetOverrideCameraFov());
 		Effekseer_Sync3DSetting();
 		return;
@@ -404,12 +423,12 @@ void CameraManager::UpdatePhotoCamera()
 	if (input.IsPressed("Left"))  moveDir = moveDir + right * -1.0f;
 	if (moveDir.Magnitude() > 0.0f)
 	{
-		m_photoCamPos = m_photoCamPos + moveDir.Normalize() * kPhotoCamSpeed;
+		m_photoCameraPos = m_photoCameraPos + moveDir.Normalize() * kPhotoCameraSpeed;
 	}
 
 	//RB/LBで上下移動する
-	if (input.IsPressed("RB")) m_photoCamPos.y += kPhotoCamSpeed;
-	if (input.IsPressed("LB")) m_photoCamPos.y -= kPhotoCamSpeed;
+	if (input.IsPressed("RB")) m_photoCameraPos.y += kPhotoCameraSpeed;
+	if (input.IsPressed("LB")) m_photoCameraPos.y -= kPhotoCameraSpeed;
 
 	//注視点は、固定の前方ベクトルをm_photoAngleH,m_photoAngleVで回転させる
 	Vector3 baseDir = Vector3(0.0f, 0.0f, m_kToTargetDistance);//常に同じ、前フレームの結果を使わない
@@ -423,8 +442,8 @@ void CameraManager::UpdatePhotoCamera()
 	auto rotated = VTransform(baseDirDx, rotXMat);
 	rotated = VTransform(rotated, rotYMat);
 
-	auto pos = VAdd(rotated, m_photoCamPos.ToDxLibVector());
-	m_photoCamTarget = Vector3::FromDxLibVector(pos);
+	auto pos = VAdd(rotated, m_photoCameraPos.ToDxLibVector());
+	m_photoCameraTarget = Vector3::FromDxLibVector(pos);
 
 
 
@@ -432,22 +451,22 @@ void CameraManager::UpdatePhotoCamera()
 	//	sinf(m_photoAngleH) * cosf(m_photoAngleV),
 	//	sinf(m_photoAngleV),
 	//	cosf(m_photoAngleH) * cosf(m_photoAngleV));
-	//m_photoCamTarget = m_photoCamPos + lookDir * kPhotoLookDistance;
+	//m_photoCameraTarget = m_photoCameraPos + lookDir * kPhotoLookDistance;
 }
 
 void CameraManager::SetPhotoCamera()
 {
 	//angleや座標を保存
 	//画面に映っている位置・視野角から始める(ステージとの補正・FOVオフセット込み)
-	m_photoCamPos = m_renderPos;
-	m_photoCamTarget = GetActiveCamera()->GetTarget();
+	m_photoCameraPos = m_renderPos;
+	m_photoCameraTarget = GetActiveCamera()->GetTarget();
 	imguiApp::GetInstance().SetOverrideCameraFov(m_renderFov);
 
 	m_photoAngleH = GetActiveCamera()->GetCameraAngleH();
 	m_photoAngleV = GetActiveCamera()->GetCameraAngleV();
 
 	//注視点までの距離を計算
-	m_kToTargetDistance = (m_photoCamPos - m_photoCamTarget).Magnitude();
+	m_kToTargetDistance = (m_photoCameraPos - m_photoCameraTarget).Magnitude();
 
 }
 
@@ -715,6 +734,9 @@ void CameraManager::ChangeStateFromScene(CameraStateName stateName)
 	case CameraStateName::BossPartThrowCamera:
 		newState = std::make_shared<BossPartThrowCamera>(shared_from_this());
 		break;
+	case CameraStateName::GuardBreakCamera:
+		newState = std::make_shared<GuardBreakCamera>(shared_from_this());
+		break;
 	case CameraStateName::BossFinisherCamera:
 		newState = std::make_shared<BossFinisherCamera>(shared_from_this());
 		break;
@@ -736,6 +758,99 @@ void CameraManager::ChangeStateFromScene(CameraStateName stateName)
 	}
 
 	ChangeState(newState);
+}
+
+void CameraManager::ApplyAirAttackCamera(Vector3& pos, Vector3& target)
+{
+	//空中攻撃時のカメラ変更
+
+	auto player = m_context->m_player.lock();
+	auto type = m_currentState->GetCameraType();
+	bool isTargetCamera = (type == CameraStateBase::Type::PlayerCamera ||
+		type == CameraStateBase::Type::LockOnCamera ||
+		type == CameraStateBase::Type::BattleSmoothCamera);
+	if (!player || !isTargetCamera)
+	{
+		m_isAirAttackCamera = false;
+		m_airCameraWeight = 0.0f;
+		return;
+	}
+
+	const float playerY = player->GetCameraFocusPos().y;
+
+	//地上についた時
+	if (player->IsFloor())
+	{
+		//着地したら終わり
+		m_isAirAttackCamera = false;
+		m_isDropCamera = false;
+		m_airCameraGroundY = player->GetRigidBody().GetPos().y;
+	}
+	//空中の攻撃をしたとき
+	else if(!m_isAirAttackCamera&& player->IsAttackState())
+	{
+		m_isAirAttackCamera = true;
+		if(m_airCameraWeight <= 0.0f)
+		{
+			m_airCameraFocusY = playerY;
+			m_airCameraAngle = kAirCameraAngleV;
+		}
+	}
+	//下りる攻撃に入ったら着地まで見下ろす
+	if (m_isAirAttackCamera && player->IsDropAttackState()) m_isDropCamera = true;
+
+	//効き具合を変更
+	if (m_isAirAttackCamera)
+	{
+		m_airCameraWeight = (std::min)(m_airCameraWeight + 1.0f / kAirCameraInFrame, 1.0f);
+	}
+	else
+	{
+		m_airCameraWeight = (std::max)(m_airCameraWeight - 1.0f / kAirCameraOutFrame, 0.0f);
+	}
+
+	//一応
+	if (m_airCameraWeight <= 0.0f)
+	{
+		m_airCameraFocusY = playerY;
+		return;
+	}
+
+	//補完の速さを決める//playerYが注視点より上なら上昇、下なら下降
+	float rate = (playerY > m_airCameraFocusY) ? kAirCameraRiseRate : kAirCameraFallRate;
+	//毎フレーム割合を足す
+	m_airCameraFocusY += (playerY - m_airCameraFocusY) * rate;
+
+	//見上げ↔見下ろしを決めたフレーム数で回す
+	float goalAngle = m_isDropCamera ? -kDropCameraAngleV : kAirCameraAngleV;
+	float turnSpeed = (kAirCameraAngleV + kDropCameraAngleV) / kDropCameraTurnFrame;
+	if (m_airCameraAngle < goalAngle) m_airCameraAngle = (std::min)(m_airCameraAngle + turnSpeed, goalAngle);
+	else m_airCameraAngle = (std::max)(m_airCameraAngle - turnSpeed, goalAngle);
+
+
+	//注視点の高さだけ変える(水平はそのカメラのまま)
+	Vector3 airTarget = target;
+	airTarget.y = m_airCameraFocusY + kAirCameraTargetHeight;
+
+	//カメラは注視点から下へ角度をつける
+	Vector3 toCamera = pos - target;//保存
+	float dist = toCamera.Magnitude();
+
+	Vector3 flat = Vector3(toCamera.x, 0.0f, toCamera.z).Normalize();
+	if(flat.Magnitude() >  0.001f)
+	{
+		flat = flat.Normalize();
+	}
+	//三角関数で座標を算出
+	Vector3 airPos = airTarget + flat * (cosf(m_airCameraAngle) * dist) - Vector3(0.0f,sinf(m_airCameraAngle) * dist,0.0f);
+	airPos.y = (std::max)(airPos.y, m_airCameraGroundY + kAirCameraMinHeight);
+
+
+	//なめらかに出し入れする//スムーズアップ(t * t * (3 - 2t)
+	float w = m_airCameraWeight * m_airCameraWeight * (3.0f - 2.0f * m_airCameraWeight);
+	pos = Vector3::Lerp(pos, airPos, w);
+	target = Vector3::Lerp(target, airTarget, w);
+
 }
 
 void CameraManager::OnPlayerAttackHit()

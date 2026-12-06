@@ -36,6 +36,9 @@ protected:
 
 	//上下差がある攻撃の初速を保存する//実際に動き出すのはmoveStartFrameから(AttackMoveMent)
 	void InitVerticalMove(const ComboNode& node);
+
+	bool IsRiseEnd()const;//上昇仕切ったかどうか
+
 	//コンボノードから攻撃データと当たり判定を生成する//最初は無効
 	virtual void CreateAttackCol(const ComboNode& node);
 	//攻撃の当たり判定を削除する
@@ -50,13 +53,16 @@ protected:
 	float GetNowFrame();
 	//今の攻撃のフレームがstartFrame~endFrameの間にあるか
 	bool IsFrameBetween(float startFrame, float endFrame);
+	//振りのSE//鳴らすフレームを過ぎた分だけ鳴らす//段が変わったらm_nextSwingSeを0に
+	void UpdateSwingSe(const ComboNode& node);
 protected:
+	int m_nextSwingSe = 0;//次に鳴らす振りのSEの番号
 	//次のコンボ段へ遷移中か//trueのときはExitでコンボ段数をリセットしない
 	//同じクラスのステートへ遷移するときだけtrueにする(別クラスへ渡すと前の段のcurrentComboIndexが残ってしまう)
 	bool m_isComboTransition = false;
 
 	std::shared_ptr<AttackCol> m_attackCol;//攻撃の当たり判定
-	std::shared_ptr<AttackCol> m_dropAttackCol;//下降攻撃の追加ヒット用の判定//ノックバック0でダメージだけ//下降攻撃以外はnullptr
+	std::shared_ptr<AttackCol> m_dropAttackCol;//上昇・下降攻撃の追加ヒット用の判定//ノックバック0でダメージだけ//区間が2つ以上の上昇・下降攻撃以外はnullptr
 	int m_lastAttackWindow = -1;//前のフレームで何番目の判定区間にいたか//-1なら判定OFF中//区間が変わったのを見る用
 	Vector3 m_InitVel = {};//攻撃開始時の速度を保存、上下差のある攻撃のタイムスケールに使う
 	float m_gravity = 0.0f;//上下差のある攻撃中の重力の累積

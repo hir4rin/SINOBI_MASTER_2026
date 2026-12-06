@@ -1,8 +1,10 @@
 ﻿#include "Player.h"
 #include "PlayerState.h"
+#include "Character/Player/State/Attack/PlayerStateWeaponUse.h"
 #include "Character/Player/State/Locomotion/PlayerStateIdle.h"
 #include "Character/Player/State/Locomotion/PlayerStateMove.h"
 #include "PlayerWeapon.h"
+#include "Character/Player/StolenWeapon/StolenWeapon.h"
 #include "Collision/HitCol.h"
 #include "Collision/AttackCol.h"
 #include "Camera/CameraManager.h"
@@ -20,7 +22,7 @@
 #include "Stage/Stage.h"
 #include "Main/Input.h"
 #include "EffekseerForDXLib.h"
-//#include "../Effect/EffectManager.h"
+#include "Render/EffectManager.h"
 #include <cmath>
 #include <algorithm>
 #include <cassert>
@@ -43,8 +45,10 @@ namespace
 	constexpr float kRadius = 40.0f;
 	constexpr float kRadiusHit = 50.0f;
 
-	constexpr float kCameraShakePower = 2.5f;//カメラの揺れの強さ
-	constexpr float kCameraShakeTime = 5.0f;//カメラの揺れの時間
+	constexpr float kCameraShakePower = 9.0f;//被弾のカメラの揺れの強さ
+	constexpr float kCameraShakeTime = 10.0f;//被弾のカメラの揺れの時間
+	constexpr float kDamageEffectHeight = 100.0f;//被弾エフェクトの高さ
+	constexpr float kDamageEffectScale = 20.0f;//被弾エフェクトのスケール//1/20で作っている
 
 	constexpr float kAirHitKnockBackXZ = 3.0f;//空中被弾で横に押される力
 	constexpr float kAirHitKnockBackY = 2.0f;//空中被弾で少しだけ浮く力
@@ -61,6 +65,7 @@ namespace
 	constexpr float kBloodWingTiltFollowRate = 0.5f;//体の傾きに翼を追従させる割合(0で向きだけ、1でボーンと同じだけ傾く)
 	constexpr float kBloodWingBackLean = -15.0f * DX_PI_F / 180.0f;//翼を背中側(カメラ側)に倒す角度//マイナスで後ろに倒れる
 	constexpr float kBloodWingActivateDelay = 40.0f;//発動の演出から翼を出すまで//演出の血が弾けるフレームに合わせる
+	constexpr float kUltDrainFrame = 20.0f * 60.0f;//必殺技状態の長さ(満タンから0まで)
 
 	constexpr float kHealRate = 0.4f;//1回の回復量(最大HPに対する割合)
 	constexpr float kHealEffectScale = 20.0f;//回復のエフェクトのスケール//1/20で作っている
@@ -138,7 +143,7 @@ Player::Player()
 {
 	m_hp = kInitialHp;
 	m_comboInfo.SkillGauge = kMaxGaugeValue;
-	m_comboInfo.UltGauge = kMaxGaugeValue;
+	m_comboInfo.UltGauge = static_cast<float>(kMaxGaugeValue);
 	//m_modelHandle = MV1LoadModel("data/Player/Player.mv1");
 	m_modelHandle = MV1DuplicateModel(System::GetInstance().GetHandle(AsyncData::PlayerModel));
 	m_waistFrame = MV1SearchFrame(m_modelHandle, "pelvis");//腰のボーン
@@ -271,28 +276,10 @@ void Player::Init()
 	m_lockOnManager->Init(GetWeakPtr(), m_cameraManager, m_enemyManager);
 }
 
-int g_trailCapture = 0;//[TEMP_TRAIL]
 void Player::Update(Camera& camera)
 {
 	//ライト(雑実装)
 	auto& input = Input::GetInstance();
-
-	//[TEMP_TRAIL] 確認用
-	{
-		static int s_trailFrame = 0;
-		++s_trailFrame;
-		if (strstr(GetCommandLineA(), "-trailtest") && s_trailFrame >= 100 && g_trailCapture == 0 && IsFloor())
-		{
-			ChangeState(std::make_shared<PlayerStateJump>(GetWeakPtr()));
-			g_trailCapture = 1;
-		}
-		if (strstr(GetCommandLineA(), "-dashtest"))
-		{
-			if (s_trailFrame == 100) input.StartRecord({ { 10, { "Up" } }, { 1, { "Up", "L3" } }, { 80, { "Up" } }, { 40, {} } });
-			if (g_trailCapture == 0 && (std::dynamic_pointer_cast<PlayerStateFastRun>(m_currentState) || s_trailFrame == 200)) g_trailCapture = 1;
-			if (s_trailFrame % 10 == 0) { FILE* fp = nullptr; fopen_s(&fp, "Log/dashtest.txt", "a"); if (fp) { fprintf(fp, "f%d %s up=%d floor=%d y=%.1f\n", s_trailFrame, typeid(*m_currentState).name(), input.IsPressed("Up") ? 1 : 0, IsFloor() ? 1 : 0, m_rb.m_pos.y); fclose(fp); } }
-		}
-	}
 
 	//被ダメ後の無敵時間の更新
 	if (m_damageInfo.damageTimer > 0.0f)
@@ -310,7 +297,7 @@ void Player::Update(Camera& camera)
 		//デバック用
 		if (input.IsTriggered("RT") && m_isUltimating)
 		{
-			m_isUltimating = false;
+			EndUlt();
 		}
 
 		/*if (input.IsTriggered("A"))
@@ -349,12 +336,13 @@ void Player::Update(Camera& camera)
 			if (CanUltFinish())ChangeState(std::make_shared<PlayerStateUlt>(GetWeakPtr()));
 		}
 		//必殺技状態に移行
-		else
+		else if(CanUltAttack())
 		{
 			m_isUltimating = true;
 			StartBloodWingActivate();
 		}
 	}
+	UpdateUltDrain();
 
 	//RBで回復
 	if (input.IsTriggered("RB"))
@@ -405,6 +393,13 @@ void Player::Update(Camera& camera)
 	BloodWingUpdate();
 	m_weapon->Update();//武器の更新
 
+	//奪った武器の更新
+	if (m_stolenWeapon)
+	{
+		m_stolenWeapon->Update();
+		if (m_stolenWeapon->IsFinished()) m_stolenWeapon.reset();
+	}
+
 	//回転処理//座標も行列で更新
 	//UpdateAngle();
 	//UpdateAngleAndPos();
@@ -439,6 +434,11 @@ void Player::Draw()
 
 		m_weapon->Draw(m_swordTrail.IsEmitting());//武器//軌跡を出している間は刀身を光らせる
 	}
+	if (m_stolenWeapon)
+	{
+		m_stolenWeapon->Draw();
+	}
+
 	//刀の軌跡//画面の刀と同じ位置になるよう、描く直前の刀の位置を足す
 	if (m_isTrailSamplePending)
 	{
@@ -466,10 +466,10 @@ void Player::Draw()
 		for (auto& strand : strands) strand.trail.Draw();
 	}
 	//コンボチェーンの描画
-	for (int i = 0; i < m_comboChain.size(); ++i)
-	{
-		//std::string text = std::to_string(i) + ": " + m_comboChain[i].animName;
-	}
+	//for (int i = 0; i < m_comboChain.size(); ++i)
+	//{
+	//	//std::string text = std::to_string(i) + ": " + m_comboChain[i].animName;
+	//}
 #ifdef _DEBUG
 	if (m_currentState)
 	{
@@ -510,7 +510,11 @@ void Player::OnDamage(Collider& other, AttackData& data)
 		m_hp -= static_cast<int>(data.attackPower);
 		//ダメージが入った瞬間にSEとエフェクトを出す
 		//System::GetInstance().GetSoundManager().PlaySE("PlayerHit");
-		//EffectManager::GetInstance().Play(AsyncData::PlayerDamageEffect, m_rb.m_pos + Vector3(0, kPlayerCenter, 0));
+		EffectManager::GetInstance().Play(AsyncData::PlayerDamageEffect, m_rb.m_pos + Vector3(0.0f, kDamageEffectHeight, 0.0f), 0.0f, kDamageEffectScale);
+		if (auto cameraManager = m_cameraManager.lock())
+		{
+			cameraManager->StartCameraShake(kCameraShakePower, kCameraShakeTime);
+		}
 		//無敵時間を設定する
 		m_damageInfo.damageTimer = m_damageInfo.kDamageTime;
 		//リザルト集計用//被弾回数を加算する
@@ -634,7 +638,7 @@ float Player::GetAttackFrame()
 
 void Player::StartSkillKessatsu(const Vector3& pos)
 {
-	auto battleMgr = System::GetInstance().GetBattleMgr();
+	/*auto battleMgr = System::GetInstance().GetBattleMgr();
 	battleMgr->SetUltStart(kSkillKessatuFrame, pos);
 	if (auto recorder = battleMgr->GetResultRecorder().lock()) recorder->AddTechnique(ResultData::Technique::SkillKessatsu);
 	if (battleMgr->GetIsLastHitEventPlaying())return;
@@ -642,6 +646,38 @@ void Player::StartSkillKessatsu(const Vector3& pos)
 	if (auto cameraManager = m_cameraManager.lock())
 	{
 		cameraManager->ChangeStateFromScene(CameraManager::CameraStateName::SkillKessatuCamera);
+	}*/
+
+
+	KessatuSetting setting = {
+		.frame = kSkillKessatuFrame,
+		.timeScale = kSkillKessatuTimeScaleRate,
+		.slowFrame = kSkillKessatuSlowFrame,
+		.isChangeCamera = true
+	};
+
+	//新しいほうが合っているか確かめるため
+	StartSkillKessatsu(setting, pos);
+}
+
+void Player::StartSkillKessatsu(const KessatuSetting& setting, const Vector3& pos)
+{
+	auto battleMgr = System::GetInstance().GetBattleMgr();
+	if (!battleMgr)return;
+	//必殺技の開始を通知する
+	battleMgr->SetUltStart(setting.frame, pos);
+	//とどめのムービー中ならreturn
+	if (battleMgr->GetIsLastHitEventPlaying())return;
+	
+
+	//スロー
+	System::GetInstance().SetTimeScaleForFrames(setting.timeScale, setting.slowFrame);
+	if(setting.isChangeCamera)
+	{
+		if (auto cameraManager = m_cameraManager.lock())
+		{
+			cameraManager->ChangeStateFromScene(CameraManager::CameraStateName::SkillKessatuCamera);
+		}
 	}
 }
 
@@ -728,6 +764,42 @@ void Player::ChangeResultMove()
 
 }
 
+bool Player::IsAttackState() const
+{
+
+
+	return std::dynamic_pointer_cast<PlayerStateAttack>(m_currentState) != nullptr ||
+			std::dynamic_pointer_cast<PlayerStateSkillAttack>(m_currentState) != nullptr;
+}
+
+bool Player::IsDropAttackState() const
+{
+	if (!IsAttackState())return false;
+	int index = m_comboInfo.currentComboIndex;
+	if (index < 0)return false;
+	return GetComboNode(index).moveSpeedY < 0.0f;
+}
+
+void Player::ReceiveStolenWeapon(std::shared_ptr<StolenWeapon> weapon)
+{
+	//すでに持っていたら敵に返す
+	if (m_stolenWeapon)m_stolenWeapon->ReturnToOwner();
+
+	m_stolenWeapon = weapon;
+	if (m_stolenWeapon)m_stolenWeapon->Init(m_enemyManager);
+}
+
+bool Player::HasStolenWeapon() const
+{
+
+	return m_stolenWeapon != nullptr;
+}
+
+void Player::ReturnStolenWeapon()
+{
+	if (m_stolenWeapon)m_stolenWeapon->ReturnToOwner();
+}
+
 void Player::ChangeState(std::shared_ptr<PlayerState> newState)
 {
 	//現在の状態から抜ける
@@ -756,7 +828,7 @@ void Player::ChangeState(std::shared_ptr<PlayerState> newState)
 
 void Player::AddSkillGauge(int value)
 {
-	return;//一旦100のまま
+	//return;//一旦100のまま
 	m_comboInfo.SkillGauge += value;
 	if (m_comboInfo.SkillGauge > kMaxGaugeValue)
 	{
@@ -764,13 +836,27 @@ void Player::AddSkillGauge(int value)
 	}
 }
 
-void Player::AddUltGauge(int value)
+void Player::AddUltGauge(float value)
 {
-	m_comboInfo.UltGauge += value;
-	if (m_comboInfo.UltGauge > kMaxGaugeValue)
-	{
-		m_comboInfo.UltGauge = kMaxGaugeValue;
-	}
+	//発動中は増やさない
+	if (m_isUltimating)return;
+	m_comboInfo.UltGauge = (std::min)(m_comboInfo.UltGauge + value, static_cast<float>(kMaxGaugeValue));
+}
+
+void Player::UpdateUltDrain()
+{
+	if (!m_isUltimating)return;
+	//専用必殺技の間は止める//終わったらExitでEndUlt
+	if (std::dynamic_pointer_cast<PlayerStateUlt>(m_currentState))return;
+
+	m_comboInfo.UltGauge -= kMaxGaugeValue / kUltDrainFrame * System::GetInstance().GetTimeScale();
+	if (m_comboInfo.UltGauge <= 0.0f)EndUlt();
+}
+
+void Player::EndUlt()
+{
+	m_isUltimating = false;
+	m_comboInfo.UltGauge = 0.0f;
 }
 
 int Player::GetMaxHp()const
@@ -1015,8 +1101,24 @@ void Player::InitializeComboChain()
 		node.ownHitStop = tokens[ComboNodeType::OwnHitStop].empty() ? 0.0f : std::stof(tokens[ComboNodeType::OwnHitStop]);
 		node.ownHitStopFrame = tokens[ComboNodeType::OwnHitStopFrame].empty() ? 0.0f : std::stof(tokens[ComboNodeType::OwnHitStopFrame]);
 		node.allTimeScaleFlag = tokens[ComboNodeType::AllTimeScaleFlag] == "1";
-		node.seFrameRate = std::stof(tokens[ComboNodeType::SeFrameRate]);
-		node.seName = tokens[ComboNodeType::SeName];
+		//振りのSE//フレームと名前を;区切りで//名前が1つなら全部同じ音
+		{
+			std::vector<std::string> names;
+			std::istringstream nameSS(tokens[ComboNodeType::SeName]);
+			std::string text;
+			while (std::getline(nameSS, text, ';'))
+			{
+				if (!text.empty()) names.push_back(text);
+			}
+			std::istringstream frameSS(tokens[ComboNodeType::SeFrame]);
+			while (std::getline(frameSS, text, ';'))
+			{
+				if (text.empty() || names.empty()) continue;
+				const size_t i = node.swingSes.size();
+				node.swingSes.push_back({ std::stof(text), names.size() == 1 ? names[0] : names[(std::min)(i, names.size() - 1)] });
+			}
+			assert((names.size() <= 1 || names.size() == node.swingSes.size()) && "seFrameとseNameの数が合ってない");
+		}
 		//当たり判定のフレーム//;で区切って複数書いたら多段ヒット
 		{
 			std::istringstream startSS(tokens[ComboNodeType::AttackColStartFrame]);
@@ -1113,7 +1215,7 @@ void Player::UpdateAngle()
 void Player::BloodWingUpdate()
 {
 	//必殺技状態の間だけ出す//スキル攻撃でモデルを消している間は翼も消す
-	bool isShow = m_isUltimating && !m_isSkillInvisible;
+	bool isShow = (m_isUltimating || m_isEventWing) && !m_isSkillInvisible && !m_isHidden;
 	if (!isShow)
 	{
 		if (m_bloodWingPlayingHandle != -1)
@@ -1206,6 +1308,14 @@ void Player::StartBloodWingActivate()
 	BloodWingUpdate();//出た瞬間から背中に合わせる
 }
 
+void Player::SetEventWing(bool isShow)
+{
+	if (m_isEventWing == isShow)return;
+	m_isEventWing = isShow;
+	//必殺技状態で翼が出ていなければ発動の演出から出す
+	if (isShow && !m_isUltimating)StartBloodWingActivate();
+}
+
 void Player::Heal()
 {
 	//死んでいる・満タンなら使わない
@@ -1219,6 +1329,7 @@ void Player::Heal()
 	m_healEffectHandle = PlayEffekseer3DEffect(System::GetInstance().GetHandle(AsyncData::HealEffect));
 	SetScalePlayingEffekseer3DEffect(m_healEffectHandle, kHealEffectScale, kHealEffectScale, kHealEffectScale);
 	HealEffectUpdate();
+	System::GetInstance().GetSoundManager().PlaySE("Heal");
 }
 
 void Player::HealEffectUpdate()
@@ -1417,7 +1528,8 @@ void Player::ApplyPos()
 	//}
 
 		//歩いて地面から離れたら落下ステートにする
-	if (IsLeftFloor() && !GetBossFinisherState())//トドメのムービーは動きが決まっているので落ちない
+	if (IsLeftFloor() && !GetBossFinisherState()//トドメのムービーは動きが決まっているので落ちない
+		&& !std::dynamic_pointer_cast<PlayerStateWeaponUse>(m_currentState))//奪った武器を使う間も
 	{
 		//歩いて地面から離れたときだけコヨーテタイムのジャンプを許可する
 		bool canCoyoteJump = std::dynamic_pointer_cast<PlayerStateMove>(m_currentState) != nullptr;
@@ -1458,7 +1570,7 @@ void Player::UpdateRotAngle()
 
 bool Player::CanSkillAttack(bool changeGauge)
 {
-	return true;//一旦true
+	//return true;//一旦true
 
 	bool canSkill = m_comboInfo.SkillGauge >= kSkillAttackGaugeCost;
 
@@ -1468,20 +1580,14 @@ bool Player::CanSkillAttack(bool changeGauge)
 		return true;
 	}
 
+	//押したのにゲージが足りない
+	if (changeGauge) System::GetInstance().GetSoundManager().PlaySE("Buzzer");
 	return false;
 }
 
-bool Player::CanUltAttack()
+bool Player::CanUltAttack()const
 {
-	bool canUlt = m_comboInfo.UltGauge >= kMaxGaugeValue;
-
-	if (canUlt)
-	{
-		m_comboInfo.UltGauge -= kMaxGaugeValue;
-		return true;
-	}
-
-	return false;
+	return m_comboInfo.UltGauge >= kMaxGaugeValue;
 }
 
 bool Player::CanUltFinish()const
@@ -1549,8 +1655,11 @@ void Player::UpdateGuardBreakChance()
 {
 	if (m_guardBreakChanceTarget.expired())return;
 
-	//地上の通常攻撃中だけ
-	bool canChance = std::dynamic_pointer_cast<PlayerStateAttack>(m_currentState) && IsFloor();
+	//地上の通常攻撃・溜め攻撃・スキル攻撃中だけ
+	const bool isAttackState = std::dynamic_pointer_cast<PlayerStateAttack>(m_currentState) ||
+		std::dynamic_pointer_cast<PlayerStateChargeAttack>(m_currentState) ||
+		std::dynamic_pointer_cast<PlayerStateSkillAttack>(m_currentState);
+	bool canChance = isAttackState && IsFloor();
 	if (canChance)
 	{
 		ChangeState(std::make_shared<PlayerStateGuardBreakChance>(GetWeakPtr()));

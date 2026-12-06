@@ -11,6 +11,7 @@
 #include "Render/ModelShaderManager.h"
 #include "Character/Enemy/Bazooka/EnemyBazookaMissile.h"
 #include "Character/Player/Player.h"
+#include "Character/Player/StolenWeapon/BazookaRPG7Weapon.h"
 
 namespace
 {
@@ -41,7 +42,7 @@ EnemyBazooka::EnemyBazooka(std::weak_ptr<Player> player, Vector3 startPos):Enemy
 	m_waistFrame = MV1SearchFrame(m_modelHandle, "mixamorig:Hips");//腰のボーン
 	//部位破壊のパーツのモデル//読み込みはSystemで済ませているので複製する//頭はソードマンと同じもの
 	m_leftArmModelHandle = MV1DuplicateModel(System::GetInstance().GetHandle(AsyncData::EnemyGunnerPartLeftArmModel));//左腕はガンナーと同じ盾なしのもの
-	m_headModelHandle = MV1DuplicateModel(System::GetInstance().GetHandle(AsyncData::EnemyPartHeadModel));
+	m_headModelHandle = MV1DuplicateModel(System::GetInstance().GetHandle(AsyncData::EnemyGunnerPartHeadModel));
 
 	m_leftArmPart = std::make_shared<EnemyPart>(m_leftArmModelHandle);
 	m_headPart = std::make_shared<EnemyPart>(m_headModelHandle);
@@ -194,7 +195,12 @@ void EnemyBazooka::Update()
 
 void EnemyBazooka::Draw()
 {
-	m_weapon->Draw();//武器
+	if (!m_isWeaponStolen)
+	{
+		EndGuardRim();//武器はガードの光をかけない
+		m_weapon->Draw();//武器//奪われていたら描かない
+		BeginGuardRim();
+	}
 	ModelShaderManager::GetInstance().DrawModel(m_modelHandle);//血殺中は黒く描く
 	//部位破壊したパーツの描画
 	if (m_isBreakLeftArm) m_leftArmPart->Draw();
@@ -256,6 +262,23 @@ void EnemyBazooka::OnAttackFire()
 	auto missile = std::make_shared<EnemyBazookaMissile>(GetWeakPtr(), startPos, targetPos);
 	missile->Init();
 	m_firedMissiles.push_back(missile);//EnemyManagerが取りに来る
+}
+
+std::shared_ptr<StolenWeapon> EnemyBazooka::CreateStolenWeapon()
+{
+	if (!m_weapon)return nullptr;
+	//隠す前に今の行列を取る
+	const MATRIX mat = m_weapon->GetMatrix();
+
+	m_isWeaponStolen = true;
+	ChangeState(std::make_shared<EnemyWeaponStolen>(GetWeakPtr()));
+	return std::make_shared<BazookaRPG7Weapon>(GetWeakPtr(), m_player, mat);
+}
+
+void EnemyBazooka::OnStolenWeaponReturned()
+{
+	m_isWeaponStolen = false;
+	ChangeState(NextAfterRecover());
 }
 
 std::vector<std::shared_ptr<EnemyBazookaMissile>> EnemyBazooka::TakeFiredMissiles()

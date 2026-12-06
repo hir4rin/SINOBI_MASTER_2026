@@ -3,6 +3,7 @@
 #include "Main/Input.h"
 #include "Main/System.h"
 #include "Character/Enemy/EnemyBase.h"
+#include "PlayerStateWeaponUse.h"
 
 namespace
 {
@@ -67,7 +68,8 @@ void PlayerStateGuardBreakAttack::Exit()
 		player->m_comboInfo.currentComboIndex = ComboIndex::None;
 		player->m_comboInfo.isHit = false;
 		player->m_isCameraFocusOverride = false;
-		player->m_bossPartThrowTarget.reset();//投げに行かずに抜けたとき用(投げのステートは作るときに受け取っている)
+		//切り上げの途中で抜けたら(被弾など)、奪った武器を返す
+		if (!m_isToWeaponUse)player->ReturnStolenWeapon();
 	}
 
 	//TODO: 専用カメラ・演出の終了
@@ -142,12 +144,13 @@ void PlayerStateGuardBreakAttack::UpdateUpAttack()
 	auto player = m_owner.lock();
 	if (!player) return;
 
-	//ボスのパーツを切り落としたら、切り上げの後は自動で投げ返す
-	if (!player->m_bossPartThrowTarget.expired())
+	//武器を奪った後の挙動
+	if (player->HasStolenWeapon())
 	{
 		if (player->m_anim.GetAnimEndFlag())
 		{
-			player->ChangeState(std::make_shared<PlayerStateBossPartThrow>(m_owner));
+			m_isToWeaponUse = true;//Exit で武器を返さない
+			player->ChangeState(std::make_shared<PlayerStateWeaponUse>(m_owner));
 			return;
 		}
 		player->m_anim.Update();

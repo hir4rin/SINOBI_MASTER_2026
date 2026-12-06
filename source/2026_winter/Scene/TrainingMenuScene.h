@@ -6,7 +6,7 @@
 
 /// <summary>
 /// トレーニングの設定メニュー(トレーニングではポーズの代わりに Start で積む)
-/// 開いている間はゲームを止め、変えた設定は閉じたときに反映して敵を出し直す
+/// 開いている間はゲームを止め、設定を変えて閉じたら暗くしてSceneMainを作り直す
 /// </summary>
 class TrainingMenuScene :
 	public Scene
@@ -32,9 +32,9 @@ private:
 		EnemyType,//敵の種類
 		EnemyCount,//敵の数
 		EnemyAi,//敵の動き
-		Respawn,//倒したら
 		EnemyHp,//敵のHP
 		PartBreak,//部位破壊
+		EnemyUnaware,//敵の油断
 		PlayerHp,//自分のHP
 		Gauge,//スキル・必殺技
 		Quit,//トレーニングをやめる
@@ -47,6 +47,7 @@ private:
 	TrainingMenuUI m_ui;
 	MenuItem m_decideItem = MenuItem::Quit;//決定の演出が終わったら実行する項目
 	int m_decideFrame = 0;
+	int m_resetFrame = 0;//作り直す前に暗くしているフレーム
 	//長押しで進める(↑↓←→の押している長さ)
 	int m_holdUp = 0, m_holdDown = 0, m_holdLeft = 0, m_holdRight = 0;
 
@@ -60,8 +61,12 @@ private:
 	void ChangeValue(int d);
 	//値の文字・説明をUIに渡す
 	void ApplyToUI();
-	//メニューを閉じる(変えた設定があれば反映する)
+	//メニューを閉じる(変えた設定があれば暗くして作り直す)
 	void Close();
+	//暗くしてから新しい設定でSceneMainを作り直す
+	//SceneMainの中から作り直すと、古いシーンの後片付けが新しいシーンのInitより後に走るので、ここから作り直す
+	void ResetUpdate();
+	void ResetDraw();
 	//実行する項目を実行する
 	void Decide(MenuItem item);
 };

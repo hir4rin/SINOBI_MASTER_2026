@@ -4,6 +4,8 @@
 #include "SceneMain.h"
 #include "TitleScene.h"
 #include "TutorialScene.h"
+#include "ResultScene.h"
+#include <format>
 #include "Main/Input.h"
 #include "Main/Game.h"
 #include "Main/System.h"
@@ -15,6 +17,18 @@ namespace
 
 	constexpr int kLoadingTextOffsetX = 200;//「Now Loading...」の位置(画面の右下から)
 	constexpr int kLoadingTextOffsetY = 50;
+
+	const char* const kStageImagePath = "data/UI/StageSelect/stage{}.jpg";
+
+	//ステージセレクトに出すステージ(テスト・デモは出さない)
+	constexpr StageType kSelectStages[] =
+	{
+		StageType::Train,
+		StageType::Cyber,
+		StageType::Tutorial,
+		StageType::Training,
+	};
+	constexpr int kSelectStageNum = static_cast<int>(std::size(kSelectStages));
 }
 
 int StageSelectScene::s_cursor = 0;
@@ -25,31 +39,55 @@ StageSelectScene::StageSelectScene(SceneController& controller) :Scene(controlle
 	Input::GetInstance().Init();
 	//ゲーム中にヒットストップなどで時間が止まったまま戻ってきても大丈夫なように戻しておく
 	System::GetInstance().SetTimeScale(1.0f);
+	System::GetInstance().GetSoundManager().ChangeBgm("StageSelect", kFadeFrame);
 
 	m_updateFunc = static_cast<UpdateFunc_t>(&StageSelectScene::FadeInUpdate);
 	m_drawFunc = static_cast<DrawFunc_t>(&StageSelectScene::FadeInDraw);
 
 	m_menu.Init();
+	m_menu.SetDetailImageMode(true);
+	for (int i = 0; i < static_cast<int>(StageType::Num); ++i)
+	{
+		m_stageImages[i] = LoadGraph(std::format(kStageImagePath, i).c_str());
+		m_bestScores[i] = ResultScene::LoadBestScore(i);
+	}
 	m_menu.SetTitle("ステージセレクト");
 	m_menu.SetListHeader("ステージ一覧");
 	std::vector<std::string> items;
-	for (int i = 0; i < static_cast<int>(StageType::Num); ++i)
+	for (StageType type : kSelectStages)
 	{
-		items.push_back(StageData::GetInfo(static_cast<StageType>(i)).name);
+		items.push_back(StageData::GetInfo(type).name);
 	}
 	m_menu.SetItems(items);
+	if (s_cursor < 0 || s_cursor >= kSelectStageNum)
+	{
+		s_cursor = 0;
+	}
 	ApplyCursor();
+}
+
+StageType StageSelectScene::GetCursorStage() const
+{
+	return kSelectStages[s_cursor];
 }
 
 void StageSelectScene::ApplyCursor()
 {
-	const StageInfo& info = StageData::GetInfo(static_cast<StageType>(s_cursor));
+	const int stageNo = static_cast<int>(GetCursorStage());
+	const StageInfo& info = StageData::GetInfo(GetCursorStage());
 	m_menu.SetCursor(s_cursor);
-	m_menu.SetDetail("詳細", info.name, info.description);
+	m_menu.SetDetail("詳細", info.name, info.description, m_stageImages[stageNo]);
+
+	//備考: クリアの目安と自己ベスト
+	const int best = m_bestScores[stageNo];
+	m_menu.SetDetailNotes({
+		{ "目安", std::format("{}:{:02}", info.targetClearSec / 60, info.targetClearSec % 60) },
+		{ "自己ベスト", best > 0 ? std::to_string(best) : "―" } });
 }
 
 StageSelectScene::~StageSelectScene()
 {
+	for (int handle : m_stageImages) DeleteGraph(handle);
 }
 
 void StageSelectScene::Update()
@@ -74,7 +112,7 @@ void StageSelectScene::NormalUpdate()
 	auto& input = Input::GetInstance();
 	input.Update();
 
-	const int stageNum = static_cast<int>(StageType::Num);
+	const int stageNum = kSelectStageNum;
 
 	//上下でステージを選ぶ(端まで行ったら反対側に回る)
 	if (input.IsTriggered("Up"))
@@ -98,6 +136,7 @@ void StageSelectScene::NormalUpdate()
 	if (input.IsTriggered("A"))
 	{
 		m_menu.StartDecide();
+		System::GetInstance().GetSoundManager().FadeOutBgm(kFadeFrame);
 		m_fadeFrame = 0;
 		m_updateFunc = static_cast<UpdateFunc_t>(&StageSelectScene::FadeOutUpdate);
 		m_drawFunc = static_cast<DrawFunc_t>(&StageSelectScene::FadeOutDraw);
@@ -105,6 +144,7 @@ void StageSelectScene::NormalUpdate()
 	//Bでタイトル画面に行く
 	if (input.IsTriggered("B"))
 	{
+		System::GetInstance().GetSoundManager().PlaySE("Cancel");
 		m_controller.ResetScene<TitleScene>();
 	}
 }
@@ -123,7 +163,7 @@ void StageSelectScene::FadeOutUpdate()
 void StageSelectScene::LoadingUpdate()
 {
 	//このシーンはここで破棄されるので、呼んだ後は何もしない
-	m_controller.ResetScene<SceneMain>(static_cast<StageType>(s_cursor));
+	m_controller.ResetScene<SceneMain>(GetCursorStage());
 }
 
 void StageSelectScene::LoadingDraw()

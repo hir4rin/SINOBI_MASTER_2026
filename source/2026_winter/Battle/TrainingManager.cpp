@@ -24,17 +24,12 @@ namespace
 	const EnemyType kMixTypes[] = { EnemyType::Swordman, EnemyType::Gunner, EnemyType::Bazooka };
 }
 
-void TrainingManager::Init(std::weak_ptr<EnemyManager> enemyManager, std::weak_ptr<Player> player)
+void TrainingManager::Init(std::weak_ptr<EnemyManager> enemyManager, std::weak_ptr<Player> player, const Settings& settings)
 {
 	m_enemyManager = enemyManager;
 	m_player = player;
-	ReturnPlayerToStart();
-	Respawn();
-}
-
-void TrainingManager::Apply(const Settings& settings)
-{
 	m_settings = settings;
+	ReturnPlayerToStart();
 	Respawn();
 }
 
@@ -83,7 +78,13 @@ void TrainingManager::SpawnSlot(Slot& slot)
 	auto enemy = enemyMgr->SpawnFromData(data);
 	slot.enemy = enemy;
 	slot.respawnTimer = -1;
-	if (enemy) ApplyAi(*enemy);
+	if (!enemy)return;
+	ApplyAi(*enemy);
+	//油断: プレイヤーに気付いていない(暗殺できる)//ボスは対象外
+	if (m_settings.enemyUnaware == 1 && !enemy->IsBoss())
+	{
+		enemy->SetIsPlayerFound(false);
+	}
 }
 
 void TrainingManager::ApplyAi(EnemyBase& enemy)const
@@ -119,7 +120,6 @@ void TrainingManager::Update()
 			if (!enemy->GetIsExecuted()) enemy->UpdateTraining();
 			continue;
 		}
-		if (m_settings.respawn != 0)continue;
 		if (slot.respawnTimer < 0) slot.respawnTimer = 0;
 		if (++slot.respawnTimer >= kRespawnFrame) SpawnSlot(slot);
 	}

@@ -70,6 +70,13 @@ namespace
 
 	//トレーニング
 	constexpr int kTrainingAttackInterval = 90;//攻撃してくる: Idleに戻ってから次の技までのフレーム
+
+	//奪った武器で死ぬとき(雑魚用の血殺)
+	constexpr int kStolenKessatsuFrame = 40;//赤い画面の長さ
+	constexpr float kStolenKessatsuTimeScale = 0.3f;
+	constexpr int kStolenKessatsuSlowFrame = 30;//スローの長さ
+	const Vector3 kStolenChestOffset = Vector3(0.0f, 100.0f, 0.0f);//胸の高さ
+	const Vector3 kStolenDropVel = Vector3(0.0f, -14.0f, 0.0f);//空中で当たったら下へ
 }
 
 EnemyBase::EnemyBase(std::weak_ptr<Player> player)
@@ -292,8 +299,34 @@ void EnemyBase::OnDamage(Collider& other, AttackData& data)
 
 	//処刑済み(確殺・暗殺中)なら被弾しない(演出中のStateが上書きされないようにする)
 	if (m_isExecuted)return;
-	//死亡済み・死亡吹っ飛び中も被弾しない//ガードより先に見ないと、死体がガードのStateに入ってしまう
-	if (m_isLifeZero || m_isDead || m_isDieOut)return;
+	//死亡済みは被弾しない//ガードより先に見ないと、死体がガードのStateに入ってしまう
+	//m_isDieOut(着地で死ぬ予定)は空中コンボを続けられるように被弾する
+	if (m_isLifeZero || m_isDead)return;
+
+	//ガードブレイクの切り上げが当たったら武器を奪う(奪えない敵は nullptr)
+	if (data.comboIndex == ComboIndex::GuardBreakAttack0)
+	{
+		if (auto weapon = CreateStolenWeapon())
+		{
+			//刺さるまでは死なない
+			m_hp -= static_cast<int>(data.attackPower);
+			if (m_hp <= 0)
+			{
+				m_hp = 1;
+			}
+			PlayBloodSplash(other);
+			player->ReceiveStolenWeapon(weapon);
+			return;
+		}
+	}
+
+	//奪った武器の攻撃(RPG7の爆発)//結果は敵ごとに決める
+	if (data.isStolenWeapon)
+	{
+		OnStolenWeaponHit();
+		return;
+	}
+
 
 	//データの保存
 	m_attackData = data;
@@ -313,8 +346,8 @@ void EnemyBase::OnDamage(Collider& other, AttackData& data)
 			--m_forceHitCount;
 			isForceHit = true;
 		}
-		//ここから確率
-		else if (Utility::IsHitRate(static_cast<int>(m_status.guardRate)))
+		//ここから確率//トレーニングの立っているだけはガードしない
+		else if (m_trainingAi != TrainingAi::Stand && Utility::IsHitRate(static_cast<int>(m_status.guardRate)))
 		{
 			//ガードブレイク中・攻撃の後隙中はガードに移行しない
 			if (!std::dynamic_pointer_cast<EnemyGuardBreak>(m_currentState) &&
@@ -323,6 +356,7 @@ void EnemyBase::OnDamage(Collider& other, AttackData& data)
 				//ガード中ではないなら
 				if (!std::dynamic_pointer_cast<EnemyGuard>(m_currentState))
 				{
+					PlayGuardSe(false);
 					ChangeState(std::make_shared<EnemyGuard>(GetWeakPtr()));
 					return;
 				}
@@ -330,26 +364,19 @@ void EnemyBase::OnDamage(Collider& other, AttackData& data)
 		}
 	}
 	
-	//ガード中なら
-	if(std::dynamic_pointer_cast<EnemyGuard>(m_currentState))
+	//ガード中なら//弾く・割る・ダメージだけ・そのままダメージをガードのステートが決める
+	bool isGuardDamageOnly = false;
+	//血殺はガードの上からでも通す
+	auto guard = std::dynamic_pointer_cast<EnemyGuard>(m_currentState);
+	if (guard && !data.isKessatsu)
 	{
-		//もし、スキル攻撃や必殺技が当たったらそのままダメージ処理へ進む
-		if (data.attackType == AttackType::SkillHeavyAttack || data.attackType == AttackType::SkillLightAttack || data.attackType == AttackType::UltAttack)
-		{
-			//そのままダメージ処理
-		}
-		//それらと違うなら
-		else
-		{
-			auto currentState = std::dynamic_pointer_cast<EnemyGuard>(m_currentState);
-			//ガードしているときにHit
-			currentState->OnGuardHit();
-			return;
-		}
+		const GuardHitResult result = guard->OnGuardHit();
+		if (result == GuardHitResult::Blocked)return;
+		isGuardDamageOnly = result == GuardHitResult::DamageOnly;
 	}
 
-	//被弾したら、ここから数段は確定ヒット
-	if (!isForceHit && m_forceHitCount <= 0)
+	//被弾したら、ここから数段は確定ヒット//ガードのままの当たりでは入れない
+	if (!isGuardDamageOnly && !isForceHit && m_forceHitCount <= 0)
 	{
 		m_forceHitCount = m_status.forceHitCount;
 	}
@@ -359,7 +386,12 @@ void EnemyBase::OnDamage(Collider& other, AttackData& data)
 
 	//Playerの攻撃データをもとに被ダメ処理をする
 	m_hp -= static_cast<int>(data.attackPower);
-	
+	//血殺に当たったら死ぬ//空中なら下の処理で着地したときに死ぬ
+	if (data.isKessatsu)
+	{
+		m_hp = 0;
+	}
+
 	//被ダメをしたらplayerを見つけた判定にする
 	m_isPlayerFound = true;
 
@@ -469,9 +501,12 @@ void EnemyBase::OnDamage(Collider& other, AttackData& data)
 			//空中・打ち上げ中は死なない(空中コンボを続けられるように、体力を1残す)
 			m_hp = 1;
 			//もし、スキル技以上なら着地したとき死亡
-			//m_isDieOut = true;
+			m_isDieOut = true;
 		}
 	}
+
+	//ガードのままの当たりはステートを変えない
+	if (isGuardDamageOnly)return;
 
 	//Stateの切り替え//敵を吹き飛ばす攻撃かどうかで切り替える
 
@@ -895,6 +930,25 @@ std::shared_ptr<EnemyStateBase> EnemyBase::NextAfterAttackEnd()
 	return std::make_shared<EnemyBack>(GetWeakPtr());
 }
 
+void EnemyBase::PlayGuardSe(bool isParry)
+{
+	m_isHitGuarded = true;
+	auto& sound = System::GetInstance().GetSoundManager();
+	if (isParry)
+	{
+		sound.PlaySE("GuardParry");
+		return;
+	}
+	sound.PlaySE((m_guardSeCount++ % 2 == 0) ? "GuardHit" : "GuardHit2");
+}
+
+bool EnemyBase::TakeHitGuarded()
+{
+	const bool isGuarded = m_isHitGuarded;
+	m_isHitGuarded = false;
+	return isGuarded;
+}
+
 std::shared_ptr<EnemyStateBase> EnemyBase::NextAfterParry()
 {
 	//弾いた後は反撃する//クールタイムに関係なく出すので固定(仮)
@@ -1190,5 +1244,49 @@ void EnemyBase::UpdateTraining()
 	}
 	default:
 		break;
+	}
+}
+
+void EnemyBase::OnStolenWeaponHit()
+{
+	//ボスは自分で上書きする(上書きしていないボスには効かない)
+	if (IsBoss())return;
+	DieByStolenWeapon();
+}
+
+void EnemyBase::DieByStolenWeapon()
+{
+	//RPG7は何発も当たるので、2回目からは何もしない
+	if (m_isLifeZero || m_isDead || m_isDieOut)return;
+	auto player = m_player.lock();
+	if (!player)return;
+
+	//血殺は死なせる前に出す(敵を黒く・白い血にするため)//もう出ていたら出し直さない
+	if (!System::GetInstance().GetBattleMgr()->GetIsUltimating())
+	{
+		const KessatuSetting setting{
+			.frame = kStolenKessatsuFrame,
+			.timeScale = kStolenKessatsuTimeScale,
+			.slowFrame = kStolenKessatsuSlowFrame,
+			.isChangeCamera = false,
+		};
+		player->StartSkillKessatsu(setting, m_rb.m_pos + kStolenChestOffset);
+	}
+
+	m_hp = 0;
+	if (m_hitCol) m_hitCol->SetIsActive(false);
+	if (IsFloor())
+	{
+		//地上ならその場で死ぬ
+		ChangeState(std::make_shared<EnemyDie>(GetWeakPtr()));
+	}
+	else
+	{
+		//空中なら落ちて着地で死ぬ
+		m_isDieOut = true;
+		HitInfo info = {
+			.knockBackVel = kStolenDropVel,
+		};
+		ChangeState(std::make_shared<EnemyHitDrop>(GetWeakPtr(), info));
 	}
 }

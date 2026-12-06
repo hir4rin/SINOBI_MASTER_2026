@@ -32,9 +32,9 @@ namespace
 	constexpr int kUltStartFrame = 80;//必殺技の演出の開始フレーム数
 	constexpr float kUltTimeScaleRate = 0.1f;//必殺技演出中の時間スケール
 
-	constexpr int kSkillGaugeGainPerHit = 20;//攻撃ヒット時のスキルゲージ上昇量
-	constexpr int kUltGaugeGainPerHitNormal = 10;//通常時の攻撃ヒット時の必殺技ゲージ上昇量
-	constexpr int kUltGaugeGainPerHitRaven = 20;//raven状態時の攻撃ヒット時の必殺技ゲージ上昇量
+	constexpr int kSkillGaugeGainPerHit = 1.5;//攻撃ヒット時のスキルゲージ上昇量
+	constexpr float kUltGaugeGainPerHitNormal = 0.7f;//通常時の攻撃ヒット時の必殺技ゲージ上昇量
+	constexpr float kUltGaugeGainPerHitRaven = 10.0f;//raven状態時の攻撃ヒット時の必殺技ゲージ上昇量
 
 	constexpr float kUltHitEffectOffsetMultiplier = 1.2f;//必殺技被ダメエフェクトのオフセット倍率
 	constexpr float kUltHitEffectScale = 0.9f;//必殺技被ダメエフェクトのスケール
@@ -126,6 +126,7 @@ void AttackCol::PlayerAttackOnCollision(Collider& other)
 
 			//hitColのOnDamageInterFaceを呼ぶ
 			auto hitCol = dynamic_cast<HitCol*>(&other);
+			bool isGuarded = false;//ガードで受けられたら斬った音は鳴らさない
 			if (hitCol)
 			{
 				auto cameraManager = player->GetCameraManager().lock();
@@ -170,8 +171,11 @@ void AttackCol::PlayerAttackOnCollision(Collider& other)
 				//attackDataの変更//現在経過時間を引いて、敵の移動距離、時間を決める
 				float nowAnimFrame = player->GetAttackFrame();
 				m_attackData->knockBackFrame -= nowAnimFrame;
+				//血殺の一撃なら敵は死ぬ
+				m_attackData->isKessatsu = IsKessatsuHit(*player);
 				//ダメージの受け渡し
 				hitCol->OnDamageInterFace(*this, *m_attackData);
+				if (auto enemy = std::dynamic_pointer_cast<EnemyBase>(hitOwner)) isGuarded = enemy->TakeHitGuarded();
 				//リザルトのコンボ
 				if (auto recorder = System::GetInstance().GetBattleMgr()->GetResultRecorder().lock()) recorder->OnPlayerAttackHit();
 				//ヒットストップ//フレーム0は無し、スロー中(必殺技・ジャスト回避)は入れない
@@ -225,18 +229,10 @@ void AttackCol::PlayerAttackOnCollision(Collider& other)
 			}
 
 			//スキル1・2の最後の一撃、スキル3の着地で血殺
-			const int comboIndex = m_attackData->comboIndex;
-
-			const bool isUltTriggerSkill = comboIndex == ComboIndex::SkillAttack1 ||
-				comboIndex == ComboIndex::AirSkillAttack1 ||
-				comboIndex == ComboIndex::SkillAttack2 ||
-				comboIndex == ComboIndex::SkillLightAttack1 ||
-				m_attackData->attackType == AttackType::ImpactSkillAttack;
-
-			bool isUltimating = player->GetIsUltimating() && m_attackData->isLastHit && isUltTriggerSkill;
+			bool isUltimating = IsSkillKessatsuHit(*player);
 
 			//もしプレイヤーの必殺技攻撃だったら
-			if (GetTag().role == Collider::ColRole::UltAttack || isUltimating)
+			if (IsKessatsuHit(*player))
 			{
 				auto cameraManager = player->GetCameraManager().lock();
 
@@ -272,7 +268,7 @@ void AttackCol::PlayerAttackOnCollision(Collider& other)
 				}
 				if (m_hitIds.empty())
 				{
-					//System::GetInstance().GetSoundManager().PlaySE("UltAttackHitSE");
+					System::GetInstance().GetSoundManager().PlaySE("HitBlood");
 				}
 
 
@@ -296,10 +292,10 @@ void AttackCol::PlayerAttackOnCollision(Collider& other)
 			//もしプレイヤーの通常攻撃だったら
 			else
 			{
-				//現在のコンボインデックスをもとに、蹴り/スキル/剣のヒット音を鳴らし分ける
-				if (m_hitIds.empty())
+				//攻撃の種類で、普通のヒット音と血しぶきの音を鳴らし分ける
+				if (m_hitIds.empty() && !isGuarded)
 				{
-					//System::GetInstance().GetSoundManager().PlaySE(GetHitSeName(*player));
+					System::GetInstance().GetSoundManager().PlaySE(GetHitSeName());
 				}
 				/*m_hitEfPlayingHandle = PlayEffekseer3DEffect(m_hitEfHandle);
 				SetPosPlayingEffekseer3DEffect(m_hitEfPlayingHandle, other.GetPos().x, other.GetPos().y+ kEfOffset, other.GetPos().z);*/
@@ -399,7 +395,8 @@ void AttackCol::PlayerGaugeUp(Collider& other)
 
 	//スキル攻撃・ガードブレイクアタックかどうか
 	const bool isSkillAttack = m_attackData->attackType == AttackType::SkillHeavyAttack || m_attackData->attackType == AttackType::SkillLightAttack ||
-		m_attackData->attackType == AttackType::GuardBreakAttack;
+		m_attackData->attackType == AttackType::GuardBreakAttack  ||
+		m_attackData->attackType == AttackType::UltAttack;
 
 	//通常攻撃ならスキル攻撃をあげる
 	if (!isSkillAttack)
@@ -424,14 +421,37 @@ void AttackCol::PlayerGaugeUp(Collider& other)
 
 }
 
-std::string AttackCol::GetHitSeName(Player& player)const
+bool AttackCol::IsSkillKessatsuHit(Player& player)const
 {
-	int comboIndex = player.GetComboInfo().currentComboIndex;
-	if (comboIndex < 0)return "AttackSwordSE";//コンボ中でなければ剣攻撃のヒット音をデフォルトにする
+	if (!player.GetIsUltimating())return false;
+	if (!m_attackData->isLastHit)return false;
 
-	//現在のコンボの振りSE名(seName)から、蹴り/スキル/剣のどれかを判定する
-	const std::string& swingSeName = player.GetComboNode(comboIndex).seName;
-	if (swingSeName.find("Kick") != std::string::npos)return "KickSE";
-	if (swingSeName.find("Skill") != std::string::npos)return "SkillSE";
-	return "AttackSwordSE";
+	const int comboIndex = m_attackData->comboIndex;
+	return comboIndex == ComboIndex::SkillAttack1 ||
+		comboIndex == ComboIndex::AirSkillAttack1 ||
+		comboIndex == ComboIndex::SkillAttack2 ||
+		comboIndex == ComboIndex::SkillLightAttack1 ||
+		m_attackData->attackType == AttackType::ImpactSkillAttack;
+}
+
+bool AttackCol::IsKessatsuHit(Player& player)const
+{
+	if (GetTag().role == Collider::ColRole::UltAttack)return true;
+	return IsSkillKessatsuHit(player);
+}
+
+std::string AttackCol::GetHitSeName()const
+{
+	//重い攻撃は血しぶきの音
+	switch (m_attackData->attackType)
+	{
+	case AttackType::heavyAttack:
+	case AttackType::ChargeAttack:
+	case AttackType::GuardBreakAttack:
+	case AttackType::ImpactAttack:
+	case AttackType::ImpactSkillAttack:
+		return "HitBlood";
+	default:
+		return "HitSlash";
+	}
 }

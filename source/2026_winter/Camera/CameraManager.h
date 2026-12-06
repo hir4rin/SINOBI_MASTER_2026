@@ -42,6 +42,7 @@ public:
 		AirAssasinCameraStart,
 		BattleSmoothCamera,
 		BossPartThrowCamera,
+		GuardBreakCamera,//ガードブレイクで奪った武器を使う間(雑魚)
 		BossFinisherCamera,
 		EndingCamera,
 		TitleCamera,
@@ -101,8 +102,8 @@ public:
 	//フォトモード中、入力からカメラを動かす
 	void UpdatePhotoCamera();
 	void SetPhotoCamera();
-	Vector3 GetPhotoCameraPos() { return m_photoCamPos; }
-	Vector3 GetPhotoCameraTarget() { return m_photoCamTarget; }
+	Vector3 GetPhotoCameraPos() { return m_photoCameraPos; }
+	Vector3 GetPhotoCameraTarget() { return m_photoCameraTarget; }
 
 	//プレイヤーの攻撃がヒットしたとき//PlayerCamera中だけBattleSmoothCameraに遷移する
 	void OnPlayerAttackHit();
@@ -128,6 +129,8 @@ public:
 	//外部からステートを変えるとき
 	void ChangeStateFromScene(CameraStateName stateName);
 
+	//空中攻撃中は下から見上げる。pos/targetを書き換える
+	void ApplyAirAttackCamera(Vector3& pos, Vector3& target);
 
 private:
 	//ロックオン状態とカメラのステートがずれていたら遷移する
@@ -170,6 +173,15 @@ private:
 	bool m_isShaking = false;//今カメラが揺れているかどうか
 	Vector3 m_renderPos = Vector3();//カメラ描画用の座標
 
+	Vector3 m_renderTarget = Vector3();//カメラ描画用の注視点
+
+	bool m_isAirAttackCamera = false;//空中攻撃で入ってから着地するまで
+	float m_airCameraWeight = 0.0f;//効き具合0~1
+	float m_airCameraFocusY = 0.0f;//なめらかにした高さ
+	float m_airCameraGroundY = 0.0f;//飛んだときの床の高さ
+	bool m_isDropCamera = false;//下りる攻撃に入ってから着地するまで
+	float m_airCameraAngle = 0.0f;//今の角度(プラスでカメラが注視点より下)
+
 
 	//Fov用
 	float m_renderFov = DX_PI_F / 3.0f;//カメラ描画用の視野角
@@ -190,8 +202,8 @@ private:
 	float m_fovOffsetWeight = 1.0f;//効き具合(0~1)//演出カメラ中は0へ
 
 	//フォトモード用のフリーカメラ
-	Vector3 m_photoCamPos = Vector3();
-	Vector3 m_photoCamTarget = Vector3();
+	Vector3 m_photoCameraPos = Vector3();
+	Vector3 m_photoCameraTarget = Vector3();
 	float m_photoAngleH = 0.0f;
 	float m_photoAngleV = 0.0f;
 	float m_kToTargetDistance = 500.0f;

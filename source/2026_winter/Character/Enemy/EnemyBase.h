@@ -13,6 +13,7 @@
 #include "Character/Enemy/State/Locomotion/EnemyPatrol.h"
 #include "State/Hit/EnemyKnockBack.h"
 #include "State/Hit/EnemyKnockDown.h"
+#include "State/Hit/EnemyWeaponStolen.h"
 #include "Character/Enemy/State/Hit/EnemyAirStay.h"
 #include "Character/Enemy/State/Hit/EnemyAirFall.h"
 #include "State/Hit/EnemyHitDrop.h"
@@ -33,6 +34,7 @@ class EnemyStateBase;
 enum class AsyncData : int;
 enum class BloodAmount : int;
 class EnemyBazookaMissile;
+class StolenWeapon;
 
 /// <summary>
 /// 敵の攻撃1つ分のデータ//EnemySwordmanAttack.csvの1行
@@ -256,6 +258,21 @@ public:
 		float GurardGauge = 0.0f;
 		float GuardTimer = 0.0f;
 	};
+	//トレーニングの敵の動き(TrainingManager が設定する)
+	enum class TrainingAi
+	{
+		Normal,//ステージと同じ
+		Stand,//立っているだけ(Idleから動かない)
+		Guard,//ガードし続ける
+		Attack,//その場から動かず、間をあけてランダムな技を出す
+	};
+	//トレーニングの部位破壊
+	enum class TrainingPartBreak
+	{
+		Normal,//ステージと同じ(確率)
+		Always,//ダメージが通れば必ず
+		Never,//しない
+	};
 
 public:
 	EnemyBase(std::weak_ptr<Player> player);
@@ -270,6 +287,8 @@ public:
 
 	void OnCollision(Collider& other)override;
 	void OnDamage(Collider& other, AttackData& data)override;
+	void PlayGuardSe(bool isParry);//ガードで受けた音(この当たりは斬った音を鳴らさない)
+	bool TakeHitGuarded();//今の当たりをガードで受けたか(読んだら戻す)
 
 	virtual void OnAssasined();//暗殺確定時
 	virtual void OnAirAssasined();//空中暗殺確定時
@@ -293,8 +312,6 @@ public:
 	//部位破壊したかどうか
 	bool GetIsPartBroken() { return m_isPartBroken; }
 
-	//切り落としたパーツを投げ返す(PlayerStateBossPartThrowが投げるフレームで呼ぶ)
-	virtual void ThrowPart() {};
 
 	//頭を敵のほうに向かせる
 	void UpdateLookAtPlayer(int headFrame);
@@ -355,21 +372,7 @@ public:
 	//デバッグ用//trueの間はIdleのままにする//被弾のStateには遷移するが、IdleからChaseなどには遷移しない
 	void SetDebugIdle(bool isDebugIdle);
 
-	//トレーニングの敵の動き(TrainingManager が設定する)
-	enum class TrainingAi
-	{
-		Normal,//ステージと同じ
-		Stand,//立っているだけ(Idleから動かない)
-		Guard,//ガードし続ける
-		Attack,//その場から動かず、間をあけてランダムな技を出す
-	};
-	//トレーニングの部位破壊
-	enum class TrainingPartBreak
-	{
-		Normal,//ステージと同じ(確率)
-		Always,//ダメージが通れば必ず
-		Never,//しない
-	};
+
 	void SetTraining(TrainingAi ai, bool isLockHp, TrainingPartBreak partBreak);
 	//トレーニングの動きを進める(EnemyManager::Update の後に毎フレーム)
 	void UpdateTraining();
@@ -379,12 +382,22 @@ public:
 	void DrawDebugWindow();
 	virtual void DrawDebugWindowExtra() {}//敵ごとのデバッグの項目(専用のステートに行くボタンなど)
 
+	//奪える武器//切り上げが当たったときに呼ぶ。奪えない敵は nullptr
+	virtual std::shared_ptr<StolenWeapon> CreateStolenWeapon() { return nullptr; }
+	//奪われた武器が当たった//結果(即死・ダメージ)は敵が決める//標準は雑魚なら即死・ボスは何もしない
+	virtual void OnStolenWeaponHit();
+
+	//奪われた武器が戻ってきたとき
+	virtual void OnStolenWeaponReturned(){}
+
 
 
 	std::shared_ptr<EnemyBase> GetSharedPtr() { return std::dynamic_pointer_cast<EnemyBase>(shared_from_this()); }
 	std::weak_ptr<EnemyBase> GetWeakPtr() { return GetSharedPtr(); }
 protected:
 	void ApplyPos()override;//座標の適用//
+
+	void DieByStolenWeapon();//奪った武器で死ぬ//血殺 → 地上はその場で・空中は落ちて着地で
 
 	//ここでやりたいこと
 	//・プレイヤーを追いかける
@@ -481,6 +494,8 @@ protected:
 
 	float m_attackCoolTime = 0.0f;//攻撃のクールタイム
 	int m_forceHitCount = 0;//残りの確定ヒット数
+	bool m_isHitGuarded = false;//今の当たりをガードで受けた
+	int m_guardSeCount = 0;//ガードの音を交互に鳴らす
 	float m_forceHitTimer = 0.0f;//最後に被弾してからの時間
 	float m_chasingTime = 0.0f;//追いかけている時間
 	float m_cautionUpdateTimer = 0.0f;
@@ -559,6 +574,7 @@ protected:
 	friend class EnemyParry;
 	friend class EnemyKnockBack;
 	friend class EnemyKnockDown;
+	friend class EnemyWeaponStolen;
 	friend class EnemyAirStay;
 	friend class EnemyAirFall;
 	friend class EnemyHitDrop;

@@ -13,6 +13,7 @@
 #include "Character/Enemy/EnemyBase.h"
 #include "Character/Enemy/EnemyManager.h"
 //#include "../Effect/EffectManager.h"
+#include "Render/EffectManager.h"
 #include "EffekseerForDXLib.h"
 
 namespace
@@ -29,12 +30,21 @@ namespace
 	//アニメーションの上昇(ルートモーション)を見た目から消す攻撃//ComboChain.csvのindex(切り上げ攻撃)
 	//ComboIndex::upAttackはCSVとずれているので、CSVの値を直接使う
 	constexpr int kRootMotionCancelComboIndexUp = 7;
+	constexpr int kRootMotionCancelComboIndexUp2 = 27;//切り上げ攻撃2
 	//アニメーションの下降を見た目から消すときは、SetRootMotionEnable(RootMotionCancel::Down)を使う
 	constexpr int kRootMotionCancelComboIndexDown = 12;
 
 	//着地後にPlayerStateAttackLanding(着地硬直)へ遷移する攻撃//ComboChain.csvのindex
 	constexpr int kLightAttackLandingComboIndex = 12;//空中弱攻撃5(最終段)
 	constexpr int kHeavyAttackLandingComboIndex = 13;//空中強攻撃1
+
+	//上昇攻撃のエフェクト//ComboChain.csvのindex
+	constexpr int kRiseTakeoffComboIndexUp = 7;//切り上げ攻撃//踏み切り
+	constexpr int kRiseTakeoffComboIndexSpin = 28;//回転斬り上げ//踏み切り
+	constexpr int kKickUpComboIndex = 27;//蹴り上げ//足の軌跡
+	constexpr float kRiseTakeoffEffectScale = 20.0f;//エフェクトは1/20で作っている
+	constexpr float kKickUpFootTrailStart = 4.0f;//足の軌跡を出すアニメのフレーム
+	constexpr float kKickUpFootTrailEnd = 16.0f;
 }
 
 
@@ -64,7 +74,7 @@ void PlayerStateAttack::Enter()
 	player->m_anim.ChangeAnimWithModelHandle(player->m_modelHandle, node.animName, false, node.animTimeScale, node.endFrame, 0.0f, node.blendFrame);
 	//切り上げ攻撃は、上昇をプログラム(moveSpeedY)で行うので、アニメーションの上昇を見た目から消す
 	//アニメーションが切り替わってブレンドが終わると、Animation側で自動的に解除される
-	if (node.index == kRootMotionCancelComboIndexUp)
+	if (node.index == kRootMotionCancelComboIndexUp || node.index == kRootMotionCancelComboIndexUp2)
 	{
 		player->m_anim.SetRootMotionEnable(RootMotionCancel::Up);
 	}
@@ -85,7 +95,9 @@ void PlayerStateAttack::Enter()
 	//攻撃データと当たり判定を生成する//最初は無効
 	CreateAttackCol(node);
 
-	m_isSwingSePlayed = false;//振りのSEをまだ再生していない状態にする
+	m_nextSwingSe = 0;//振りのSEを最初から
+	//踏み切りは地上から出したときだけ//上昇が始まると床から離れるので、ここで決めておく
+	m_isRiseTakeoffPlayed = !player->IsFloor();
 }
 
 void PlayerStateAttack::Update()
@@ -100,6 +112,8 @@ void PlayerStateAttack::Update()
 	SwingSeCheck();
 	//刀の軌跡//CSVの区間の間だけ伸ばす
 	UpdateSlashEffect();
+	//上昇攻撃の踏み切り・足の軌跡
+	UpdateRiseEffect();
 
 
 	//コンボ予約の入力を取る//予約を取ったらもうここは通らないようにする
@@ -114,7 +128,7 @@ void PlayerStateAttack::Update()
 	if (nowFrame >= actionCancelFrame && player->IsFloor())
 	{
 		//確殺
-		if (input.IsTriggered("Y") && player->CanPartBrokenFinish())
+		if (!input.IsTriggered("LB") && input.IsTriggered("Y") && player->CanPartBrokenFinish())
 		{
 			player->ChangeState(std::make_shared<PlayerStatePartBrokenKill>(m_owner));
 			return;
@@ -168,7 +182,18 @@ void PlayerStateAttack::Update()
 	//コンボ予約がなく、アニメーションが終わったとき//落下攻撃ではないとき
 	int currentComboIndex = player->m_comboInfo.currentComboIndex;
 	const ComboNode& node = player->m_comboChain[currentComboIndex];
-	if (player->m_anim.GetAnimEndFlag() && node.moveSpeedY >= 0)
+	//上昇する技は上がり切ったらAirStayへ(予約があれば上で次の技に行っている)
+	if (node.moveSpeedY > 0)
+	{
+		if (IsRiseEnd())
+		{
+			AttackFinishProcess();
+			player->ChangeState(std::make_shared<PlayerStateAirStay>(m_owner));
+			return;
+		}
+	}
+	//上下差の変化がない技
+	else if (player->m_anim.GetAnimEndFlag() && node.moveSpeedY >= 0)
 	{
 		//攻撃が終了したら、Idle状態に遷移する//コンボインデックスを初期化
 		AttackFinishProcess();
@@ -556,20 +581,40 @@ void PlayerStateAttack::UpdateSlashEffect()
 	}
 }
 
+void PlayerStateAttack::UpdateRiseEffect()
+{
+	auto player = m_owner.lock();
+	if (!player) return;
+	const ComboNode& node = player->m_comboChain[player->m_comboInfo.currentComboIndex];
+
+	//蹴り上げは足の軌跡
+	if (node.index == kKickUpComboIndex)
+	{
+		const float nowFrame = player->m_anim.GetNowAnimFrame();
+		if (nowFrame >= kKickUpFootTrailStart && nowFrame <= kKickUpFootTrailEnd)
+		{
+			player->SetFootTrailEmitting(true);
+		}
+		return;
+	}
+
+	//切り上げ・回転斬り上げは、上昇が始まるフレームに足元で踏み切り
+	if (m_isRiseTakeoffPlayed) return;
+	if (node.index != kRiseTakeoffComboIndexUp && node.index != kRiseTakeoffComboIndexSpin) return;
+	if (GetNowFrame() < node.moveStartFrame) return;
+
+	const Vector3& dir = player->m_targetVec;
+	EffectManager::GetInstance().Play(AsyncData::RiseTakeoffEffect, player->m_rb.m_pos, atan2f(dir.x, dir.z), kRiseTakeoffEffectScale);
+	m_isRiseTakeoffPlayed = true;
+}
+
 void PlayerStateAttack::SwingSeCheck()
 {
-	//auto player = m_owner.lock();
-	//if (!player)return;
-	//if (m_isSwingSePlayed)return;//既に再生済みなら何もしない
+	auto player = m_owner.lock();
+	if (!player)return;
 
-	//int currentComboIndex = player->m_comboInfo.currentComboIndex;
-	//const ComboNode& node = player->m_comboChain[currentComboIndex];
-	////ComboChain.csvでSE名が指定されていない場合は何もしない
-	//if (node.seFrameRate < 0.0f || node.seName.empty())return;
-
-	//float rate = player->m_anim.GetAnimRate();//アニメーションの進行率を取得
-	//if (rate < node.seFrameRate)return;
-
-	//System::GetInstance().GetSoundManager().PlaySE(node.seName);
-	//m_isSwingSePlayed = true;
+	int currentComboIndex = player->m_comboInfo.currentComboIndex;
+	if (currentComboIndex < 0)return;
+	const ComboNode& node = player->m_comboChain[currentComboIndex];
+	UpdateSwingSe(node);
 }

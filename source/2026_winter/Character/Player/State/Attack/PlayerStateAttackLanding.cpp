@@ -41,12 +41,14 @@ void PlayerStateAttackLanding::Enter()
 		m_dodgeCancelFrame = kHeavyDodgeCancelFrame;
 		m_actionCancelFrame = kHeavyActionCancelFrame;
 		player->m_anim.ChangeAnimWithModelHandle(player->m_modelHandle, player->GetAnimName("HeavyAttackLanding"), false, kHeavyLandingAnimTimeScale, kHeavyLandingAnimEndFrame,0.0f,5.0f);
+		System::GetInstance().GetSoundManager().PlaySE("HeavyLanding");
 	}
 	else if (m_attackType == AttackType::lightAttack)
 	{
 		m_dodgeCancelFrame = kLightDodgeCancelFrame;
 		m_actionCancelFrame = kLightActionCancelFrame;
 		//空中弱攻撃の最終段の着地モーションはなし
+		System::GetInstance().GetSoundManager().PlaySE("Land");
 	}
 
 	//硬直中は動かない
@@ -76,7 +78,7 @@ void PlayerStateAttackLanding::Update()
 	if (CanActionCancel())
 	{
 		//確殺
-		if (input.IsTriggered("Y") && player->CanPartBrokenFinish())
+		if (!input.IsTriggered("LB") && input.IsTriggered("Y") && player->CanPartBrokenFinish())
 		{
 			player->ChangeState(std::make_shared<PlayerStatePartBrokenKill>(m_owner));
 			return;

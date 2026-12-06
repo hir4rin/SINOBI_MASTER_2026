@@ -12,6 +12,7 @@
 #include "Battle/AttackTokenManager.h"
 #include "Character/Enemy/Kingmech/Part/KingmechGatling.h"
 #include "Character/Enemy/Kingmech/Part/KingmechMissile.h"
+#include "Character/Player/StolenWeapon/KingmechGatlingWeapon.h"
 #include <algorithm>
 #include "imgui.h"
 #include "Character/Enemy/Kingmech/State/BossPartThrow.h"
@@ -180,6 +181,14 @@ void BossEnemyKingmech::Update()
 		}
 	}
 	m_wasMPressed = isMPressed;
+
+	//デバッグ用//Hを押した瞬間にHPを1にする//次の一撃でトドメ
+	bool isHPressed = CheckHitKey(KEY_INPUT_H) != 0;
+	if (isHPressed && !m_wasHPressed && !m_isLifeZero && !m_isExecuted)
+	{
+		m_hp = 1;
+	}
+	m_wasHPressed = isHPressed;
 
 	for (auto& missile : m_missiles)
 	{
@@ -405,9 +414,48 @@ void BossEnemyKingmech::HideForFinisher()
 	m_gatling->Vanish();
 }
 
-void BossEnemyKingmech::ThrowPart()
+std::shared_ptr<StolenWeapon> BossEnemyKingmech::CreateStolenWeapon()
 {
-	m_gatling->Throw();
+	//補給の前にもう一度切り上げられたとき
+	if (m_gatling->GetPhase() != KingmechGatling::Phase::Attached)return nullptr;
+
+	//外す前に腕の行列を取る
+	const MATRIX mat = m_gatling->CalcArmMatrix();
+	m_gatling->Detach();
+
+	auto weapon = std::make_shared<KingmechGatlingWeapon>(GetWeakPtr(), m_player, mat);
+	m_stolenGatling = weapon;
+	return weapon;
+}
+
+void BossEnemyKingmech::OnStolenWeaponHit()
+{
+	if (m_isFinisher)return;
+	m_hp -= kGatlingExplodeDamage;
+	if (m_hp <= 0)
+	{
+		StartFinisher();
+		return;
+	}
+	if (auto state = std::dynamic_pointer_cast<BossPartThrow>(m_currentState))
+	{
+		state->OnExploded();
+	}
+}
+
+void BossEnemyKingmech::ThrowStolenGatling()
+{
+	if (auto weapon = m_stolenGatling.lock())
+	{
+		//ガトリングの ReturnToOwner は投げる
+		weapon->ReturnToOwner();
+		return;
+	}
+	//もう無い(プレイヤーが手放した)ので待たずに立ち上がる
+	if (auto state = std::dynamic_pointer_cast<BossPartThrow>(m_currentState))
+	{
+		state->OnExploded();
+	}
 }
 
 void BossEnemyKingmech::FireMissile(const Vector3& landPos)
@@ -438,36 +486,14 @@ void BossEnemyKingmech::DrawDebugWindowExtra()
 	{
 		StartFinisher();
 	}
+	ImGui::SameLine();
+	//次の一撃でトドメになるようにする
+	if (ImGui::Button("HP 1"))
+	{
+		m_hp = 1;
+	}
 	if (!canChange)ImGui::EndDisabled();
 	ImGui::Text("Missile %d / %d  Supply %d / %d", m_attackCountSinceMissile, kMissileTurnInterval, m_attackCountSinceCut, kGatlingSupplyInterval);
-}
-
-void BossEnemyKingmech::CutGatling(Collider& other, AttackData& data)
-{
-	m_hp -= static_cast<int>(data.attackPower);
-	if (m_hp <= 0)m_hp = 1;//爆発までは死なない
-	PlayBloodSplash(other);
-
-	m_gatling->Cut();
-	ChangeState(std::make_shared<BossPartThrow>(GetWeakPtr()));
-
-	//プレイヤーに投げさせる//targetをセット
-	if (auto player = m_player.lock())player->RequestBossPartThrow(GetSharedPtr());
-}
-
-void BossEnemyKingmech::OnGatlingExploded()
-{
-	if (m_isFinisher)return;
-	m_hp -= kGatlingExplodeDamage;
-	if (m_hp <= 0)
-	{
-		StartFinisher();
-		return;
-	}
-	if (auto state = std::dynamic_pointer_cast<BossPartThrow>(m_currentState))
-	{
-		state->OnExploded();
-	}
 }
 
 
@@ -636,10 +662,17 @@ void BossEnemyKingmech::OnDamage(Collider& other, AttackData& data)
 	m_attackData = data;
 
 	//ガードブレイクの切り上げでガトリングを切り落とす
-	if (data.comboIndex == ComboIndex::GuardBreakAttack1 && m_gatling->GetPhase() == KingmechGatling::Phase::Attached)
+	if (data.comboIndex == ComboIndex::GuardBreakAttack1)
 	{
-		CutGatling(other, data);
-		return;
+		if (auto weapon = CreateStolenWeapon())
+		{
+			m_hp -= static_cast<int>(data.attackPower);
+			if (m_hp <= 0)m_hp = 1;//爆発までは死なない
+			PlayBloodSplash(other);
+			ChangeState(std::make_shared<BossPartThrow>(GetWeakPtr()));
+			player->ReceiveStolenWeapon(weapon);
+			return;
+		}
 	}
 	//投げ返されるのを待っている間はダメージだけ
 	if (std::dynamic_pointer_cast<BossPartThrow>(m_currentState))
@@ -682,7 +715,7 @@ void BossEnemyKingmech::OnDamage(Collider& other, AttackData& data)
 			isForceHit = true;
 		}
 		//ここから確率
-		else if (Utility::IsHitRate(static_cast<int>(m_status.guardRate)))
+		else if (m_trainingAi != TrainingAi::Stand && Utility::IsHitRate(static_cast<int>(m_status.guardRate)))
 		{
 			//ガードブレイク中・攻撃の後隙中はガードに移行しない
 			if (!std::dynamic_pointer_cast<EnemyGuardBreak>(m_currentState) &&
@@ -691,6 +724,7 @@ void BossEnemyKingmech::OnDamage(Collider& other, AttackData& data)
 				//ガード中ではないなら
 				if (!std::dynamic_pointer_cast<EnemyGuard>(m_currentState))
 				{
+					PlayGuardSe(false);
 					ChangeState(std::make_shared<EnemyGuard>(GetWeakPtr()));
 					return;
 				}
@@ -698,26 +732,17 @@ void BossEnemyKingmech::OnDamage(Collider& other, AttackData& data)
 		}
 	}
 
-	//ガード中なら
-	if (std::dynamic_pointer_cast<EnemyGuard>(m_currentState))
+	//ガード中なら//弾く・割る・ダメージだけ・そのままダメージをガードのステートが決める
+	bool isGuardDamageOnly = false;
+	if (auto guard = std::dynamic_pointer_cast<EnemyGuard>(m_currentState))
 	{
-		//もし、スキル攻撃や必殺技が当たったらそのままダメージ処理へ進む
-		if (data.attackType == AttackType::SkillHeavyAttack || data.attackType == AttackType::SkillLightAttack || data.attackType == AttackType::UltAttack)
-		{
-			//そのままダメージ処理
-		}
-		//それらと違うなら
-		else
-		{
-			auto currentState = std::dynamic_pointer_cast<EnemyGuard>(m_currentState);
-			//ガードしているときにHit
-			currentState->OnGuardHit();
-			return;
-		}
+		const GuardHitResult result = guard->OnGuardHit();
+		if (result == GuardHitResult::Blocked)return;
+		isGuardDamageOnly = result == GuardHitResult::DamageOnly;
 	}
 
-	//被弾したら、ここから数段は確定ヒット
-	if (!isForceHit && m_forceHitCount <= 0)
+	//被弾したら、ここから数段は確定ヒット//ガードのままの当たりでは入れない
+	if (!isGuardDamageOnly && !isForceHit && m_forceHitCount <= 0)
 	{
 		m_forceHitCount = m_status.forceHitCount;
 	}
@@ -757,6 +782,9 @@ void BossEnemyKingmech::OnDamage(Collider& other, AttackData& data)
 		StartFinisher();
 		return;
 	}
+
+	//ガードのままの当たりはステートを変えない
+	if (isGuardDamageOnly)return;
 
 	//ガードブレイク中ならヒットステートじゃなくてガードステートのまま
 	//ガードブレイク攻撃の時はしっかり移行させる

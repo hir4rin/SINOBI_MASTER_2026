@@ -6,6 +6,7 @@
 #include "Character/Player/State/Locomotion/PlayerStateFastRun.h"//以下同文
 #include "Character/Player/State/Locomotion/PlayerStateJump.h"//以下同文
 #include "Character/Player/State/Locomotion/PlayerStateFall.h"//以下同文
+#include "Character/Player/State/Locomotion/PlayerStateAirStay.h"
 #include "Character/Player/State/Defence/PlayerStateHit.h"//以下同文
 #include "Character/Player/State/Attack/PlayerStateAttack.h"//以下同文
 #include "Character/Player/State/Attack/PlayerStateSkillAttack.h"//以下同文
@@ -32,7 +33,6 @@
 #include "Character/Player/State/Attack/PlayerStateGuardBreakAttack.h"//以下同文
 #include "Character/Player/State/Attack/PlayerStateCharge.h"//以下同文
 #include "Character/Player/State/Attack/PlayerStateChargeAttack.h"//以下同文
-#include "Character/Player/State/Attack/PlayerStateBossPartThrow.h"//以下同文
 #include "Character/Player/State/Attack/PlayerStateBossFinisher.h"//以下同文
 #include "DataLoader/AnimData.h"
 #include "Render/CharacterLook.h"
@@ -47,6 +47,7 @@ class CameraManager;
 class EnemyBase;
 class EnemyManager;
 class LockOnManager;
+class StolenWeapon;
 
 struct ComboNode
 {
@@ -71,8 +72,13 @@ struct ComboNode
 	float ownHitStop = 0.0f;//攻撃した側のヒットストップ
 	float ownHitStopFrame = 0.0f;//攻撃した側のヒットストップの長さ(フレーム)
 	bool allTimeScaleFlag = false;//trueなら個々ではなく全体のタイムスケールでヒットストップ
-	float seFrameRate = -1;//攻撃のSEを鳴らすフレームの割合//アニメーションの再生時間に対する割合で指定
-	std::string seName;//攻撃のSEの名前
+	//振りのSE//CSVはseFrame・seNameを;区切りで(名前が1つなら全部同じ音)
+	struct SwingSe
+	{
+		float frame = 0.0f;//鳴らすフレーム(当たり判定と同じ数え方)
+		std::string name;
+	};
+	std::vector<SwingSe> swingSes;
 	//当たり判定のON/OFFフレーム//StartとEndは同じ番号どうしでペア
 	//複数入れたら多段ヒットになる//CSVはnextAttackと同じで;区切り
 	std::vector<float> attackColStartFrames;//攻撃の当たり判定を有効にするアニメーションのフレーム
@@ -96,7 +102,7 @@ struct ComboInfo
 	bool isAirAttack = false;//空中で攻撃をしたかどうか
 	bool isAirSkillAttack = false;//空中でスキル攻撃をしたかどうか
 	int SkillGauge = 0;//スキルゲージ
-	int UltGauge = 0;//必殺技ゲージ
+	float UltGauge = 0.0f;//必殺技ゲージ
 	//int nextComboIndex = -1;//次のコンボの段数
 
 };
@@ -125,7 +131,7 @@ enum ComboNodeType : int
 	OwnHitStop = 18,
 	OwnHitStopFrame = 19,
 	AllTimeScaleFlag = 20,
-	SeFrameRate = 21,
+	SeFrame = 21,
 	SeName = 22,
 	AttackColStartFrame = 23,
 	AttackColEndFrame = 24,
@@ -203,6 +209,15 @@ enum class WaveNumForPlayer : int
 	WaveSize = 3,
 };
 
+//血殺の出し方
+struct KessatuSetting
+{
+	int frame = 0;//血殺中の赤い画面の長さ
+	float timeScale = 1.0f;//スローの速さ
+	int slowFrame = 0;//スローの長さ
+	bool isChangeCamera = false;//カメラを切り替えるかどうか
+};
+
 class Player : public CharacterBase//Playerクラスのインスタンスから、Playerクラスのshared_ptrを取得できるようになる
 {
 public:
@@ -238,15 +253,15 @@ public:
 	//スキルゲージの増減
 	void AddSkillGauge(int value);//スキル増減
 	//必殺技ゲージの増減
-	void AddUltGauge(int value);//必殺技増減
+	void AddUltGauge(float value);//必殺技増減
 	//ゲージの取得
 	int GetSkillGauge()const { return m_comboInfo.SkillGauge; }//スキルゲージの取得
-	int GetUltGauge()const { return m_comboInfo.UltGauge; }//必殺技ゲージの取得
+	float GetUltGauge()const { return m_comboInfo.UltGauge; }//必殺技ゲージの取得
 	int GetMaxGauge()const { return kMaxGaugeValue; }//スキル・必殺技ゲージの最大値
 	int GetSkillCost()const { return kSkillAttackGaugeCost; }//スキル1回分
 	int GetMaxHp()const;//最大HP
 	//血殺(必殺技ゲージ)を最大にする//ラストヒットイベント演出用
-	void MaxUltGauge() { m_comboInfo.UltGauge = kMaxGaugeValue; }
+	void MaxUltGauge() { m_comboInfo.UltGauge = static_cast<float>(kMaxGaugeValue); }
 	//トレーニングの無限用//倒れた後は戻さない
 	void MaxSkillGauge() { m_comboInfo.SkillGauge = kMaxGaugeValue; }
 	void RestoreHp() { if (m_hp > 0) m_hp = GetMaxHp(); }
@@ -316,8 +331,6 @@ public:
 	void RequestGuardBreakChance(std::shared_ptr<EnemyBase> target) { m_guardBreakChanceTarget = target; }
 	std::shared_ptr<PlayerStateGuardBreakChance> GetGuardBreakChanceState()const { return std::dynamic_pointer_cast<PlayerStateGuardBreakChance>(m_currentState); }
 	bool IsGuardBreakAttacking()const { return std::dynamic_pointer_cast<PlayerStateGuardBreakAttack>(m_currentState) != nullptr; }
-	//ボスのパーツを切り落とした通知//切り上げの後にPlayerStateBossPartThrowへ
-	void RequestBossPartThrow(std::shared_ptr<EnemyBase> target) { m_bossPartThrowTarget = target; }
 	//ボスのトドメのムービーの通知//次のUpdateでPlayerStateBossFinisherへ
 	void RequestBossFinisher(std::shared_ptr<EnemyBase> target) { m_bossFinisherTarget = target; }
 	std::shared_ptr<PlayerStateBossFinisher> GetBossFinisherState()const { return std::dynamic_pointer_cast<PlayerStateBossFinisher>(m_currentState); }
@@ -328,6 +341,8 @@ public:
 	bool IsEndingJumping()const { return std::dynamic_pointer_cast<PlayerStateEndingJump>(m_currentState) != nullptr; }
 	//演出の間だけ姿を消す(列車のエンディングで爆風に包まれている間)
 	void SetHidden(bool isHidden) { m_isHidden = isHidden; }
+	//演出で必殺技状態でなくても翼を出す(列車のエンディングの始まり)
+	void SetEventWing(bool isShow);
 	//壁に張り付いたら自動で蹴る(チュートリアルの最後の縦穴)
 	void SetAutoWallKick(bool isAuto) { m_isAutoWallKick = isAuto; }
 	bool IsAutoWallKick()const { return m_isAutoWallKick; }
@@ -342,6 +357,8 @@ public:
 	bool IsKessatsuReserved()const { return m_isKessatsuReserved; }
 	const Vector3& GetKessatsuPos()const { return m_kessatsuPos; }
 	void StartSkillKessatsu(const Vector3& pos);
+	//変更後
+	void StartSkillKessatsu(const KessatuSetting& setting,const Vector3& pos);
 
 
 	//内部ロックオンのために
@@ -362,14 +379,21 @@ public:
 	void SetResultUp();
 	void ChangeResultMove();
 
+	//攻撃中かどうか
+	bool IsAttackState()const;
+	//下へ動く攻撃(moveSpeedYがマイナス)のときtrue
+	bool IsDropAttackState()const;
 	
-
+	void ReceiveStolenWeapon(std::shared_ptr<StolenWeapon> weapon);//敵から渡される
+	bool HasStolenWeapon()const;//PlayerStateGuardBreakAttack が見る
+	std::shared_ptr<StolenWeapon> GetStolenWeapon()const { return m_stolenWeapon; }//カメラが奪った敵を見るのに使う
+	void ReturnStolenWeapon();//使う前に終わったとき//持っていれば ReturnToOwner
 private:
 	/// <summary>
 	/// 状態を変更する関数
 	/// </summary>
 	/// <param name="newState"></param>
-	void ChangeState(std::shared_ptr<PlayerState> newState);//状態遷移の関数//
+	void ChangeState(std::shared_ptr<PlayerState> newState);//状態遷移の関数////
 
 	void InitializeComboChain();//CSVからコンボデータの読み込みをする
 	void UpdateAngle();//回転処理
@@ -387,7 +411,9 @@ private:
 	void UpdateRotAngle();//移動の向きへ回す
 
 	bool CanSkillAttack(bool changeGauge = true);//スキル攻撃ができるかどうか//trueならゲージを減らす
-	bool CanUltAttack();//必殺技攻撃ができるかどうか//trueならゲージを減らす
+	bool CanUltAttack()const;//必殺技状態に入れるかどうか//ゲージは発動中に時間で減らす
+	void UpdateUltDrain();//必殺技状態中のゲージを減らす//0で終わり
+	void EndUlt();//必殺技状態を終える
 	bool CanUltFinish()const;//専用必殺技(PlayerStateUlt)を出せるかどうか//必殺技状態中に地上の特定のステートからだけ
 
 	void UpdateSoftTarget();//内部ターゲットの消去条件をチェック
@@ -399,6 +425,8 @@ private:
 	std::shared_ptr<Player> GetSharedPtr() {return std::dynamic_pointer_cast<Player>(shared_from_this());}
 
 	std::weak_ptr<Player> GetWeakPtr() {return GetSharedPtr();}
+
+	std::shared_ptr<StolenWeapon> m_stolenWeapon;//奪った武器(1本)
 
 private:
 	//コンボチェーン
@@ -436,6 +464,7 @@ private:
 	int m_headFrame = -1;//頭のボーンのフレーム番号(通常のモデル)//見つからなければ-1で頭を向けない
 	int m_bloodWingPlayingHandle = -1;//必殺技状態の翼エフェクト(再生中)のハンドル//再生していなければ-1
 	int m_bloodWingActivateHandle = -1;//必殺技状態に入るときの演出のハンドル//再生していなければ-1
+	bool m_isEventWing = false;//演出で翼を出しているか
 	float m_bloodWingDelay = 0.0f;//翼を出すまでの残りフレーム//演出で血を吸い込み終わってから翼を出す
 	int m_bloodWingFrame = -1;//翼の付け根にする背中(肩甲骨の高さ)のボーン//通常のモデル用
 	int m_healEffectHandle = -1;//回復のエフェクトのハンドル//再生していなければ-1
@@ -480,7 +509,7 @@ private:
 	const float kPlayerRockOnRange = 300.0f;//ロックオンする範囲//この範囲内に敵がいたらロックオンする
 
 	const int kMaxGaugeValue = 100;//スキル・必殺技ゲージの最大値
-	const int kSkillAttackGaugeCost = 20;//スキル攻撃を行う際に消費するスキルゲージ量
+	const int kSkillAttackGaugeCost = 25;//スキル攻撃を行う際に消費するスキルゲージ量
 
 	std::weak_ptr<CameraManager> m_cameraManager;//カメラマネージャ-の弱参照
 	std::weak_ptr<EnemyManager> m_enemyManager;//EnemyManagerの弱参照
@@ -498,7 +527,6 @@ private:
 	bool m_isPartBrokenKilling = false;//確殺演出中かどうか//trueの間はロックオンマネージャーが確殺対象を更新しない
 	float m_attackRiseScale = 1.0f;//攻撃の上昇の倍率
 	std::weak_ptr<EnemyBase> m_guardBreakChanceTarget;//ブレイクした敵
-	std::weak_ptr<EnemyBase> m_bossPartThrowTarget;//パーツを切り落としたボス
 	std::weak_ptr<EnemyBase> m_bossFinisherTarget;//トドメのムービーのボス
 
 	//壁走り、壁キック用
@@ -514,6 +542,7 @@ private:
 	friend class PlayerStateFastRun;
 	friend class PlayerStateJump;
 	friend class PlayerStateFall;
+	friend class PlayerStateAirStay;
 	friend class PlayerStateHit;
 	friend class PlayerStateAttack;
 	friend class PlayerStateAttackBase;
@@ -541,8 +570,8 @@ private:
 	friend class PlayerStateGuardBreakAttack;
 	friend class PlayerStateCharge;
 	friend class PlayerStateChargeAttack;
-	friend class PlayerStateBossPartThrow;
 	friend class PlayerStateBossFinisher;
+	friend class PlayerStateWeaponUse;
 	//武器
 	friend class PlayerWeapon;
 

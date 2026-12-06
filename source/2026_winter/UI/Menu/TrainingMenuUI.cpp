@@ -1,5 +1,6 @@
 ﻿#include "TrainingMenuUI.h"
 #include "DxLib.h"
+#include "Main/System.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -27,6 +28,8 @@ namespace
 	constexpr float kPipY = 36.0f;//項目の上からの高さ
 	constexpr float kPipPitch = 9.0f;
 	constexpr float kPipSize = 2.5f;
+	constexpr int kPipMaxNum = 5;//これより多いと点が枠からはみ出すのでバーにする
+	constexpr float kBarHalfHeight = 1.5f;
 	//まだ反映していない印
 	constexpr float kChangedMarkX = 83.0f;//項目の左の括弧と文字の間
 	constexpr float kChangedMarkRadius = 3.0f;
@@ -61,6 +64,7 @@ void TrainingMenuUI::StartValueChange(int row, int dir)
 	m_changeRow = row;
 	m_changeDir = dir;
 	m_changeFrame = 0;
+	System::GetInstance().GetSoundManager().PlaySE("ValueChange");
 }
 
 void TrainingMenuUI::DrawDescription()
@@ -78,13 +82,14 @@ void TrainingMenuUI::DrawValue(int row, float y)
 	const ValueRow& value = m_values[row];
 	const bool isSelect = (row == m_cursor);
 	const int arrowW = GetDrawStringWidthToHandle(">", static_cast<int>(strlen(">")), m_smallFont);
-	const int slotW = GetDrawStringWidthToHandle(value.widest.c_str(), static_cast<int>(value.widest.size()), m_smallFont);
+	const int slotW = GetDrawStringWidthToHandle(m_slotWidest.c_str(), static_cast<int>(m_slotWidest.size()), m_smallFont);
 	const int slotRight = ToScreenX(kValueRightX) - arrowW - static_cast<int>(kArrowGap);
 	const int slotLeft = slotRight - slotW;
+	const float slotCenter = (slotLeft + slotRight) * 0.5f;
 	const int textY = ToScreenY(y + kValueOffsetY);
 	const int leftArrowX = slotLeft - static_cast<int>(kArrowGap) - arrowW;
 
-	//値の文字(右そろえ。変わった直後は、新しい値が押した向きから入り、前の値が反対へ抜ける)
+	//値の文字(枠の真ん中。変わった直後は、新しい値が押した向きから入り、前の値が反対へ抜ける)
 	const bool isChanging = (row == m_changeRow && m_changeFrame < kChangeFrame);
 	const float t = isChanging ? static_cast<float>(m_changeFrame) / kChangeFrame : 1.0f;
 	const float ease = 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
@@ -92,13 +97,13 @@ void TrainingMenuUI::DrawValue(int row, float y)
 	const int textW = GetDrawStringWidthToHandle(value.text.c_str(), static_cast<int>(value.text.size()), m_smallFont);
 	const float inX = m_changeDir * kChangeSlide * (1.0f - ease);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, Alpha(static_cast<int>(255 * ease)));
-	DrawStringToHandle(slotRight - textW + static_cast<int>(inX), textY, value.text.c_str(), textColor, m_smallFont);
+	DrawStringToHandle(static_cast<int>(slotCenter - textW * 0.5f + inX), textY, value.text.c_str(), textColor, m_smallFont);
 	if (isChanging)
 	{
 		const int oldW = GetDrawStringWidthToHandle(m_changeOldText.c_str(), static_cast<int>(m_changeOldText.size()), m_smallFont);
 		const float outX = -m_changeDir * kChangeSlide * ease;
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, Alpha(static_cast<int>(255 * (1.0f - ease))));
-		DrawStringToHandle(slotRight - oldW + static_cast<int>(outX), textY, m_changeOldText.c_str(), textColor, m_smallFont);
+		DrawStringToHandle(static_cast<int>(slotCenter - oldW * 0.5f + outX), textY, m_changeOldText.c_str(), textColor, m_smallFont);
 	}
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, Alpha(255));
 
@@ -125,10 +130,23 @@ void TrainingMenuUI::DrawValue(int row, float y)
 	DrawStringToHandle(leftArrowX - static_cast<int>(leftOut), textY, "<", arrowColor(-1), m_smallFont);
 	DrawStringToHandle(ToScreenX(kValueRightX) - arrowW + static_cast<int>(rightOut), textY, ">", arrowColor(1), m_smallFont);
 
-	//選択肢の数と今の位置
+	//選択肢の数と今の位置(枠の真ん中に固定。値を変えても動かない)
 	if (value.num <= 1)return;
 	const float pipCenterY = static_cast<float>(ToScreenY(y + kPipY));
-	const float pipLeft = (slotRight - textW * 0.5f) - kPipPitch * (value.num - 1) * 0.5f;
+	if (value.num > kPipMaxNum)
+	{
+		//枠の幅のバーを今の位置まで塗る
+		const float barLeft = static_cast<float>(slotLeft);
+		const float barRight = static_cast<float>(slotRight);
+		const float rate = static_cast<float>(value.index) / static_cast<float>(value.num - 1);
+		const float fillRight = barLeft + (barRight - barLeft) * rate;
+		DrawBoxAA(barLeft, pipCenterY - kBarHalfHeight, barRight, pipCenterY + kBarHalfHeight, GetColor(120, 60, 70), TRUE);
+		DrawBoxAA(barLeft, pipCenterY - kBarHalfHeight, fillRight, pipCenterY + kBarHalfHeight, GetColor(255, 236, 238), TRUE);
+		const float knob = kPipSize * 1.3f;
+		DrawBoxAA(fillRight - knob, pipCenterY - knob, fillRight + knob, pipCenterY + knob, GetColor(255, 236, 238), TRUE);
+		return;
+	}
+	const float pipLeft = slotCenter - kPipPitch * (value.num - 1) * 0.5f;
 	for (int i = 0; i < value.num; ++i)
 	{
 		const float x = pipLeft + kPipPitch * i;

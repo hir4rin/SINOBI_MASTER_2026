@@ -79,13 +79,14 @@ namespace
 	constexpr int kSpeakerG = 220;
 	constexpr int kSpeakerB = 255;
 	//スキップの案内(右下)
-	const char* const kButtonYPath = "data/UI/button/Y.png";
+	const char* const kButtonYPath = "data/UI/button/Y_skip.png";//この大きさに縮めた Y(作り方は tools/ButtonIconGen/MakeButtonY.ps1)
 	const char* const kSkipText = "長押しでスキップ";
 	constexpr int kSkipFontSize = 20;
-	constexpr float kSkipIconX = 1070.0f;//Yの中心
+	constexpr float kSkipRightX = 1240.0f;//文字の右端(ここに合わせて Y の位置を決める)
 	constexpr float kSkipIconY = 672.0f;
-	constexpr float kSkipIconSize = 30.0f;
 	constexpr float kSkipRingRadius = 21.0f;
+	constexpr float kButtonYContentRate = 97.0f / 128.0f;//画像の中で丸が占める幅(周りは余白)
+	constexpr float kSkipIconGap = 0.5f;//丸と輪の内側のすき間
 	constexpr float kSkipRingThick = 3.0f;
 	constexpr int kSkipRingDiv = 48;
 	constexpr float kSkipTextGap = 30.0f;//輪の中心から文字まで
@@ -201,10 +202,12 @@ void EndingUI::DrawRadio(int index, int frame)
 void EndingUI::DrawSkip(float alpha, float holdRate)
 {
 	const float s = Game::GetScale();
-	const float cx = Game::ScaleX(kSkipIconX);
+	const float textWidth = static_cast<float>(GetDrawStringWidthToHandle(kSkipText, static_cast<int>(strlen(kSkipText)), m_skipFont));
+	const float cx = Game::ScaleX(kSkipRightX) - textWidth - kSkipTextGap * s;
 	const float cy = Game::ScaleY(kSkipIconY);
 	const float radius = kSkipRingRadius * s;
-	const float half = kSkipIconSize * 0.5f * s;
+	//丸が輪の内側にぴったり入る大きさで描く
+	const float half = (kSkipRingRadius - kSkipRingThick * 0.5f - kSkipIconGap) / kButtonYContentRate * s;
 	const int baseAlpha = static_cast<int>(kSkipBaseAlpha * alpha);
 
 	//輪の下地 → たまった分(上から時計回り)
@@ -225,7 +228,9 @@ void EndingUI::DrawSkip(float alpha, float holdRate)
 	}
 
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(255 * alpha));
+	SetDrawMode(DX_DRAWMODE_BILINEAR);
 	DrawExtendGraphF(cx - half, cy - half, cx + half, cy + half, m_buttonYHandle, TRUE);
+	SetDrawMode(DX_DRAWMODE_NEAREST);
 	const float textY = cy - kSkipFontSize * s * 0.5f;
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, baseAlpha);
 	DrawStringFToHandle(cx + kSkipTextGap * s, textY, kSkipText, GetColor(255, 255, 255), m_skipFont, GetColor(0, 0, 0));

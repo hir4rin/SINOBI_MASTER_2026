@@ -4,6 +4,8 @@
 #include "Scene/TitleScene.h"
 #include "Scene/ResultScene.h"
 #include "Scene/SceneMain.h"
+#include "Scene/TutorialScene.h"
+#include "Input.h"
 #include <algorithm>
 #include <cstring>
 #include "Scene/SceneController.h"
@@ -64,7 +66,6 @@ bool Application::Init()
 	// DirectX11を使用するようにする。(DirectX9も可、一部機能不可)
 	// Effekseerを使用するには必ず設定する。
 	SetUseDirect3DVersion(DX_DIRECT3D_11);
-	if (strstr(GetCommandLineA(), "-dashtest")) SetDoubleStartValidFlag(TRUE);//[TEMP_TRAIL]
 	if (DxLib_Init() == -1)		// ＤＸライブラリ初期化処理
 	{
 		return false;			// エラーが起きたら直ちに終了
@@ -125,6 +126,8 @@ bool Application::Init()
 	//タイトルのプレイヤー(Unity と同じ描き方)のシェーダー。カメラを設定する前に1回
 	Mv1LikeUnity::ShaderDir() = kMv1LikeUnityShaderDir;
 	Mv1LikeUnity::InitLoadShaders();
+	//サウンドの読み込み
+	System::GetInstance().GetSoundManager().Init();
 
 	return true;
 }
@@ -141,6 +144,14 @@ void Application::Run()
 	if (strstr(GetCommandLineA(), "-result"))
 	{
 		sceneController.ResetScene<ResultScene>(StageType::Cyber, ResultScene::MakeDebugData(), false);
+	}
+	//-tutorial=Ult でチュートリアルだけを開く(見た目の確認用。名前は Tutorial.csv の id)
+	else if (const char* tutorialArg = strstr(GetCommandLineA(), "-tutorial="))
+	{
+		std::string id = tutorialArg + 10;
+		id = id.substr(0, id.find(' '));
+		Input::GetInstance().Init();//ふだんは前のシーンで済ませている
+		sceneController.ResetScene<TutorialScene>(id);
 	}
 	else if (isBench)
 	{
@@ -178,6 +189,8 @@ void Application::Run()
 
 		//ここにゲームの処理を書く
 		sceneController.Update();
+		//サウンドのフェード(どのシーンでも進める)
+		System::GetInstance().GetSoundManager().Update();
 		FrameProfiler::GetInstance().Mark("Update");
 
 		sceneController.Draw();

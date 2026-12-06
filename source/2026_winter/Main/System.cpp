@@ -22,6 +22,7 @@ namespace
 	const std::string kEnemyGunnerModelPath = "data/Enemy/EnemyGun.mv1";
 	const std::string kEnemyGunnerWeaponModelPath = "data/Enemy/EnemyGun/AK74.mv1";//ガンナーの銃
 	const std::string kEnemyGunnerPartLeftArmModelPath = "data/Enemy/Part/Gunner/LeftArm.mv1";//ソードマンの左腕から盾を外したもの
+	const std::string kEnemyGunnerPartHeadModelPath = "data/Enemy/Part/Gunner/Head.mv1";//ソードマンの頭の色違い
 	const std::string kEnemyBazookaWeaponModelPath = "data/Enemy/EnemyBazooka/RPG7.mv1";//バズーカ兵のRPG7
 	const std::string kBossModelPath = "data/Enemy/BossPirate/BossPirate.mv1";//ボス(海賊)
 	const std::string kBossArmLModelPath = "data/Enemy/BossPirate/BossArmL.mv1";//ボスの背中の左腕//フレームの並びはボスと同じ
@@ -32,6 +33,7 @@ namespace
 
 	//部位破壊で落ちるパーツのモデル//原点はそれぞれのボーンの付け根
 	const std::string kEnemyPartLeftArmModelPath = "data/Enemy/Part/Swordman/LeftArm.mv1";
+	const std::string kEnemySwordModelPath = "data/Enemy/Part/Swordman/Sword.mv1";//奪って投げる剣
 	const std::string kEnemyPartHeadModelPath = "data/Enemy/Part/Swordman/Head.mv1";
 
 	//ステージのモデル
@@ -75,8 +77,12 @@ namespace
 	//斬ったときの風
 	const std::string kHitWindEffectPath = "data/Effect/Hit/HitWind.efk";
 	const std::string kSkillHitEffectPath = "data/Effect/Hit/SkillHit.efk";
+	//プレイヤーの被弾(白い閃光＋破片)
+	const std::string kPlayerDamageEffectPath = "data/Effect/Player/PlayerHit.efk";
 	//地上からのジャンプ
 	const std::string kJumpKickEffectPath = "data/Effect/Move/JumpKick.efk";
+	//上昇攻撃の踏み切り
+	const std::string kRiseTakeoffEffectPath = "data/Effect/Move/RiseTakeoff.efk";
 	//ダッシュ
 	const std::string kDashStartEffectPath = "data/Effect/Move/DashStart.efk";
 	const std::string kDashSparkleEffectPath = "data/Effect/Move/DashSparkle.efk";
@@ -170,7 +176,9 @@ void System::LoadCommon()
 	m_asyncHandles[AsyncData::GuardBreakShardsEffect] = LoadEffekseerEffect(kGuardBreakShardsEffectPath.c_str());
 	m_asyncHandles[AsyncData::HitWindEffect] = LoadEffekseerEffect(kHitWindEffectPath.c_str());
 	m_asyncHandles[AsyncData::SkillHitEffect] = LoadEffekseerEffect(kSkillHitEffectPath.c_str());
+	m_asyncHandles[AsyncData::PlayerDamageEffect] = LoadEffekseerEffect(kPlayerDamageEffectPath.c_str());
 	m_asyncHandles[AsyncData::JumpKickEffect] = LoadEffekseerEffect(kJumpKickEffectPath.c_str());
+	m_asyncHandles[AsyncData::RiseTakeoffEffect] = LoadEffekseerEffect(kRiseTakeoffEffectPath.c_str());
 	m_asyncHandles[AsyncData::DashStartEffect] = LoadEffekseerEffect(kDashStartEffectPath.c_str());
 	m_asyncHandles[AsyncData::DashSparkleEffect] = LoadEffekseerEffect(kDashSparkleEffectPath.c_str());
 	m_asyncHandles[AsyncData::CheckpointIdleEffect] = LoadEffekseerEffect(kCheckpointIdleEffectPath.c_str());
@@ -271,19 +279,20 @@ void System::LoadEnemy(EnemyType type)
 		LoadStageModel(AsyncData::EnemyModel, kEnemyModelpath);
 		LoadStageModel(AsyncData::EnemyPartLeftArmModel, kEnemyPartLeftArmModelPath);
 		LoadStageModel(AsyncData::EnemyPartHeadModel, kEnemyPartHeadModelPath);
+		LoadStageModel(AsyncData::EnemySwordModel, kEnemySwordModelPath);
 		break;
 	case EnemyType::Gunner:
 		LoadStageModel(AsyncData::EnemyGunnerModel, kEnemyGunnerModelPath);
 		LoadStageModel(AsyncData::EnemyGunnerWeaponModel, kEnemyGunnerWeaponModelPath);
 		LoadStageModel(AsyncData::EnemyGunnerPartLeftArmModel, kEnemyGunnerPartLeftArmModelPath);
-		LoadStageModel(AsyncData::EnemyPartHeadModel, kEnemyPartHeadModelPath);
+		LoadStageModel(AsyncData::EnemyGunnerPartHeadModel, kEnemyGunnerPartHeadModelPath);
 		break;
 	case EnemyType::Bazooka:
 		//体・左腕・頭はガンナーと同じ
 		LoadStageModel(AsyncData::EnemyGunnerModel, kEnemyGunnerModelPath);
 		LoadStageModel(AsyncData::EnemyBazookaWeaponModel, kEnemyBazookaWeaponModelPath);
 		LoadStageModel(AsyncData::EnemyGunnerPartLeftArmModel, kEnemyGunnerPartLeftArmModelPath);
-		LoadStageModel(AsyncData::EnemyPartHeadModel, kEnemyPartHeadModelPath);
+		LoadStageModel(AsyncData::EnemyGunnerPartHeadModel, kEnemyGunnerPartHeadModelPath);
 		//ミサイルの予告と爆発はKingmechのものを使う
 		LoadStageEffect(AsyncData::KingmechMissileWarningEffect, kKingmechMissileWarningEffectPath);
 		LoadStageEffect(AsyncData::KingmechMissileExplodeEffect, kKingmechMissileExplodeEffectPath);
@@ -349,9 +358,11 @@ void System::Terminate()
 	MV1DeleteModel(m_asyncHandles[AsyncData::EnemyModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::EnemyPartLeftArmModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::EnemyPartHeadModel]);
+	MV1DeleteModel(m_asyncHandles[AsyncData::EnemySwordModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::EnemyGunnerModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::EnemyGunnerWeaponModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::EnemyGunnerPartLeftArmModel]);
+	MV1DeleteModel(m_asyncHandles[AsyncData::EnemyGunnerPartHeadModel]);
 	MV1DeleteModel(m_asyncHandles[AsyncData::EnemyBazookaWeaponModel]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::EnemyHitEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::EnemyHitEffectUlt]);
@@ -416,7 +427,9 @@ void System::Terminate()
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::GuardBreakShardsEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::HitWindEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::SkillHitEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::PlayerDamageEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::JumpKickEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::RiseTakeoffEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::DashStartEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::DashSparkleEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::CheckpointIdleEffect]);
@@ -449,9 +462,6 @@ void System::SetTimeScaleForFrames(float timescale, int frames, std::source_loca
 
 void System::Update()
 {
-	//サウンドのフェードなどを更新する
-	//m_soundManager.Update();
-
 	//m_frameCountが-1(カウントダウンしていない)なら、timeScaleの自動リセットは行わない
 	//これをしないと、SetTimeScaleで直接セットしたtimeScaleが次フレームで1.0fに戻されてしまう
 	if (m_frameCount >= 0)

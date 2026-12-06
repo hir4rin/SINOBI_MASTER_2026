@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <unordered_map>
-//#include "Sound/SoundManager.h"
+#include "Sound/SoundManager.h"
+#include "Camera/CameraOption.h"
 #include <memory>
 #include <source_location>
 #include <string>
@@ -32,9 +33,11 @@ enum class AsyncData : int
 	EnemyHitEffectUlt,
 	EnemyPartLeftArmModel,//部位破壊で落ちる左腕
 	EnemyPartHeadModel,//部位破壊で落ちる頭(ヘルメット)
+	EnemySwordModel,//剣兵の剣(奪って投げる)
 	EnemyGunnerModel,
 	EnemyGunnerWeaponModel,//ガンナーの銃
 	EnemyGunnerPartLeftArmModel,//ガンナーの部位破壊で落ちる左腕(盾なし)
+	EnemyGunnerPartHeadModel,//ガンナーの部位破壊で落ちる頭(体と同じ色)
 	EnemyBazookaWeaponModel,//バズーカ兵のRPG7
 	//ボス
 	BossModel,
@@ -99,6 +102,7 @@ enum class AsyncData : int
 	HitWindEffect,//斬ったときの風(敵を巻く白い弧)
 	SkillHitEffect,//スキル攻撃が当たったときの風(赤黒)
 	JumpKickEffect,//地上からジャンプしたときの風の三日月と踏み跡の光
+	RiseTakeoffEffect,//上昇攻撃の踏み切り(昇る風の三日月)
 	DashStartEffect,//ダッシュの入りの風
 	DashSparkleEffect,//ダッシュ中に肩の帯からこぼれる光の粒(ループ)
 	CheckpointIdleEffect,//チェックポイントの待機(光の柱・鬼火・紋)
@@ -187,7 +191,10 @@ public:
 	bool HasBattleMgr()const { return !m_battleMgr.expired(); }
 	std::shared_ptr<BattleManager> GetBattleMgr();
 
-	//SoundManager& GetSoundManager() { return m_soundManager; }
+	SoundManager& GetSoundManager() { return m_soundManager; }
+
+	//カメラ設定(ポーズで変える)
+	CameraOption& GetCameraOption() { return m_cameraOption; }
 
 private:
 	//時間の管理
@@ -211,6 +218,7 @@ private:
 	std::vector<AsyncData> m_stageEffects;
 	int m_loadedStage = -1;//読み込んであるステージ(StageType)。-1は無し
 
-	//SoundManager m_soundManager;//サウンドマネージャー//GetSoundManager()経由でPlayBgm等を呼ぶ
+	SoundManager m_soundManager;//サウンドマネージャー//GetSoundManager()経由でPlayBgm等を呼ぶ
+	CameraOption m_cameraOption;//ゲームを閉じるまで覚えておく
 };
 

@@ -10,6 +10,8 @@
 #include "Character/Enemy/State/Locomotion/EnemyPatrol.h"
 #include "Main/Input.h"
 #include "Render/ModelShaderManager.h"
+#include "Character/Player/Player.h"
+#include "Character/Player/StolenWeapon/SwordmanSwordWeapon.h"
 
 namespace
 {
@@ -22,6 +24,9 @@ namespace
 	constexpr float kPartJumpUpSpeed = 15.0f;//切り離した瞬間の上向きの速度
 	constexpr float kPartJumpSideSpeed = 6.0f;//切り離した瞬間の横方向(敵の右側)の速度
 
+	//奪われる剣
+	const char* kSwordJointName = "mixamorig:Sword_joint";//剣の骨
+	const char* kSwordMeshFrameName = "Paladin_J_Nordstrom.001";//剣のメッシュ
 }
 
 
@@ -242,6 +247,39 @@ void EnemySwordman::SetOpacity(float rate)
 	EnemyBase::SetOpacity(rate);
 	MV1SetOpacityRate(m_leftArmModelHandle, rate);
 	MV1SetOpacityRate(m_headModelHandle, rate);
+}
+
+std::shared_ptr<StolenWeapon> EnemySwordman::CreateStolenWeapon()
+{
+	//外す前に剣の骨の行列を取る
+	const int swordFrame = MV1SearchFrame(m_modelHandle, kSwordJointName);
+	if (swordFrame < 0)return nullptr;
+	const MATRIX mat = MV1GetFrameLocalWorldMatrix(m_modelHandle, swordFrame);
+
+	SetSwordVisible(false);
+	ChangeState(std::make_shared<EnemyWeaponStolen>(GetWeakPtr()));
+	return std::make_shared<SwordmanSwordWeapon>(GetWeakPtr(), m_player, mat);
+}
+
+void EnemySwordman::OnStolenWeaponReturned()
+{
+	SetSwordVisible(true);
+	ChangeState(NextAfterRecover());
+}
+
+void EnemySwordman::SetSwordVisible(bool isVisible)
+{
+	//Enemy.mv1 はフレームの名前と中身がずれている(.001 が剣)
+	const int frame = MV1SearchFrame(m_modelHandle, kSwordMeshFrameName);
+	if (frame < 0)return;
+	if (isVisible)
+	{
+		MV1SetFrameVisible(m_modelHandle, frame, TRUE);
+	}
+	else
+	{
+		MV1SetFrameVisible(m_modelHandle, frame, FALSE);
+	}
 }
 
 void EnemySwordman::SetUpBreakLeftArm()

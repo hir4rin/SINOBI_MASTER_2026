@@ -1,7 +1,10 @@
 ﻿#include "TrainingMenuScene.h"
 #include "SceneController.h"
 #include "StageSelectScene.h"
+#include "SceneMain.h"
 #include "Main/Input.h"
+#include "Main/Game.h"
+#include "Main/System.h"
 #include <cstring>
 #include <iterator>
 #include <string>
@@ -10,13 +13,14 @@
 namespace
 {
 	constexpr int kDecideWaitFrame = 14;//決定の演出(白く光って右へ抜ける)を見せる長さ(PauseSceneと同じ)
+	constexpr int kResetFadeFrame = 30;//作り直す前に暗くする長さ(SceneMainのフェードと同じ)
 	//長押しで繰り返す
 	constexpr int kRepeatDelay = 20;
 	constexpr int kRepeatInterval = 6;
 
 	const char* const kItemNames[] =
 	{
-		"敵の種類", "敵の数", "敵の動き", "倒したら", "敵のHP", "敵の欠損", "自分のHP", "ゲージ",
+		"敵の種類", "敵の数", "敵の動き", "敵のHP", "敵の欠損", "敵の油断", "自分のHP", "ゲージ",
 		"トレーニング終了",
 	};
 	//選択肢(TrainingManager::Settings の番号の順)//項目名と重ならないように4文字まで
@@ -25,9 +29,9 @@ namespace
 		{ "刀", "銃", "バズーカ", "混ぜる", "ボス" },
 		{ "1体", "3体", "5体" },
 		{ "立つだけ", "ガード", "攻撃する", "通常" },
-		{ "出し直す", "そのまま" },
 		{ "通常", "無限" },
-		{ "通常", "必ず欠損", "欠損しない" },
+		{ "通常", "必ず欠損", "欠損なし" },
+		{ "OFF", "ON" },
 		{ "無限", "通常" },
 		{ "無限", "通常" },
 	};
@@ -36,9 +40,9 @@ namespace
 		"練習する相手。混ぜるは刀・銃・バズーカを順に出す。ボスはキングメックを広場の真ん中に1体だけ出す。",
 		"同時に出す数。1体は円の真ん中、3体はこちらに開いた弧、5体は円の上に並べる。",
 		"",//敵の動きは選んでいる値ごとに変える(kAiHelps)
-		"出し直すなら、倒した敵を1秒後に同じ場所へ同じ種類で出す。",
 		"無限にすると倒れないので、長いコンボを試せる。",
 		"通常は技ごとの確率で腕が取れる。必ず欠損は攻撃が通るとすぐ取れる(確殺の練習)。ボスは対象外。",
+		"ONにすると敵はこちらに気付いていないので、暗殺の練習ができる。攻撃を当てると気付く。ボスは対象外。",
 		"無限なら敵の攻撃を受けても減らない。",
 		"無限ならスキルと必殺技がいつでも使える。",
 		"トレーニングをやめて、ステージセレクトに戻る。",
@@ -63,7 +67,18 @@ TrainingMenuScene::TrainingMenuScene(SceneController& controller, std::shared_pt
 
 	if (m_training) m_settings = m_training->GetSettings();
 	m_ui.Init();
+	System::GetInstance().GetSoundManager().PlaySE("PauseOpen");
 	m_ui.SetTitle("トレーニング");
+	//値の枠は全部の選択肢でいちばん長い文字に合わせる
+	std::string widest;
+	for (const auto& choices : kChoices)
+	{
+		for (const char* choice : choices)
+		{
+			if (strlen(choice) > widest.size()) widest = choice;
+		}
+	}
+	m_ui.SetValueSlot(widest);
 	m_ui.SetListHeader("設定");
 	m_ui.SetItems(std::vector<std::string>(std::begin(kItemNames), std::end(kItemNames)));
 	ApplyToUI();
@@ -80,9 +95,9 @@ int* TrainingMenuScene::ValueOf(TrainingManager::Settings& settings, MenuItem it
 	case MenuItem::EnemyType: return &settings.enemyType;
 	case MenuItem::EnemyCount: return &settings.enemyCount;
 	case MenuItem::EnemyAi: return &settings.enemyAi;
-	case MenuItem::Respawn: return &settings.respawn;
 	case MenuItem::EnemyHp: return &settings.enemyHp;
 	case MenuItem::PartBreak: return &settings.partBreak;
+	case MenuItem::EnemyUnaware: return &settings.enemyUnaware;
 	case MenuItem::PlayerHp: return &settings.playerHp;
 	case MenuItem::Gauge: return &settings.gauge;
 	default: return nullptr;
@@ -138,10 +153,6 @@ void TrainingMenuScene::ApplyToUI()
 			row.text = kChoices[i][*value];
 			row.index = *value;
 			row.num = ChoiceNum(item);
-			for (const char* choice : kChoices[i])
-			{
-				if (strlen(choice) > row.widest.size()) row.widest = choice;
-			}
 			row.isChanged = (*value != *ValueOf(applied, item));
 		}
 		values.push_back(row);
@@ -216,8 +227,36 @@ void TrainingMenuScene::NormalUpdate()
 
 void TrainingMenuScene::Close()
 {
-	if (m_training && !(m_settings == m_training->GetSettings())) m_training->Apply(m_settings);
+	System::GetInstance().GetSoundManager().PlaySE("PauseClose");
+	//変わっていたら暗くして作り直す
+	if (m_training && !(m_settings == m_training->GetSettings()))
+	{
+		m_resetFrame = 0;
+		m_updateFunc = static_cast<UpdateFunc_t>(&TrainingMenuScene::ResetUpdate);
+		m_drawFunc = static_cast<DrawFunc_t>(&TrainingMenuScene::ResetDraw);
+		return;
+	}
 	m_controller.PopScene();
+}
+
+void TrainingMenuScene::ResetUpdate()
+{
+	m_resetFrame++;
+	if (m_resetFrame >= kResetFadeFrame)
+	{
+		//下のSceneMainごと破棄して作り直す(このシーンも破棄されるので、呼んだ後は何もしない)
+		const TrainingManager::Settings settings = m_settings;
+		m_controller.ResetScene<SceneMain>(StageType::Training, std::nullopt, settings);
+	}
+}
+
+void TrainingMenuScene::ResetDraw()
+{
+	//メニューは消して、止まったゲームの画面を暗くしていく
+	const float rate = static_cast<float>(m_resetFrame) / static_cast<float>(kResetFadeFrame);
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(255 * rate));
+	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, 0x000000, true);
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
 
 void TrainingMenuScene::Decide(MenuItem item)

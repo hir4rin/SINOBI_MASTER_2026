@@ -45,6 +45,7 @@
 
 namespace
 {
+	constexpr int kBgmFadeFrame = 30;//前のシーンのBGMからの切り替え
 	//グリッドの範囲と間隔
 	constexpr float kGridRange = 500.0f;
 	constexpr float kGridSpan = 100.0f;
@@ -82,15 +83,23 @@ namespace
 	constexpr int kChargeHoldLabelFrame = 120;//F11で切り替えた案の名前を出すフレーム
 }
 
-SceneMain::SceneMain(SceneController& controller, StageType stageType, std::optional<RespawnInfo> respawn) :
+SceneMain::SceneMain(SceneController& controller, StageType stageType, std::optional<RespawnInfo> respawn,
+	std::optional<TrainingManager::Settings> trainingSettings) :
 	Scene(controller),
 	m_frameCount(0),
 	m_fadeFrame(0),
 	m_stageType(stageType),
-	m_respawn(respawn)
+	m_respawn(respawn),
+	m_trainingSettings(trainingSettings)
 {	m_updateFunc = static_cast<UpdateFunc_t>(&SceneMain::NormalUpdate);
 	m_drawFunc = static_cast<DrawFunc_t>(&SceneMain::NormalDraw);
 	Init();
+	//トレーニングを作り直したときは暗いところから明ける
+	if (m_trainingSettings)
+	{
+		m_updateFunc = static_cast<UpdateFunc_t>(&SceneMain::FadeInUpdate);
+		m_drawFunc = static_cast<DrawFunc_t>(&SceneMain::FadeInDraw);
+	}
 }
 
 SceneMain::~SceneMain()
@@ -180,6 +189,8 @@ void SceneMain::Init()
 	//Unityで書き出した敵配置CSVを読み込んで、最初のフェーズの敵を出す
 	DataManager::GetInstance().LoadEnemySpawnData(stageInfo.enemySpawnNumber);
 	const auto& spawnData = DataManager::GetInstance().GetEnemySpawnData();
+	//ステージのBGM(ボス戦の途中から始めるときは、この後の PhaseManager::Init でボスの曲に変わる)
+	if (stageInfo.bgm != nullptr) System::GetInstance().GetSoundManager().ChangeBgm(stageInfo.bgm, kBgmFadeFrame);
 	m_phaseManager = std::make_shared<PhaseManager>();
 	if (!spawnData.empty())
 	{
@@ -193,7 +204,7 @@ void SceneMain::Init()
 	{
 		//トレーニングは設定メニューの値で敵を出す
 		m_training = std::make_shared<TrainingManager>();
-		m_training->Init(m_enemyManager, m_player);
+		m_training->Init(m_enemyManager, m_player, m_trainingSettings.value_or(TrainingManager::Settings{}));
 	}
 	else
 	{
@@ -273,15 +284,17 @@ void SceneMain::NormalUpdate()
 	//(名前の入力中にPキーでポーズが開いたり、矢印キーでカメラが動いたりしないように)
 	const bool isImGuiTyping = battleMgr->GetStageEditMode() && ImGui::GetIO().WantCaptureKeyboard;
 
-	//トレーニングはStartで設定メニューを積む(ポーズの代わり)
-	if (m_training && input.IsTriggered("Start") && !isImGuiTyping)
+	//トレーニングはStartで設定メニューを積む(フォトモード・ステージ編集中はポーズ)
+	const bool isFreeCamera = battleMgr->GetPhotoMode() || battleMgr->GetStageEditMode();
+	if (m_training && !isFreeCamera && input.IsTriggered("Start") && !isImGuiTyping)
 	{
 		m_controller.PushScene(std::make_shared<TrainingMenuScene>(m_controller, m_training));
 		return;
 	}
 
-	//Startでポーズシーンを積む
-	if (input.IsTriggered("Start") && !isImGuiTyping)
+	//Startでポーズシーンを積む(トレーニングはViewボタン)
+	const bool isPauseTrigger = input.IsTriggered("Start") || (m_training && input.IsTriggered("="));
+	if (isPauseTrigger && !isImGuiTyping)
 	{
 		//フォトモード・ステージ編集中はフリーカメラの位置を保持したままにする
 		if (!battleMgr->GetPhotoMode() && !battleMgr->GetStageEditMode())
@@ -442,6 +455,8 @@ void SceneMain::NormalUpdate()
 	//チュートリアルを開く
 	if (m_phaseManager->IsTutorialReady() && CanOpenTutorial())
 	{
+		//演出が同じフレームで終わったときの入力止めを戻す
+		Input::GetInstance().SetInputBlocked(false);
 		m_controller.PushScene(std::make_shared<TutorialScene>(m_controller, m_phaseManager->TakeTutorial()));
 	}
 
@@ -560,24 +575,13 @@ void SceneMain::NormalDraw()
 	FrameProfiler::GetInstance().Mark("Draw:Enemy");
 
 	m_player->Draw();
+	//奪った武器はエフェクトより前に描く(後だとEffekseerの描画の状態が残ってテクスチャが白くなる)
 	FrameProfiler::GetInstance().Mark("Draw:Player");
 
 	//DxLibのカメラ設定をEffekseerに反映してからエフェクトを描画する
 	Effekseer_Sync3DSetting();
 	DrawEffekseer3D();
 	FrameProfiler::GetInstance().Mark("Draw:Effect");
-	//[TEMP_TRAIL] 確認用
-	{
-		extern int g_trailCapture;
-		if (g_trailCapture > 0 && g_trailCapture <= 70)
-		{
-			char path[64];
-			sprintf_s(path, "Log/trail_%03d.png", g_trailCapture++);
-			int w = 0, h = 0;
-			GetDrawScreenSize(&w, &h);
-			SaveDrawScreenToPNG(0, 0, w, h, path);
-		}
-	}
 
 	
 	m_uiManager->Draw();
@@ -700,3 +704,4 @@ void SceneMain::DrawGrid()
 	endPos = VGet(0.0f, 0.0f, kAxisLength);
 	DrawLine3D(startPos, endPos, kAxisColorZ);
 }
+

@@ -32,7 +32,10 @@ public:
     void OnHeadBreak()override;//落とすパーツが無いのでフラグだけ
     void OnPartBreak()override;//落とすパーツが無いのでフラグだけ
 
-    void ThrowPart()override;//ガトリングを投げ返す
+    //ガトリングを奪わせる//付いていなければ nullptr
+    std::shared_ptr<StolenWeapon> CreateStolenWeapon()override;
+    void OnStolenWeaponHit()override;//投げ返されたガトリングが爆発した
+    void ThrowStolenGatling();//プレイヤーが投げないとき(BossPartThrow の待ち)に投げさせる
 
     void FireMissile(const Vector3& landPos);//ミサイルを1発追加する
 
@@ -73,10 +76,8 @@ private:
     void DrawFinisherHalf(float sign, const MATRIX& baseMat);//sign:+1でnormalの側、-1で反対側
     void UpdateAttackEffect();//攻撃のアニメに合わせてエフェクトを出す
     float GetModelFacingRotY()const;//モデルが向いている向き(Y軸回転)//エフェクトの+Zを前に合わせる
-    void CutGatling(Collider& other, AttackData& data);//切り上げでガトリングを切り落とす
-    void OnGatlingExploded();//投げ返されたガトリングが爆発した//ガトリングから呼ばれる
-
     std::shared_ptr<KingmechGatling> m_gatling;//右腕のガトリング
+    std::weak_ptr<StolenWeapon> m_stolenGatling;//奪われたガトリング(持ち主はプレイヤー)
     std::vector<std::unique_ptr<KingmechMissile>> m_missiles;//飛んでいるミサイル
 
     int m_attackCountSinceLarge = 0;//前の全体攻撃から何回攻撃したか
@@ -95,6 +96,7 @@ private:
     bool m_wasReloadPressed = false;//前のフレームにF8を押していたか//デバッグ用の攻撃データ読み込み直しを押した瞬間だけ行うため
     bool m_wasIPressed = false;//前のフレームにIを押していたか//デバッグ用のアニメCSV読み込み直し
     bool m_wasMPressed = false;//前のフレームにMを押していたか//デバッグ用のミサイル発射
+    bool m_wasHPressed = false;//前のフレームにHを押していたか//デバッグ用のHP1
 
     friend class BossPartThrow;
     friend class KingmechMissileTurn;
