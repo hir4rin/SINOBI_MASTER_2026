@@ -54,6 +54,12 @@
     <ClCompile Include="Scene\PauseScene.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Scene\CameraOptionScene.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Camera\CameraOption.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="Scene\TrainingMenuScene.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -217,6 +223,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Character\Player\State\Locomotion\PlayerStateFall.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Player\State\Locomotion\PlayerStateAirStay.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Character\Player\State\Locomotion\PlayerStateIdle.cpp">
@@ -390,6 +399,9 @@
     <ClCompile Include="Camera\LockOnManager.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Sound\SoundManager.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="Main\System.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -408,6 +420,9 @@
     <ClCompile Include="UI\Effect\ScreenBloodUI.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="UI\Effect\DamageEdgeUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="UI\Effect\LowHpInkUI.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -417,6 +432,9 @@
     <ClCompile Include="UI\HUD\PlayerHUD.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="UI\HUD\SkillButtonUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="UI\HUD\BossHpUI.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -424,6 +442,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="UI\Menu\PauseUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Menu\TutorialUI.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="DataLoader\DataManager.cpp">
@@ -522,7 +543,22 @@
     <ClCompile Include="Character\Enemy\Kingmech\State\KingmechGatlingSupply.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Character\Player\State\Attack\PlayerStateBossPartThrow.cpp">
+    <ClCompile Include="Character\Player\State\Attack\PlayerStateWeaponUse.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Player\StolenWeapon\StolenWeapon.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Player\StolenWeapon\SwordmanSwordWeapon.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Player\StolenWeapon\KingmechGatlingWeapon.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Player\StolenWeapon\BazookaRPG7Weapon.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Camera\CameraState\GuardBreakCamera.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Character\Enemy\BossPirate\State\BossArmDetached.cpp">
@@ -586,6 +622,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Character\Enemy\State\Hit\EnemyKnockDown.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Enemy\State\Hit\EnemyWeaponStolen.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Character\Enemy\State\Hit\EnemyAirStay.cpp">
@@ -711,6 +750,12 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Scene\PauseScene.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\CameraOptionScene.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Camera\CameraOption.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Scene\TrainingMenuScene.h">
@@ -908,6 +953,9 @@
     <ClInclude Include="Character\Player\State\Locomotion\PlayerStateFall.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Character\Player\State\Locomotion\PlayerStateAirStay.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Character\Player\State\Locomotion\PlayerStateIdle.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -1085,6 +1133,9 @@
     <ClInclude Include="Camera\LockOnManager.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Sound\SoundManager.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Main\System.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -1103,6 +1154,9 @@
     <ClInclude Include="UI\Effect\ScreenBloodUI.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="UI\Effect\DamageEdgeUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="UI\Effect\LowHpInkUI.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -1112,6 +1166,9 @@
     <ClInclude Include="UI\HUD\PlayerHUD.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="UI\HUD\SkillButtonUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="UI\HUD\BossHpUI.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -1119,6 +1176,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="UI\Menu\PauseUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Menu\TutorialUI.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="DataLoader\DataManager.h">
@@ -1220,7 +1280,22 @@
     <ClInclude Include="Character\Enemy\Kingmech\State\KingmechGatlingSupply.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Character\Player\State\Attack\PlayerStateBossPartThrow.h">
+    <ClInclude Include="Character\Player\State\Attack\PlayerStateWeaponUse.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\Player\StolenWeapon\StolenWeapon.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\Player\StolenWeapon\SwordmanSwordWeapon.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\Player\StolenWeapon\KingmechGatlingWeapon.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\Player\StolenWeapon\BazookaRPG7Weapon.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Camera\CameraState\GuardBreakCamera.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Character\Enemy\BossPirate\State\BossArmDetached.h">
@@ -1284,6 +1359,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Character\Enemy\State\Hit\EnemyKnockDown.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\Enemy\State\Hit\EnemyWeaponStolen.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Character\Enemy\State\Hit\EnemyAirStay.h">

@@ -1958,6 +1958,12 @@
 ---
 
 ## TODO / 次にやること
+- [ ] **奪った武器(StolenWeapon)の「跳ね上がり〜手に来るまで」をボスと雑魚で分ける**(12/02。ユーザーが自分で書く)。今は `StolenWeapon.cpp` の `kDetachFrame`(20F)・`kToHandFrame`(25F)が剣・RPG7・ガトリングで共通
+  - `StolenWeapon.h` の protected に `virtual float GetDetachFrame()const;` / `virtual float GetToHandFrame()const;`。`.cpp` で今の定数を返す(雑魚の値)
+  - `UpdateDetach` の `kDetachFrame` → `GetDetachFrame()`、`UpdateToHand` の `kToHandFrame` → `GetToHandFrame()`
+  - `KingmechGatlingWeapon.h/.cpp` で override し、先頭の無名 namespace に `kBossDetachFrame` / `kBossToHandFrame` を足して返す
+  - 注意: Detach の間に投げのフレーム(`useFrame`)が来ると `Use()` が無視され、`PlayerStateWeaponUse` の `m_isUsed` が true になるので剣が空中に残る(ガトリングは `ReturnToOwner` で投げる)。投げのモーション側(`kThrowAnimSpeed` / `kThrowFrame`)は武器ごとの .cpp で別々に変えられる
+  - 跳ね上がりの高さも分けるなら `GetJumpSpeed()` / `GetGravity()`。`kJumpSpeed` はコンストラクタで使うので、派生のコンストラクタで `m_vel.y` を入れ直す(基底のコンストラクタの中では派生の仮想関数は呼ばれない)
 - [ ] **列車とステージ1の間のステージ**(11/21 の決定: 高架下・操車場 → 地下鉄の駅 → 通り → ビルの屋上 → 飛び降り)。まず Unity のアセットで素材探し
 - [ ] 列車のエンディングの抜けた後の景色(11/21)を、最後のフェーズを倒して・プレイヤーを動かして確認(柱の根元・列車の下の見え方)
 - [ ] ポーズ・リザルトへのトランジション(11/20 の案)からどれにするか決めて作る。モックアップは `../tools/TransitionMock/transition_mock_ng4.html`
@@ -2858,6 +2864,29 @@
 - 山場の一撃: A 兜割り(Boss_LeapSlash で叩きつけ → Knock_Down) / B 胸を貫く(StabChest → 蹴り) / C 斬り抜け・納刀(遅れて割れる) / D 居合の一閃(白黒反転＋横一文字) / E 乱舞 / F 部位を斬る(ボス) / 比較: 今の打ち上げ。
 - おすすめ(会話で出した): 雑魚は ①＋A、ボスは F。**まだ決めていない**。`#A,140,1` で止まる、`#all,140,1` で全部並べる(`sheet_all_140.png`)。
 
+### 2026-11-28 ガードブレイク: 敵の武器を奪って血殺(方向の変更とモックアップ)
+- 会話で決めた方向: 山場の一撃は確殺につながない(普通の確殺はよく出るので差がつかない)。**血殺**で決める。ボスと同じく雑魚も**跳び上がって**空から決める。**敵の武器を奪って使う**。銃の敵は外す予定なので、武器は剣とバズーカの2つ。
+  - バズーカ: 空中で担いで何発か同時に撃つ → 血殺(決定)。剣: 投げるか斬撃を飛ばすか(まだ決めていない)。
+- `tools/GuardBreakMock/guardbreak_steal_mock.html`: 割ると敵の武器が宙に舞う(チャンスのスローの間も回る) → Y で跳んで掴む → 奪った武器で決める → 血殺(赤い背景・黒い敵・白い爆発・「血」「殺」の画像はゲームの bloodUI)。剣 T / W / S1 / S2 / S3、バズーカ M。まわりの敵を巻き込むかを切り替えられる。
+- (追記)**剣は「W 斬撃を飛ばす」に決定**(手間を減らすため)。
+- (追記)**空中でバズーカを撃つアニメを作った**: `Player03.mv1` の99番 `Air_BazookaFire`(40F、30fps)、アニメCSVの key `AirBazookaFire`。掴む 3F / 担ぐ 4〜10F / **撃つ 14F** / 反動の一番 16F / 狙いに戻る 26F。左手だけで左肩に担ぎ、右手は刀のまま。作り方・バズーカの付け方(肩の上→手の上の向き)は `../tools/PlayerAnim/README.md`。
+  - Unity の `PlayerAnimTool.cs` に `MakeBazooka` を足し、`ExportAll` に入れて100本で書き出し直した。今までの99本の差は最大0.013(`animcmp`)、三角形・マテリアルは同じ。前のモデルは scratchpad にだけ控え(`baz_conv/Player03_before.mv1`)。
+  - (直した)最初の版は足が壊れていた: 元にした `Jump_Combat_Loop_0` を FBX 版から読んでいて、足の IK で両足が腰に寄っていた。ゲームと同じ Humanoid の `.anim` 版から読み、ジャンプの体のひねり(Y23°・Z14°)は取って前傾10°にした。作り直して入れ直した(99本の差は最大0.013のまま)。
+  - 確認は `tools/PlayerAnim/bazshot.exe` の画像(`preview/baz_game.png`)と animplay だけ。**ゲームのコードからはまだ使っていない**(ステート・バズーカを手に付ける処理・撃つ処理はこれから)。
+- 実装の見通し(会話で調べた): バズーカは `EnemyBazookaWeapon` が別モデル・`EnemyBazookaMissile` は撃つ側を `CharacterBase` で受けるので、当たり判定の陣営(`EnemyBazookaMissile.cpp` の `Faction::Enemy` 2か所と `EnemyBazookaMissileCol::OnCollision` のプレイヤー固定)を外から渡せばよい。剣は Swordman に武器のクラスが無く `Enemy.mv1` の一部らしい(別メッシュかは未確認)。投げは `KingmechGatling` / `PlayerStateBossPartThrow` を流用できる。
+- (11/29)**試作をゲームに入れた(ユーザーが見て、よければ消して自分で作り直す前提)**。全部 `[GBSteal]` の印。
+  - **流れはボスのガトリングの投げ返しと同じ**(最初に作った「割れた瞬間に武器が宙に舞う → 跳んで掴む → 斬撃を飛ばす」版はユーザーの指示でやめた): 割る → チャンス中に Y → `PlayerStateGuardBreakAttack`(打ち上げ → 切り上げ) → **切り上げ(GuardBreakAttack1)が剣・バズーカの敵に当たると、敵の手から武器が外れて回りながらプレイヤーの左手へ**(16F) → 切り上げのアニメが終わったら `PlayerStateGuardBreakSteal`(空中で止まる・`BossPartThrowCamera`) → 剣は投げる(空中弱攻撃5のモーション、17.2Fで投げる。速さはボスの0.3より速い0.5。雑魚は落ちるのが早いため) / バズーカは担いで撃つ(`AirBazookaFire` を4Fから0.6倍、14Fで5発。割った敵に3発、近くの敵2体まで1発ずつ) → 当たったら血殺 → 45F後に落下。ボスは今まで通り `PlayerStateBossPartThrow`。
+  - 新しいファイル: `Battle/GuardBreakSteal.h/.cpp`(外れた武器・投げた剣・ミサイル・当たり。シングルトン)、`Character/Player/State/Attack/PlayerStateGuardBreakSteal.h/.cpp`。vcxproj/filters に登録。
+  - 差し込み(全部 `[GBSteal]` で検索): `EnemyBase::OnDamage`(comboIndex が GuardBreakAttack1 なら `OnUpperHit`)、`PlayerStateGuardBreakAttack::UpdateUpAttack`(ボスの投げの分岐の次に、奪っていたら切り上げの後にこのステートへ)、`SceneMain`(Init・Update・Draw・デストラクタ)、`Player.h`/`EnemyBase.h`(friend、`m_gbStealWeaponHidden`)、`Player.cpp`(このステート中は落下に切り替えない)、`EnemyBazooka::Draw`(奪われたら武器を描かない)、`Application.cpp`(`-gbsteal` で二重起動を許す)。被弾などで切り上げ・このステートから外れたら武器は敵の手に戻る。
+  - 剣の敵の剣はフレーム `Paladin_J_Nordstrom_Sword` を隠す。**外れた剣・左手の剣・投げた剣は仮でプレイヤーの刀のモデル**(敵の剣の別モデルが無いため)。左手の剣は前腕の向きに伸ばしているだけ。決めの一撃は `FixedAttackCol`(攻撃力99999、吹き飛ばし (6,-14)。空中にいてもHPが1残らないよう下へ)で、当てる前に `Player::StartSkillKessatsu`。ミサイルは `EnemyBazookaMissileEffect` を自分で動かし、爆発は Kingmech の爆発のエフェクト。
+  - (仕様の変更)**ガードブレイクで敵を打ち上げない**: `ComboChain01.csv` のガードブレイクアタック0(index 20)のノックバックするYを 35 → 0。切り上げ(21)は元から0。プレイヤーは切り上げで上がる(moveSpeedY 40)ので、敵は地上・プレイヤーは空中から投げる・撃つ。ボス(Kingmech)の切り上げもこの行を使う。
+  - (直した)**剣の敵が透明になっていた**: `Enemy.mv1` はフレームの名前と中身がずれている(`Paladin_J_Nordstrom.001`=剣、`Helmet.001`=盾、`Shield`=兜、`Sword`=体)。最初は `Sword` を隠していて体が消えていた。今は `.001` を隠す。
+  - 打ち上げないので、プレイヤーは約6m上・敵は約1.2m前の地面になり、ボスと同じカメラ(`BossPartThrowCamera`)・今の血殺のカメラ(`SkillKessatuCamera`)では割った敵が画面の外に出る。**雑魚用のカメラと血殺を作る**(試作で見た目を確かめる)。案は `../tools/GuardBreakMock/steal_camera_mock.html`(C1〜C5 / K1〜K4)。**C3 肩越しに見下ろす・K2 画角そのまま・短く に決定して試作に入れた**:
+    - カメラ `Camera/CameraState/GuardBreakStealCamera.h/.cpp`(`CameraStateBase::Type::GuardBreakStealCamera` = 33、vcxproj/filters に登録。`CameraStateName` には足していないので、`PlayerStateGuardBreakSteal::Enter` で `ChangeState(make_shared<...>)` で入れる)。位置 = プレイヤーの胸 ＋ 上260 − 敵の向き×220 − 右×90(武器を持つ左側)、注視点 = 敵の胸からプレイヤーの胸へ30%寄せた所(`kTargetToPlayer`。0だとプレイヤーが画面の上で切れた)。ブレンドはボスの投げのカメラと同じプレイヤー中心の Slerp(20F)。抜けるときにこのカメラのままならふだんのカメラへ。
+    - 血殺 `GuardBreakSteal::HitEnemy`: `Player::StartSkillKessatsu` をやめ、`BattleManager::SetUltStart(40)` ＋ `SetTimeScaleForFrames(0.3, 30)`。カメラは切り替えない(血殺のカメラにしない)。値は .cpp 先頭の `kKessatsu〜`。
+    - 自動の確かめで剣・バズーカとも撮った(プレイヤーが上、地上の敵が下に入る。バズーカはブレンドの途中でプレイヤーの頭が少し切れる)。
+  - **確かめ**: 環境変数 `GBSTEAL_AUTO=sword` か `baz` ＋ `GBSTEAL_SHOT=フォルダ` で `2026_winter.exe -bench=460 -stage=5 -gbsteal`(トレーニングの部屋で敵3体を出して割り、Y を押した代わりに `PlayerStateGuardBreakAttack` へ。5Fごとに画面と log.txt を保存、音は0)。剣・バズーカとも、敵が地上のまま最後まで流れて倒れるのを撮って確認した。**実際に操作してガードを割っての確認はまだ**。Debug はビルドした。Release は exe が起動中だったのでリンクできていない。
+
 ### 2026-11-26 溜め中のエフェクトをゲームのフレームで段階ごとに出す(A2 を3つに分けた)
 - ミサイルの予告円と同じ形。A2 を `A2_Charging`(吸い込み、続ける) / `A2_Done`(完了の瞬間に1回) / `A2_Charged`(溜まった後、続ける)に分けた。詳しくは `../EffectTools/ChargeHold/README.md`。
 - `PlayerStateCharge`: `Phase`(Charging / Charged)。Enter で Charging を再生、`m_frame >= kChargeThreshold` で `ChangePhase(Charged)` → Charging を `StopRoot`(煙は自然に消える)・Done を1回・Charged を再生。両方を足元へついていかせ、Exit で両方止める。向きは Enter で決めた `m_effectRotY`。
@@ -2983,3 +3012,475 @@
 - (追記)メニューの値の「ふつう」を全部「通常」にした(敵の動き・敵のHP・自分のHP・ゲージと、敵の動きの説明)。
 - (追記)**「敵を出し直す」「スタートに戻る」の項目を消した**(`MenuItem::RespawnNow / ReturnStart` と Decide の分岐)。項目は 敵の種類・敵の数・敵の動き・倒したら・敵のHP・敵の欠損・自分のHP・ゲージ・トレーニング終了 の9個。変えた設定は今まで通り閉じたときに反映して敵を出し直す。`TrainingManager::ReturnPlayerToStart` は入ったときに使うので残っている。
   - 値は項目ごとの枠の中で右そろえにした(長い選択肢がある「敵の欠損」だけずれて見えたため)。選択肢の点は値の文字の下の真ん中。
+- (追記)**設定を変えて閉じたら、暗くしてシーン(SceneMain)ごと作り直す**ようにした(床の血・画面の血・エフェクト・死体・カメラもまとめて最初に戻るように)。変えていなければ今まで通りすぐ閉じる。
+  - `TrainingMenuScene::Close` → `ResetUpdate / ResetDraw`(メニューを消して30Fで暗くする) → `ResetScene<SceneMain>(StageType::Training, std::nullopt, 設定)`。新しい SceneMain は渡された設定で `TrainingManager::Init` し、30Fで明ける(`SceneMain::m_trainingSettings`)。プレイヤーはスタートに戻る。`TrainingManager::Apply` は消した。
+  - **SceneMain の中から自分を ResetScene してはいけない**: `SceneController::Update` は今のシーンのコピーを持って Update を呼ぶので、古い SceneMain のデストラクタ(`CollisionManager::Terminate` など)が新しいシーンの Init の**後**に走る。最初そうしたら、プレイヤーの当たり判定が消されて位置が更新されず、モデルが原点に描かれた。上に積んだシーン(ゲームオーバーと同じ)から作り直すこと。リザルトへの遷移(`SceneMain::FadeOutUpdate` の `ResetScene<ResultScene>`)は同じ形だが、リザルトは SceneMain の物を使わないので今は困っていない。
+  - 一時コード(入って60Fでメニューを開き、敵を5体にして閉じる。消した)で、暗くなる・明ける・敵が5体になる・プレイヤーがスタートに描かれることを Release で撮って確認した。Debug・Release でビルドは通った。**パッドで実際に操作しての確認はまだ**。
+- (追記)**値の枠を全部の項目で同じ幅にした**(前は項目ごとにその項目のいちばん長い選択肢の幅で、行によって `<` の位置が違った。点も今の値の文字の真ん中に並べていたので、値を変えるたびに左右に動いた)。
+  - `TrainingMenuUI::SetValueSlot(いちばん長い文字)` でメニュー全体で1つの幅(`ValueRow::widest` は消した)。値の文字と選択肢の点は枠の真ん中(点は値を変えても動かない)。
+  - トレーニングは全部の選択肢でいちばん長い物(コンストラクタで探す)、カメラ設定(`CameraOptionScene`)は「オフ」。
+  - 5文字の「欠損しない」に合わせると `<` が長い項目名(敵の種類・自分のHP など)に重なったので、**「欠損なし」(4文字)にした**。選択肢は4文字までにすること。
+  - Release で撮って、全部の行で `<` `>` の位置がそろい、項目名と重ならないことを確認した。
+
+### 2026-11-27 SoundManager を 2026_summer_refactoring から持ってきた
+- `Sound/SoundManager.h/.cpp`(元は `2026_summer_refactoring/Source/2026_summer/Sound/`)をコピーし、vcxproj/filters に登録。ヘッダーに `#include <vector>` を足し、`Init` の TitleBGM の assert をコメントアウトした。音のデータ(`data/Sound/`)はまだ入れていない(読めない音はハンドルが -1 で、鳴らしても何も起きない)。
+- `System` の `GetSoundManager()` / `m_soundManager` / `m_soundManager.Update()` のコメントを外した。`Application::Init` の最後で `Init()`。
+- 鳴らす所(Player・攻撃・移動などの `PlaySE` / `PlaySELoop` / `StopSE`)はまだコメントアウトのまま。BGM もまだどこからも鳴らしていない。F3 のミュートは F3 が敵のデバッグ表示と同じなのでつないでいない。
+- 音の名前は summer のゲームのまま(マスコット・カメラのシャッターなど、このゲームに無い物も読む)。
+- Debug(x64)でビルドと `-bench=120` の起動・終了は通った。
+
+### 2026-11-27 ポーズにカメラ設定(感度・左右反転・上下反転)
+- 設定は `Camera/CameraOption.h/.cpp`(`sensitivity` 1〜10・5が今までの速さ、`isInvertX` / `isInvertY`)。`System::GetCameraOption()` で取る。ファイルには保存しない(ゲームを閉じるまで)。
+  名前は `CameraSetting()`(カメラの仮想関数)・`ApplyCameraSettings()` とぶつからないように CameraOption にした。
+- 反映: `PlayerFollowCamera::InputRightStick`。XInput を直接読むのをやめて `Input::GetRightStickInput()` を使う。傾けた量に関係なく一定の速さはそのまま、速さに `GetSpeedRate()`(感度/5)、向きに反転の符号を掛ける。
+  フォトモード(開発用)・ロックオンの切り替え・BattleSmoothCamera の戻る判定には掛けていない。
+- 画面: `Scene/CameraOptionScene.h/.cpp`。ポーズの2番目「カメラ設定」で上に積む(決定の演出なし)。見た目は `TrainingMenuUI`。←→で変えるとすぐ反映、A は反転の切り替えと「戻る」、Start・B でポーズへ。
+  積んでいる間はポーズのUIを描かない(`PauseScene::m_isChildOpen`)。長押しの `IsRepeat` は TrainingMenuScene と同じものを持っている。
+- トレーニング(Start で設定メニュー)からはまだ開けない。
+- (追記)`TrainingMenuUI`: 選択肢が `kPipMaxNum`(5)より多い項目は、点の代わりに枠の幅のバー(今の位置まで塗る)を描く(感度の10個の点がはみ出していた)。値の幅は `SetValueSlot`(全項目共通)で、カメラ設定は「オフ」。撮影で確認した。
+- Debug(x64)でビルドは通った。**ゲームでの確認はまだ**。
+
+### 2026-11-27 プレイヤーの蹴り上げのモーション(→ 同じ日の下の欄で作った)
+- NG4 の録画(学校のPCの `Videos/画面録画/画面録画 2026-11-27 162908.mp4`)の蹴り上げをまねたアニメを `Player03.mv1` に足す。録画は家のPCに無いので、コマを並べた画像を `../tools/PlayerAnim/ref_kickup/` に置いた(`kick_A_2.0s.jpg` は録画の2.0秒〜・`kick_B_6.8s.jpg` は6.8秒〜。どちらも15コマ/秒で左上から右へ)。
+- 動き(約1.2〜1.5秒): 敵にくっついて少ししゃがむ → 片脚を下から真上へ振り上げて敵を蹴り上げる(ここで当たる) → その勢いで後ろへ宙返りして離れる(空中 約0.5秒) → しゃがんで着地して立つ。サマーソルトのような形。
+- 作り方の見込み: `Boss_LeapSlash` と同じく Unity の `PlayerAnimTool.cs` で今あるクリップをつなぐ(手順は `../tools/PlayerAnim/README.md`)。
+  - 後ろ宙返りは、プレイヤーにもう入っている `Ninja_Acrobatic_Backflip` を使えそう。
+  - 脚を真上に振り上げる部分の材料が無い(今のプレイヤーのアニメに蹴りは無い)。Unity のアセットに蹴りのクリップがあれば使い、無ければ太もも・すね(`thigh_r` / `calf_r` など)の回転をコードで付ける。
+  - 跳ぶ高さ・後ろへ下がる距離はアニメに入れず、ゲームの移動(ComboChain の moveSpeed など)で付ける。
+- 当てる先: `ComboChain01.csv` の最後に足した「切り上げ攻撃2」(index 27。中身は切り上げ攻撃(7)のコピーで、まだどこからもつながっていない)。animName をこのアニメにする。
+
+### 2026-11-27 切り上げ攻撃2(index 27)の上昇を見た目から消す
+- `PlayerStateAttack.cpp` の `kRootMotionCancelComboIndexUp2`(27)。切り上げ攻撃(7)と同じく `RootMotionCancel::Up` を掛ける(前は 7 だけで、27 はアニメの上昇がそのまま見えていた)。
+- まだうまくいかない所はCSVの値: `moveSpeedY` 10 だと上昇が約10フレームで終わり、判定は上昇中しか出ない(attackColStart/End を使わない)ので振る前に消える。`ノックバックするY` 0 で敵が浮かず、次の弱は空中弱5に変わる。`moveSpeedXZ` -20 で敵から離れる。蹴り上げのアニメができたら決め直す。
+- Debug(x64)のビルドは通った(出力は scratchpad)。ゲームでの確認はまだ。
+
+### 2026-11-27 蹴り上げ(Kick_Up)と回転斬り上げ(Spin_RiseSlash)のアニメを Player03.mv1 に入れた(家のPC)
+- Unity の `PlayerAnimTool.cs` で作った(作り方・つなぎ方は `../tools/PlayerAnim/README.md` の表)。`Player03.mv1` のアニメ 97→99(メッシュ・三角形は同じ、今までのアニメの差は最大 0.013。`Run_Combat_to_Run` の親指だけ 3.1 は前から)。
+- アニメCSV(`Player01Anim.csv`)に `KickUp,Kick_Up` / `SpinRiseSlash,Spin_RiseSlash` を足した。
+- `Kick_Up`(32F): しゃがみ → 9F で右脚が真上(当たる所)→ 後ろへ宙返り → **着地せず空中の構えで終わる**(ユーザーの指定。着地まで入れると足元が地上に見えたため)。空中は立った高さで、跳ぶ高さ・後ろへ下がる距離はゲームで付ける。
+- `Spin_RiseSlash`(34F): 沈む(〜4F)→ 刃を下げる(〜7F)→ 横2回転しながら斬り上げ(7〜18F)→ 振り抜いたまま止まる。上がる高さはゲームで付ける。
+- 動かして見るツール `../tools/PlayerAnim/animplay.exe` を作った(刀つきで横・前・斜め上をループ再生)。確認の画像は `../tools/PlayerAnim/preview/`。
+- `ComboChain01.csv`: 切り上げ攻撃2(index 27)の animName を `Kick_Up` に。**切り上げ攻撃3(index 28)を足した**(切り上げ攻撃(7)のコピーで animName だけ `Spin_RiseSlash`。まだどこからもつながっていない)。どの入力からつなぐかはユーザーが決める。コードは変えていない(CSV は行を順に読むだけ)。
+- まだ: 27・28 の moveSpeed・判定のフレームなどはアニメに合わせて決め直す(28 は回転ごとに判定を2〜3つ)。28 の上昇はアニメ側で消してあるので RootMotionCancel は要らないはず。ゲームでの確認はまだ。
+
+### 2026-11-28 上昇攻撃のエフェクト(踏み切りを作った・足の軌跡はこれから)
+- 案のモック `../tools/RiseAttackMock/rise_attack_mock.html` から決めた: **切り上げ(7)・回転斬り上げ(28)=踏み切り、蹴り上げ(27)=足の軌跡**。
+- 踏み切りのエフェクト `data/Effect/Move/RiseTakeoff.efk` を作った(元は `../EffectTools/RiseTakeoff/RiseTakeoff_v1/`)。JumpKick と同じく 1/20 で作ってあるので scale 20、足元(`m_rb.m_pos`)に出す。約22Fで消える。**まだ読み込み(System の AsyncData)も再生のコードも無い。ゲームでの確認はまだ**。
+  - 出す所の目安: `PlayerStateAttackBase` の上下差ありの移動で、`moveStartFrame` に達して上昇が始まる最初のフレーム(`node.moveSpeedY > 0` で `m_isGround = false` にしている所)で1回だけ。27 には出さない(足の軌跡にする)。
+- 足の軌跡: ジャンプの `Player::m_footTrail[2]` がそのまま使える(`Player::Update` で毎フレーム false、出したいステートの Update で `SetFootTrailEmitting(true)`)。27 の間だけ、アニメの 4〜16F くらいで true にする。左右両足に出るので、右足だけにするなら `m_footTrail[1]` だけ `SetEmitting(true)`(1が右)。
+- (追記)**ゲームに入れた**: `AsyncData::RiseTakeoffEffect`(System で読み込み・削除)。`PlayerStateAttack::UpdateRiseEffect`(Update で毎フレーム): 7・28 は `GetNowFrame() >= moveStartFrame` になった最初のフレームに足元(`m_rb.m_pos`、向きは `m_targetVec`、scale 20)で1回だけ踏み切りを出す(Enter で地上にいたときだけ。上昇が始まると床から離れるので Enter で `m_isRiseTakeoffPlayed = !IsFloor()`)。27 はアニメの 4〜16F の間 `SetFootTrailEmitting(true)`(ジャンプと同じ足の軌跡・両足)。値は `PlayerStateAttack.cpp` 先頭の `kRiseTakeoff〜`・`kKickUp〜`。Debug(x64)のビルドは通った(出力は scratchpad)。**ゲームでの確認はまだ**(27・28 はまだどこからもつながっていない)。
+
+### 2026-11-29 スキルのボタンUI(LB＋X 弱 / LB＋Y 強)のデザインと画像
+- デザインはモックで決めた(`../tools/SkillButtonMock/`、経緯はリポジトリ直下の CLAUDE.md の SkillButtonMock の欄)。**今の決定: アイコンは P22 矢印(弱=白青の地に前へ重なる3つの矢じり＋斬撃、強=赤い地に上へ重なる3つの矢じり)、並べ方は L1 リリンク風**(左下の十字。X・Y の場所にいつも丸いアイコン、まわりの輪にスキルゲージ(1回分=`GetSkillCost()`)がたまる、足りないときは暗く＋円形の暗い幕、たまった瞬間に光の輪、LB を押している間はアイコンが 1.12 倍で明るく・A・B は暗く、真ん中に LB)。前に決めた菱形の板・色 K7・墨がにじむ動きは使わない。
+- **画像を作った**(`data/UI/HUD/`): `skill_weak.png`・`skill_heavy.png`(72px、アイコン)/ `skill_ring.png`(90px、白い輪。ゲージ用、アイコンの外にぴったり付く)/ `skill_glow.png`(128px、白い光の輪。加算用)/ `skill_disc.png`(72px、白い丸。暗い幕用)。どれも透明な背景で、描く一番大きい大きさで書き出した(GPU で縮めると荒くなるため)。
+  - 作り直しは `../tools/SkillIconGen/MakeSkillIcon.ps1`(`skill_icon_parts.html` を Edge のヘッドレスで撮る。`-Parts weak` のように一部だけ作れる)。絵は `skill_icon_mock.html` の P22 と同じコード。
+- **ゲームに入れた**: `UI/HUD/SkillButtonUI.h/.cpp`(UIBase 継承・Front、vcxproj/filters に登録)。`UIManager::InGameInit` で PlayerHUD の直後に登録。
+  - 十字の真ん中は設計座標 (150,590)、真ん中から各ボタンまで 64。X=弱のアイコン、Y=強のアイコン、B・A は今のボタン画像、真ん中に LB。値は .cpp 先頭。
+  - 消え方は PlayerHUD と同じ(トドメ・エンディング・イベント中は出さない)。動きは実フレーム。
+  - 輪: 黒い輪(たまっていない所)の上に `DrawCircleGaugeF` で色の輪(弱=水色・強=赤、足りないときは灰色)。割合はゲージ ÷ `GetSkillCost()`。
+  - 足りないとき: アイコンを暗く(明るさ110)、足りない分を `skill_disc` の円形の暗い幕で隠す。1回分たまった瞬間は光の輪が広がる(36F)。
+  - LB(`Input::IsPressed("LB")`)を押している間: 8F でアイコン・輪・光が 1.12 倍、光が強く脈打つ、A・B は暗く、LB は明るく。
+  - 確認: Debug x64 のビルドは通った。一時コードでトレーニングに入り、ゲージ不足・たまった瞬間・使える・LB 中の4つを撮った(`../tools/SkillIconGen/game_states.png`・`game_lb.png`。一時コードは消した)。**実際にコントローラーで LB を押す・スキルを使ってゲージが減るところはまだ見ていない**(今のコードは `Player::AddSkillGauge` が「一旦100のまま」で何もしないので、ゲージは減らない)。
+  - 注意: `-bench` でステージに入ると、始めの操作説明(TutorialScene)が積まれて更新が止まる。トレーニングは始めにイベントがあり、その間は HUD が隠れる。
+- (追記)**スキルでないほう(A・B・真ん中)は前に決めた十字に戻した**(ユーザーの指示): A・B の下に赤黒(K7)の菱形の板(`DrawPlate`)、ボタンの間の斜めの線(`DrawDividers`)、真ん中に銀の家紋(`DrawKamon`。LB 中は LB の印と入れ替わる)、B の右に「避」・A の下に「跳」(`DrawLabels`、`UIFont`・縁つき。LB 中は消える)。X・Y はスキルの丸いアイコンのまま(板は敷かない)。LB 中に A・B のボタンを暗くするのはそのまま。図形は `DrawQuadrangleAA` / `DrawLineAA` で描いている(画像は使わない)。値は .cpp 先頭。
+  - 確認: Debug x64 のビルドは通った。一時コードでトレーニングで撮った(`../tools/SkillIconGen/game_ready.png`・`game_lb.png`。一時コードは消した)。斜めの線は暗い色なので、暗い床の上ではほとんど見えない。
+- (追記)**X・Y も普段は前に決めた十字にして、LB を押している間だけスキルの丸いアイコンにした**(ユーザーの指示)。
+  - 普段: 4つとも赤黒の菱形の板＋ボタン(X・Y は `X.png`・`Y.png` を 96px 相当)＋字(X の左「弱」・Y の上「強」・B の右「避」・A の下「跳」)、真ん中に家紋。スキルのゲージは出さない(左上の HUD にある)。
+  - 切り替わりは前に決めた **M3 墨がにじむ**(`m_lbRate` を進みとして使う。押すとき16F・離すとき10F、`kInkInSpeed` / `kInkOutSpeed`): X・Y のボタンが薄くなりながら縮み(墨に沈む)、後ろに黒い墨(`DrawInkBlot`、`skill_disc` を少しずつずらして重ねる)が広がって消え、スキルのアイコンが 0.35 倍から行き過ぎて 1.1 → 1.0 に、出始めはずらした写しを重ねてぼかす(`kInkBlur`)。字は先に消え、家紋は LB に、A・B は暗くなる。
+  - 確認: Debug x64 のビルドは通った。一時コードでトレーニングで普段・押した途中2コマ・出きった所・離す途中を撮った(`../tools/SkillIconGen/game_ink.png`。一時コードは消した)。墨のにじみは控えめで、ゲームの大きさだとあまり目立たない。コントローラーでの確認はまだ。
+- (追記)**スキルのアイコンを丸から菱形にした**(ユーザーの指示。ボタンの板と同じ形)。`../tools/SkillIconGen/skill_icon_parts.html` を菱形で描くように直して `MakeSkillIcon.ps1` で5枚とも書き出し直した: `skill_weak/heavy`(菱形の地・銀の菱形の縁、矢じりは少し小さめ)/ `skill_ring`(菱形の線)/ `skill_glow`(菱形の線をぼかした光)/ `skill_disc`(白い菱形。暗い幕と墨に使う)。大きさ・ファイル名は前と同じなので、コード(`SkillButtonUI`)は変えていない(ゲージは `DrawCircleGaugeF` で角度ごとに切るので菱形でもそのまま使える)。
+  - 確認: Debug x64 のビルドは通った。一時コードでトレーニングで撮った(`../tools/SkillIconGen/game_ink.png`。一時コードは消した)。モックの `skill_icon_mock.html` の P22 は丸のまま。
+
+### 2026-11-29 必殺技状態のゲージを時間で減らす
+- LT で必殺技状態に入っても、ゲージをすぐ0にしない。発動中は `Player::UpdateUltDrain`(LT の処理の直後)で満タンから20秒(`kUltDrainFrame`、タイムスケールを掛ける)で減り、0になったら `EndUlt`(`m_isUltimating=false`・ゲージ0)。
+  - 専用必殺技(`PlayerStateUlt`)の間は減らさない。`PlayerStateUlt::Exit` とデバッグの RT も `EndUlt`。
+  - 発動中は `AddUltGauge` で増えない。トレーニングの「ゲージ無限」は毎フレーム満タンにするので、その間は終わらない。
+- `UltGauge` を float にした(`AddUltGauge(float)` / `GetUltGauge()` も float)。`AttackCol.cpp` の `kUltGaugeGainPerHitNormal`(0.7)は int で0になっていたので float にした → **通常攻撃でもゲージが0.7ずつたまるようになった**(前は0)。`kSkillGaugeGainPerHit`(1.5)は int のまま(1)。
+- HUD: 発動中は満タンの点滅(`UltGauge_circle`)を出さない。表示は今まで通り `Follow` で追いかける。
+- 発動中の UI のエフェクトはモック(`../tools/UltActiveMock/ult_active_mock.html`)で **U7 血の渦＋U4 燃える先** に決めて入れた(下の「必殺技の発動中のゲージの演出」)。
+- Debug x64 のビルドは通った。**ゲームでの確認はまだ**。
+
+### 2026-11-29 必殺技の発動中のゲージの演出(血の渦＋燃える先)
+- `PlayerHUD` の必殺技ゲージだけ。`m_ultActiveRate`(0〜1)を `UpdateUltActive` で `GetIsUltimating()` を見て入り12F・戻り15F(実フレーム)で動かし、これで全部の効き具合を決める。値は `PlayerHUD.cpp` 先頭の `kUltActive〜` / `kSwirl〜` / `kTip〜` / `kEmber〜`。
+- 赤く染まる: 青の画像の上に赤い版を `m_ultActiveRate` の濃さで重ねる(`DrawUltTinted` / `DrawUltGaugeTinted`。加算の層は青と赤の強さを分け合う)。対象は 紋章(`kUltActiveTintBase` で切れる)・縄(暗い所・たまった所)・にじむ光・先の光。
+- 血の渦: `hud_ultswirl.png`(半径84・長さ1ラジアンの弧の筋)を9本、加算で輪の外に反時計回りに回す。紋章の後・縄の前に描くので、輪の外にはみ出した分が見える。
+- 燃える先: 減っていく先に赤い光と白っぽい芯、火の粉(最大32個の配列 `m_embers`、1Fに0.75個、30Fで外へ散って少し落ちる)。画像は白い点 `hud_ultdot.png` に `SetDrawBright` で色を付ける。黒い輪の後(一番手前)。
+- 残りが25%を切ると、渦と炎だけ明滅する(`kUltUrge〜`。色は明滅しない)。
+- 画像は `../tools/HudGen/MakeUltActive.ps1` で作る(`UltGaugeColor_red` / `hud_ultglow_red` / `hud_spark_red` / `UltGaugeBase_red` は今の画像の色相を回したもの(モックの CSS の hue-rotate(140deg) saturate(1.6) と同じ計算)、`hud_ultswirl` / `hud_ultdot` は描いたもの)。**今の輪の画像を作り直したら、このスクリプトも流す**。
+- 確認: Debug・Release(x64)のビルドは通った。一時コードでデモステージ(`-bench -stage=1`)で発動させて撮った(`../tools/UltActiveMock/game_sheet.png`。発動前・入り・発動直後・残り約85%/50%/少し/ほぼ0・終わった後)。一時コードは消した。**実際に LT で発動しての確認・血殺の演出(赤い画面)と重なったときの見え方はまだ**。火の粉はゲームの大きさだと小さめ。
+- 気づいたこと: `-bench -stage=2`(列車)は始まってすぐ SceneMain の更新が止まる(上に別のシーンが積まれている様子。チュートリアルかも)。撮るときはデモ(1)を使った。
+
+### 2026-11-29 銃兵・バズーカ兵の色を橙にした(剣士はそのまま)
+- 今まで剣士・銃兵・バズーカ兵は同じ白と青のテクスチャ(Meshy で作った `sasakiPlayer.fbm/Meshy_AI_9a8f….png`)だった。銃兵とバズーカ兵(どちらも体は `EnemyGun.mv1`)だけ、青い所を橙にした画像に替えた。
+- 案は `../tools/EnemyTexture/gunner_texture_compare.png`(今 / 1 赤 / 2 橙 / 3 緑 / 4 暗い鎧＋橙 / 5 Meshy の塗り直し)。**2 橙に決定**。5 は Meshy の Retexture API(元の UV のまま)で作った(10クレジット)。
+- 画像: `data/Enemy/EnemyGun/Gunner_Body.png`(体)と `data/Enemy/Part/Gunner/Gunner_Body.png`(左腕・頭。同じ画像)。`../tools/EnemyTexture/Recolor.ps1 -Hue 28 -SatRate 1.1 -ValRate 1.05` で元の画像の色相 170〜250° の所だけ回したもの。
+- mv1: `EnemyGun.mv1` と `Part/Gunner/LeftArm.mv1` のテクスチャのパスを替えた。`Part/Gunner/Head.mv1` は剣士の頭(`Part/Swordman/Head.mv1`)の色違いとして新しく作った。
+  ツールは `../tools/EnemyTexture/retarget.exe`(`MV1SetTextureColorFilePath` でパスだけ替えて圧縮なしで保存)。**画像のパスは mv1 のある場所からの相対で保存されるので、元の mv1 は出力と同じフォルダに置いてから流す**。アニメは前の mv1 と全部同じ(animcmp で差0)。
+- コード: `AsyncData::EnemyGunnerPartHeadModel` を足し、`System::LoadEnemy` の Gunner / Bazooka で読む。`EnemyGunner` / `EnemyBazooka` の頭をこれにした。
+- 確認: Release(x64)のビルドは通った。`-bench=300 -stage=3` は正常に終わった。DxLib の標準の描画で体が橙になるのは撮って見た。**ゲームの中(LitModelPS)での見え方・部位破壊で落ちる頭と腕の色はまだ見ていない**。
+### 2026-11-29 列車のエンディングの始まりに翼を出す
+- ユーザー:「最期のキングメッカを倒した後の演出は最初の時、羽をだすようにして」。
+- `Player::SetEventWing(bool)`(`m_isEventWing`): 必殺技状態でなくても血の翼(`BloodWing`)を出す。出すときは必殺技状態でなければ発動の演出(`StartBloodWingActivate`)から。`BloodWingUpdate` は `m_isHidden` のときも翼を消すようにした。
+- `TunnelEnding`: Wait でトドメの演出・血殺が終わった最初のフレームに `SetEventWing(true)`(`m_isWingShown`)。Gaze が終わってカメラが引く(歩けるようになる)ところで `SetEventWing(false)`。スキップ・デストラクタでも消す。
+- 確認: Release(x64)でビルドが通った。`-bench=1250 -stage=2 -ending` を15Fおきに撮った(一時コード・消した): 始まってすぐ発動の演出 → 翼のまま出口へ → 白い霧・見上げる間も翼 → カメラが引いたところ(約900F)で消える。**実際にキングメッカを倒しての確認はまだ**。
+- (追記)確認用に、ボスの Enemy Debug ウィンドウ(F2)の Kingmech の欄に **「HP 1」ボタン**(`BossEnemyKingmech::DrawDebugWindowExtra`)を足した。押すと HP が1になり、次の一撃でトドメに入る。Lock HP が入っていると戻る。
+- (追記)ボスの HP を1にするのは **H キー**でもできる(`BossEnemyKingmech::Update`、Debug・Release どちらでも。Lock HP のときは F2 の画面を出していると戻る)。
+- (追記)**十字の左上に「LB の板」を足した**(前に決めた追加の物。ユーザーの指示)。`SkillButtonUI::DrawLbPlate`: 真ん中から左上へ縦横92(設計座標)に、赤黒の小さな菱形の板(半分の対角線22)と LB の印。普段は印を薄く(115)、LB を押している間(墨がにじむ進み `m_lbRate`)は印が濃くなり、縁が赤く(2px)、後ろに赤い光(`skill_glow`)。真ん中の家紋が LB に替わるのはそのまま。値は .cpp 先頭の `kLbPlate〜`。
+  - 確認: Debug・Release x64 のビルドは通った。一時コードでトレーニングで普段と LB 中を撮った(`../tools/SkillIconGen/game_lbplate.png`。一時コードは消した)。
+- (追記)**ボタンを押した瞬間、その所の板が光るようにした**(ユーザーの指示)。X・Y・A・B・LB を `Input::IsTriggered` で見て `m_press[]` を1にし、15F で0へ(`kPressDecay`)。`DrawPressFlash`: 板の形の光(`skill_glow` を板の大きさに合わせて加算、少し広がりながら消える)＋板の縁を明るい線で。色は X=水色・Y=赤・A・B=淡い桃色・LB=赤。押した瞬間はボタン(LB 中はスキルのアイコン)が最大 1.15 倍に跳ねてすぐ戻る(`Pop`)。左上の LB の板も同じく光る(真ん中の LB の印は跳ねない)。値は .cpp 先頭の `kPress〜`。
+  - 確認: Debug・Release x64 のビルドは通った。一時コードで「押した」ことにしてトレーニングで撮った(`../tools/SkillIconGen/game_press.png`。左=X と A、右=LB 中に Y と LB。一時コードは消した)。コントローラーで実際に押す確認はまだ。
+
+### 2026-11-29 剣兵の剣を別のモデルに切り出した(Sword.mv1)
+- `data/Enemy/Part/Swordman/Sword.mv1`(228三角形・骨なし、テクスチャは同じフォルダの `sasakiPlayer.fbm`)。武器を奪う演出で、試作の刀(プレイヤーの刀の複製)の代わりに使える。**まだコードからは使っていない**。
+- 元は Enemy.mv1 のフレーム `Paladin_J_Nordstrom.001`(剣のメッシュ)。骨 `mixamorig:Sword_joint`(右手の子)に100%ついている。
+- 頂点は Sword_joint の空間(回転だけ)・原点は Sword_joint。刃は -Z(約81)、柄頭は +Z(約20)。回すときの中心は `VGet(-6.104f, -0.666f, -30.365f)`。
+- 手に重ねる: `MV1SetMatrix(剣, MV1GetFrameLocalWorldMatrix(敵, Sword_joint))`(敵の大きさも入っている)。敵の剣は `MV1SetMeshVisible` で `.001` のフレームのメッシュを消す(試作の `SetEnemyWeaponHidden` はフレームごと消している)。
+- 作り方・確かめ方は `../tools/EnemySwordExtract/README.md`。3つのアニメで、元の剣を消して切り出した剣を重ねた絵が元と同じになるのを確認した(`verify_*.png`)。
+- (追記)試作の奪った剣(`[GBSteal]` の `GuardBreakSteal`)を Sword.mv1 に差し替えた(前はプレイヤーの刀の複製)。`MV1LoadModel` で直接読んでいる(試作なので AsyncData には足していない)。飛んでいる間は剣の真ん中を中心に回す。Debug・Release のビルドは通り、`GBSTEAL_AUTO=sword` の自動テストで左手に青い剣を持って投げ、剣兵が死ぬのを撮って確認した。
+- 本番の「奪える武器」を自分で書くための手順は `../進捗/note_奪える武器の実装手順.md`(全体の流れ・役割の分け方・手順1〜9の骨組みと TODO・なぜそう書くか)。
+
+### 2026-11-30 奪える武器(本番)手順2-1〜2-3 まで(ユーザーが書いている)
+- 手順は `../進捗/note_奪える武器の実装手順.md`。**次は手順2-4(`Player` の `m_stolenWeapon` / `ReceiveStolenWeapon` / `HasStolenWeapon`、Update・Draw で武器を回す)から**。その次が2-5(`EnemyBase` の `CreateStolenWeapon` / `OnStolenWeaponHit` / `OnStolenWeaponReturned`)。
+- できているもの(`Character/Player/StolenWeapon/`、vcxproj/filters に登録済み):
+  - `StolenWeapon.h/.cpp`: `UseWeaponProfile`(構造体)、基底 `StolenWeapon`(Phase、`Update` で `m_frame` を進めて Phase ごとに分ける、`Use`・`ReturnToOwner`・`ChangePhase`、`m_modelHandle = -1`、デストラクタでモデルを消す)。
+  - 中間クラス(ThrowWeapon / ShootWeapon)は作らないことにした(11/30。投げる武器が3つになったらまとめる)。3つの武器は `StolenWeapon` を直接継承: `SwordmanSwordWeapon`(OnUse・UpdateUsed・CalcThrownMatrix・Draw まで書いた)、`KingmechGatlingWeapon`・`BazookaRPG7Weapon`(空の骨組み)。
+- 残っている TODO(わざと後回し):
+  - `ReturnToOwner` の `OnStolenWeaponReturned()`、剣の `UpdateUsed` の `OnStolenWeaponHit()` はコメントアウト中(2-5で EnemyBase に足したら外す)。
+  - 基底の `UpdateToHand` は空。`Detach → ToHand → Held` に進める処理もまだ(今は Detach のまま止まる)。
+  - `m_modelHandle` は手順4・6・7で各武器のコンストラクタで入れる(剣は `Sword.mv1` を AsyncData に足してから)。
+- **11/30 の時点で直しかけ**: `StolenWeapon.h` のデストラクタが `virtual ~StolenWeapon() = default;` のまま、`.cpp` にも `~StolenWeapon()` の中身があるので**二重定義でビルドが通らないはず**。`.h` を `virtual ~StolenWeapon();` にする。剣の `Draw` の else に `return;`(手に持つ形を書くまで原点に描かないように)もまだ。
+- コミットはまだしていない(学校で続けるならコミット・プッシュが要る)。
+- (追記・11/30 学校)二重定義は直してあった。**手順2-4・3-1〜3-3 まで書いた**(`Player::ReceiveStolenWeapon`(持っていたら前のを返す)/ `HasStolenWeapon`、Update・Draw、`PlayerStateWeaponUse`、切り上げの後の分岐、落下の除外)。2-5 は `CreateStolenWeapon` / `OnStolenWeaponHit` だけ(`OnStolenWeaponReturned` はまだ)。`StolenWeapon::GetOwner` を足した。トレーニングの「立っているだけ」はガードしないようにした(各敵の OnDamage)。剣兵の guardRate 40→20。家で Debug x64 のビルドが通るのを確かめた。
+- **次**: ① `OnStolenWeaponReturned` を EnemyBase に足してコメントを外す ② 基底で `Detach → ToHand → Held` に進める(今は Detach のままなので `Use()` が何もしない) ③ 手順4(ガトリング)。4-3(600F 投げないとき・途中で抜けたとき、ボスは投げる/雑魚は返す)をどうするか決める。
+
+### 2026-12-01 奪える武器(本番)基底の Detach → ToHand → Held まで
+- `OnStolenWeaponReturned` は EnemyBase に入っていて、`ReturnToOwner` のコメントも外れている(前の「次」の①は済み)。
+- 基底 `StolenWeapon` の動きを**ボスのガトリング(`KingmechGatling::UpdateCut`)と同じ形**にした(ユーザーが決めた):
+  - `UpdateDetach`(ユーザー): `m_vel.y = kJumpSpeed`(25)から重力 `kGravity`(1.2)で跳ね上がる。`kDetachFrame`(20F)で `m_detachPos = m_pos` にして ToHand へ。
+  - `UpdateToHand`: `m_detachPos` は跳ね上がりの続きで動き続け、描く位置 `m_pos` = `Lerp(m_detachPos, GetHandPos(), smoothstep)`。`kToHandFrame`(25F)で Held へ。
+    Lerp の始まりに `m_pos` 自身を使わないのは、毎フレーム寄せが重なって速くなるため(`m_detachPos` = 何も引っ張らなかったときの位置)。
+  - `GetHandPos`: プレイヤーの `hand_l` の位置(プレイヤーがいなければ今の `m_pos`)。Held の間は毎フレーム `m_pos = GetHandPos()`。
+  - ToHand と Held を分けたままなのは、`Use()` を ToHand から受け付けるため。
+  - 名前: `m_toHandStart` → `m_detachPos`。ノートの 4-3 も合わせて直した。
+- Debug x64 のビルドは通った。**ゲームでの確認はまだ**。今は `m_pos` の最初の位置が無いので、武器はワールドの原点から跳ねる(4-4・6-3 の各武器のコンストラクタで入れると直る)。
+- **次は手順4-4(`KingmechGatlingWeapon`)から**。最初はコンストラクタ: `AsyncData::KingmechGatlingModel` を `MV1DuplicateModel` して `m_modelHandle`、切れた瞬間の行列(`KingmechGatling` の `cutMat`)の4行目を `m_pos`、平行移動を0にした `cutMat` を `m_baseRot`、ボスの `spine_03` のフレームを探す。そのあと `UpdateHeld`(回す)・`OnUse`・`UpdateUsed`・`GetUseProfile`・`Draw`。
+- コミットはまだ。
+
+### 2026-12-01 奪える武器(本番)手順4 ボスのガトリングを新しい仕組みに移した(Claude が書いた)
+- 時間が無いので手順4はClaudeが書き、ユーザーが読んで理解する形にした。
+- `UseWeaponProfile::comboIndex`(-1なら animName)。`PlayerStateWeaponUse::Enter` は comboIndex があれば ComboChain の行の animName・blendFrame を使い、`ChangeAnimWithModelHandle(player->m_modelHandle, ...)` で流す(前の投げと同じ)。
+- `StolenWeapon::ReturnToOwner` を virtual にした。
+- `KingmechGatlingWeapon`: コンストラクタで `cutMat` から `m_pos` と `m_baseRot`、ボスの `spine_03`。Detach・ToHand は基底を呼んでから回す(0.25)、Held 0.5、Used 0.7。`UpdateUsed` はボスへまっすぐ飛び、225以内か90Fで爆発 → `OnStolenWeaponHit`。`GetUseProfile` は空中弱5(comboIndex)・0.3倍・17.2Fで投げ・22Fで落下・`BossPartThrowCamera`。**`ReturnToOwner` は返さずに投げる**(Detach なら Held にしてから `Use()`)。
+- `KingmechGatling`(ボスの部品): Phase は Attached / Gone / Supply だけにした。`CalcArmMatrix`(腕の行列)・`Detach`(メッシュを消して Gone)を足し、Cut / Throw / UpdateCut / UpdateHold / UpdateThrown / Explode / GetHandPos / GetTargetPos とメンバーを消した。`DebugRemove` は `Detach` を呼ぶだけ。
+- `BossEnemyKingmech`: `CreateStolenWeapon`(Attached でなければ nullptr、外す前に行列を取る、`m_stolenGatling` に覚える)、`OnStolenWeaponHit`(前の OnGatlingExploded)、`ThrowStolenGatling`(BossPartThrow の600Fの待ちから。武器があれば `ReturnToOwner`=投げる、無ければ立ち上がる)。`OnDamage` の切り上げは `CreateStolenWeapon` → ダメージ・血・BossPartThrow・`player->ReceiveStolenWeapon`。`CutGatling` / `OnGatlingExploded` / `ThrowPart` は消した。
+- 4-7: `PlayerStateGuardBreakAttack::m_isToWeaponUse`(WeaponUse へ行く直前に true)。Exit で false なら `Player::ReturnStolenWeapon()`(足した)。
+- 4-8: `PlayerStateBossPartThrow.h/.cpp`(vcxproj/filters・Player.h の include/friend)、`Player::RequestBossPartThrow` / `m_bossPartThrowTarget`、`EnemyBase::ThrowPart`、GuardBreakAttack のボスの投げの分岐を消した。
+- 確認: Debug x64 のビルドは通った。一時コード(`GBSTEAL_AUTO=boss` でトレーニングに Kingmech を出す)で、切り上げで腕から切れる → 左手で回る → 投げる → 爆発で300ダメージ → 立ち上がる、を画面とログで確認した(一時コードは消した)。**600F 投げないとき・切り上げの途中で被弾したときはまだ試していない。実際に操作しての確認もまだ**。
+- 気になる所(まだ直していない): 投げた後もボスに当たるまでは `HasStolenWeapon()` が true(Player は Finished になってから手放す)。その間に別の敵でガードブレイク→切り上げをすると、飛んでいる武器のまま WeaponUse に入る。
+- **ユーザーが読んで理解したのは 4-4 まで**(12/01)。次は 4-5〜4-8 のコード(BossEnemyKingmech・KingmechGatling・BossPartThrow・PlayerStateGuardBreakAttack・Player)を読む。図解のページは https://claude.ai/artifact/BboKV5oE4ynNWR9U5gfCUP 。読み終わったら手順5(雑魚用のカメラを登録する)へ。
+
+### 2026-12-01 空中で m_isDieOut になった敵が着地で死ななかった件
+- 原因: `m_isDieOut` を見て `EnemyDie` に移るのは `EnemyHitDrop` の着地だけだった。打ち上げ(HitAir → AirStay → AirFall)や空中の横の攻撃(HitGround → AirStay → AirFall)で HP0 になると、着地で `NextAfterRecover`(Idle)に戻り、HP1・被弾しない敵として残っていた。
+- `EnemyAirFall` / `EnemyHitGround` / `EnemyHitLargeHit` の着地(床にいるとき `NextAfterRecover` へ行く所)で、`m_isDieOut` なら `m_isDead = true` → `EnemyDie`(HitDrop と同じ)。
+- `EnemyBase::OnDamage` の早期 return から `m_isDieOut` を外した(空中コンボを続けられるように)。叩きつけ・キリモミはやられ判定を切るので、それ以降は当たらない。ボス(R0 / R1 / Kingmech)の OnDamage の同じ return はそのまま。
+- Debug x64 のビルドは通った。**ゲームでの確認はまだ**。
+### 2026-12-01 奪ったバズーカ(ミサイル)が白くなる件
+- 原因(見込み): `GuardBreakSteal::Draw` を `DrawEffekseer3D` の後に `MV1DrawModel` で描いていたので、ミサイル・爆発のエフェクトが出ている間は Effekseer の描画の状態が残り、テクスチャが白くなることがあった。
+- `SceneMain::NormalDraw` でプレイヤーの直後(エフェクトより前)に描くようにし、描き方を敵が持っているときと同じ `ModelShaderManager::DrawModel` にした。
+- Debug・Release(x64)のビルドは通った。**ゲームでの確認はまだ**。
+
+### 2026-12-01 奪える武器(本番)手順5 雑魚用のカメラを登録した(Claude が書いた)
+- `CameraStateName::GuardBreakCamera` を足した(最初は StolenWeaponCamera にしたが、ユーザーの希望で改名)(`BossPartThrowCamera` の下)。`ChangeStateFromScene` で `GuardBreakCamera`(肩越しに見下ろす C3)を作る。試作の `GuardBreakStealCamera` をクラス名・ファイル名・`Type`(33)とも `GuardBreakCamera` に改名し、`[GBSteal] 試作` の印を外した(**手順8で試作と一緒に消さない**)。
+- `CameraManager.cpp`: Type→名前の switch に `GuardBreakCamera`、`IsFovOffsetCamera` に足した(ボス戦の視野角 +20° が消えないように。`BossPartThrowCamera` と同じ扱い)。
+- 敵の位置は**プレイヤーの武器から取る**(案1): `Player::GetStolenWeapon()` を足し、`GuardBreakCamera::UpdateEnemyPos` で `GetStolenWeapon()->GetOwner()`。`Battle/GuardBreakSteal.h` の include は消した。
+  - 見失ったら最後の位置のまま(ノートは「いなければ false」だったが、カメラが急に回るので変えた)。最初から武器が無ければプレイヤーの向きで見る。
+  - **試作(`PlayerStateGuardBreakSteal`)は武器を Player に持たせていないので、このカメラは敵を見なくなった**(プレイヤーの向きで見る)。試作は手順8で消す。
+- Debug・Release x64 のビルドは通った。**まだどの武器の `GetUseProfile` からも使っていない**(剣兵 手順6 で `camera = GuardBreakCamera` にする)。ゲームでの確認はまだ。
+- 次は手順6(剣兵)。ユーザーは手順5のコードを読む。
+
+### 2026-12-01 奪える武器(本番)手順6 剣兵(Claude が書いた)
+- 剣のモデル: `AsyncData::EnemySwordModel`(`data/Enemy/Part/Swordman/Sword.mv1`)。`System::LoadEnemy` の Swordman で読む(ステージのモデルなので `ReleaseStage` で消える。Terminate にも足した)。
+- 基底 `StolenWeapon` に `AxisMatrix`(試作の `GuardBreakSteal::AxisMatrix` を三項演算子なしで)・`SafeNorm`・`GetPlayerFramePos` を足した。**ノートは剣のクラスに置く形だったが、手順7の RPG7 でも使うので先に基底へ移した**。
+- `SwordmanSwordWeapon`: コンストラクタに `detachMat`(外れた瞬間の `mixamorig:Sword_joint` の行列)。Detach / ToHand はその向きのまま、Held は左手(前腕の向き＋上へ0.6)、Used は今までの投げ。描き方は `ModelShaderManager::DrawModel`(血殺中は黒)。
+  `GetUseProfile`: 空中弱攻撃5(`comboIndex`)、速さ0.5、使う17.2F、終わり22F、カメラ `GuardBreakCamera`。刺さったら `owner->OnStolenWeaponHit()`(コメントを外した)。
+- `EnemySwordman`: `CreateStolenWeapon`(剣の骨の行列を取る → 剣を隠す(`Paladin_J_Nordstrom.001`)→ `EnemyWeaponStolen` へ)、`OnStolenWeaponHit`(血殺 40F・スロー0.3を30F・カメラはそのまま → HP0。地上なら `EnemyDie`、空中なら `m_isDieOut` で `EnemyHitDrop`(下へ14)、やられ判定を切る)、`OnStolenWeaponReturned`(剣を出す → `NextAfterRecover`)。
+- `Character/Enemy/State/Hit/EnemyWeaponStolen`(新規、vcxproj/filters・EnemyBase.h の include/friend): `KnockDownLoop` をループ(0.5倍)、その場で止まる、300F で `NextAfterRecover`(保険)。
+- 入口: `EnemyBase::OnDamage` の最初のほう(`[GBSteal]` の前)で、`GuardBreakAttack1` が当たり `CreateStolenWeapon()` が武器を返したら、ダメージ(HP1は残す)・血しぶき → `player->ReceiveStolenWeapon` → return。**剣兵はここで return するので試作(`GuardBreakSteal::OnUpperHit`)には行かない**。バズーカ兵はまだ試作のまま。
+- Debug・Release x64 のビルドは通った。**ゲームでの確認はまだ**(トレーニングで剣兵を割る → 左手に剣 → 投げて刺さって血殺、剣兵のステートが EnemyWeaponStolen、Held の剣の向き、外れた瞬間の剣の位置)。
+- 次は手順7(バズーカ兵)。ユーザーは手順6のコードを読む。
+
+### 2026-12-02 奪える武器(本番)手順7 バズーカ兵(Claude が書いた)
+- 弾は `EnemyBazookaMissile` を使い回す。コンストラクタの最後に `Collider::Faction faction`(省略で Enemy)。Player のときは: 地面の予告の円を出さない、飛んでいる判定・爆発の判定の陣営が Player、爆発の `AttackData::isStolenWeapon = true`(足した)。敵の弾の動きは今まで通り。
+- `EnemyBazookaMissileCol::OnCollision`: 自分の陣営が Player なら、敵・ボスのやられ判定(Hit)に触れたら爆発。
+- `EnemyBase::OnDamage`: 切り上げの奪う処理のすぐ後で、`data.isStolenWeapon` なら `OnStolenWeaponHit()` → return。
+- **`EnemyBase::OnStolenWeaponHit` の標準を「雑魚なら `DieByStolenWeapon()`、ボスは何もしない」にした**(ノートは各敵の override。剣兵と同じ中身になったのでまとめた)。`DieByStolenWeapon`(protected): 血殺(40F・スロー0.3を30F・カメラそのまま。もう血殺中なら出し直さない)→ HP0・やられ判定を切る → 地上は `EnemyDie`、空中は `m_isDieOut` で `EnemyHitDrop`(下へ14)。2回目からは何もしない(RPG7 は何発も当たる)。定数は EnemyBase.cpp 先頭の `kStolen〜`。**剣兵の `OnStolenWeaponHit` の override と定数は消した**(同じ動き)。ガンナーなど奪えない雑魚も、爆発に巻き込まれたら即死する。
+- `BazookaRPG7Weapon`: コンストラクタに `detachMat`(敵の RPG7 の今の行列。`EnemyBazookaWeapon::GetMatrix` を足した)。Detach / ToHand は外れた向きのまま、Held は左肩に担ぐ(試作の形)。`OnUse` で発射口(`VGet(0,9,70)`)から奪った敵の胸へ5発(少しずつずらす)。まわりの敵は爆発の範囲(190)・飛んでいる判定に触れたら巻き込まれる(試作の PickTargets のような狙い分けはしていない)。`UpdateUsed` で弾を回し、全部終わって40F たったら Finished。撃ってから40F(アニメの終わり)は肩に担いだまま描く。
+- `GetUseProfile`: `animName = "AirBazookaFire"`(アニメCSVの key)、0.6倍、4Fから、14Fで撃つ、38Fで落下、ブレンド6、カメラ `GuardBreakCamera`。`UseWeaponProfile` に `blendFrame` を足し、`PlayerStateWeaponUse` は comboIndex が -1 なら `player->GetAnimName(animName)` で流す。
+- `EnemyBazooka`: `m_isWeaponStolen`(Draw で RPG7 を描かない)、`CreateStolenWeapon`(行列を取る → 隠す → `EnemyWeaponStolen`)、`OnStolenWeaponReturned`(出す → `NextAfterRecover`)。**バズーカ兵も EnemyBase::OnDamage で return するので、試作(`GuardBreakSteal::OnUpperHit`)には行かなくなった**。
+- 確認: Debug x64 のビルドは通った。`GBSTEAL_AUTO=baz` の自動テストで、切り上げで RPG7 が外れる → 左肩に担ぐ → 撃つ → 血殺 → バズーカ兵が `EnemyDie` を画面とログで確認した。**まわりの剣兵が巻き込まれたか、切り上げの途中で被弾したとき・実際の操作はまだ見ていない**。
+- 次は手順8(試作を消す)。
+
+### 2026-12-02 剣のガードブレイクの血殺でカメラが上に傾く件
+- 原因: 新しい `PlayerStateWeaponUse` はアニメの `endFrame`(剣は22F)で落下に移る。剣は約9Fで刺さるので、血殺が始まって実フレームで約2F後にステートが終わり、カメラが `PlayerFollowCamera` に戻っていた。`PlayerFollowCamera::Enter` は縦の角度を π/10 に戻すので、見下ろしていたカメラが血殺の最中に起き上がって見えた(試作 `PlayerStateGuardBreakSteal` は血殺から実フレーム45Fは待っていた)。
+- `UseWeaponProfile::afterKillFrame`(-1 なら今まで通り endFrame で落ちる)。0以上なら、使った後に血殺(`GetIsUltimating`)が始まってから実フレームでその数だけ待って落ちる。血殺が始まる前は、endFrame を過ぎても武器が飛んでいる間は待つ。当たらなかったときは入ってから実フレーム150F(`kTimeout`)で落ちる。
+- 剣だけ 45(試作と同じ)。RPG7・ガトリングは -1 のまま。
+- Debug(x64)でビルドは通った。**ゲームでの確認はまだ**。
+- (追記)**バズーカでまわりの敵も狙うようにした**(ユーザーの案)。
+  - `StolenWeapon` に `std::weak_ptr<EnemyManager> m_enemyManager` と `Init(enemyManager)`。武器を作るのは敵で、敵は EnemyManager を持っていないので、**`Player::ReceiveStolenWeapon` で `Init(m_enemyManager)` を呼ぶ**(コンストラクタでは渡さない)。
+  - `BazookaRPG7Weapon::PickTargets`: [0]=奪った敵、その後に奪った敵から1500以内の敵を近い順に3体まで(死んでいる・処刑中・ボスは除く)。1体に1発ずつ撃ち、5発に足りない分は奪った敵へ(狙うのは最大4体なのでいつも5発)。値は .cpp 先頭の `kNeighborRange` / `kNeighborNum` / `kMissileNum`(最低の数)。
+  - 自動テスト(`GBSTEAL_AUTO=baz`、バズーカ兵の左右に剣兵2体)で、3体とも倒れるのを画面で確認した。剣は1体だけのまま(巻き込みは後で決める。案は刺さった所で衝撃波)。
+
+### 2026-12-02 奪った武器を手に取るまで回す(UpdateSpin)
+- `StolenWeapon` に `UpdateSpin(速さ)`(`m_spinAngle` を 速さ×タイムスケール 進める)と `CalcSpinMatrix(向き, 軸, 中心)`(中心で回す → 向き → `m_pos`。軸・中心はモデルの空間)。Kingmech の `AddSpin` / `m_spinAngle` はこれに置き換えた(動きは同じ)。
+- 剣・RPG7 も `UpdateDetach` / `UpdateToHand` で回す(前は外れた瞬間の向きのまま動いていた)。軸はどちらもモデルの X(縦に回る)。剣は 0.4/F・中心 `kSwordCenter`、RPG7 は 0.3/F・中心 `kRPG7Center`(RPG7.x の頂点の範囲の真ん中 0,1.1,-13.6)。
+- 手に取った瞬間(Held)は今まで通り持つ形へ一気に切り替わる。
+- Debug x64 のビルドは通った(出力は scratchpad)。**ゲームでの確認はまだ**(回る向き・速さ、手に取る瞬間の切り替わり)。
+
+### 2026-12-02 ガードブレイクを溜め攻撃・スキルで割るようにした(A案)
+- 強攻撃ではもう割れない(弱攻撃と同じくゲージ → 満タンで弾く)。割れるのは: 溜め攻撃の2発目(`AttackType::ChargeAttack` = 8、`ComboChain01.csv` のチャージ攻撃2の attackType を 8 に)・スキル強の Skill0(`comboIndex == SkillAttack0`)・スキル弱の各段の最後の一撃(`SkillLightAttack && isLastHit`。1段目なら22F)。
+- `EnemyGuard::OnGuardHit` が `GuardHitResult`(Blocked = ここで終わる / DamageOnly = ダメージだけでガードのまま / Damage = 今まで通り)を返す。スキル弱の途中の当たりは DamageOnly(BlockHit のアニメ、確定ヒットは入れない)、スキル強(Skill0 以外)・必殺技は Damage。
+- OnDamage(EnemyBase・海賊R0・R1・Kingmech): ガード中は必ず OnGuardHit を呼び、Blocked なら return、DamageOnly なら HP・血・死ぬ処理まで通してステートの切り替えの前で return。
+- `Player::UpdateGuardBreakChance`: 溜め攻撃・スキル攻撃のステート中でもチャンスに入る(スキルは途中で止まる)。
+- (変更)溜め攻撃は**1発目で割る**: `ComboChain01.csv` のチャージ攻撃1・2とも attackType 8。1発目が強攻撃(攻撃力100)のままだと parryGauge 100 に1回で届いて弾かれていた。
+- 割った一撃にはダメージが入らない。ガード中の敵にはスキル弱の1段目(22F)でほぼ割れる。ガードの時間切れ(guardTime)は DamageOnly でも戻していない。
+- Debug x64 のビルドは通った。**ゲームでの確認はまだ**。
+
+### 2026-12-02 奪える武器(本番)手順8 試作を消した(Claude が書いた)
+- 消したファイル: `Battle/GuardBreakSteal.h/.cpp`、`Character/Player/State/Attack/PlayerStateGuardBreakSteal.h/.cpp`(vcxproj/filters からも)。`Camera/CameraState/GuardBreakCamera` は本番で使うので残した。
+- 消した差し込み: `EnemyBase.cpp` の include と `OnUpperHit`、`EnemyBase.h` の `m_gbStealWeaponHidden`・friend、`PlayerStateGuardBreakAttack.cpp` の include と「試作の武器を奪っていたら PlayerStateGuardBreakSteal へ」の if、`Player.h` の friend 2つ、`Player.cpp` の include と落下の除外の `PlayerStateGuardBreakSteal`、`SceneMain.cpp`(include・Init・Update・Draw・デストラクタ)、`EnemyBazooka::Draw` の `m_gbStealWeaponHidden`、`Application.cpp` の `-gbsteal`。
+- `ComboChain01.csv` のガードブレイクアタック0 のノックバックY 0 は仕様なので残した。
+- **自動テスト(`GBSTEAL_AUTO` / `GBSTEAL_SHOT` / `-gbsteal`)も一緒に無くなった**。欲しければ別のデバッグ機能として作り直す。
+- `[GBSteal]` の検索は0件。Debug・Release(x64)のビルドは通った。**手順4〜7の確かめ(ゲームでの操作)はまだ**。
+
+### 2026-12-02 チュートリアルの動画のページ(TutorialScene)
+- `Tutorial.csv` の type が `Movie` の行は動画として流す。`Page::isMovie`、`ChangePage(next)`(前のページの動画を `PauseMovieToGraph`、新しいページが動画なら `SeekMovieToGraph(0)` → `PlayMovieToGraph(DX_PLAYTYPE_LOOP)`)。最初のページはコンストラクタの最後で `ChangePage(0)`。読み込みは画像と同じ `LoadGraph`、描画は `DrawExtendGraph`、解放は `DeleteGraph` のまま。
+- テスト用の4秒の動画 `data/Tutorial/test_movie.mp4` / `test_movie.ogv`(ffmpeg の testsrc2、640x360・音なし)。`Move` の2ページ目を `test_movie.mp4` にしてある(本番の動画ができたら差し替える)。
+- 確認: Debug・Release のビルドは通った。一時コードで Move の2ページ目を開いて撮り、mp4 が流れて4秒で頭に戻ることを確認した(このPC)。ogv・ページを行き来したときの頭出し・ほかのPCでの mp4 は未確認。mp4 が映らないPCがあれば ogv にする。
+
+### 2026-12-02 チュートリアルの攻撃の動画(切り抜き)
+- ユーザーの録画 `Videos/画面録画/画面録画 2026-12-02 214816.mp4`(1282x752・30fps。ウィンドウの枠込みで、ゲームは `crop=1280:720:1:31`)から4本を切り抜いた。640x360・H.264・音なし(`ffmpeg -ss 開始 -to 終わり -an -vf "crop=1280:720:1:31,scale=640:360:flags=lanczos,format=yuv420p" -c:v libx264 -crf 20`)。
+  - `attack_weak.mp4` 1.5〜4.5秒(弱4段) / `attack_heavy.mp4` 9.85〜12.0秒(強3段) / `attack_charge.mp4` 32.2〜35.2秒(ため→2段の斬撃) / `attack_rise.mp4` 18.4〜20.85秒(12/03 に差し替え。X×3→Y の回転斬り上げ(切り上げ攻撃3・index 28、判定4回)。最初は 12.6〜14.4秒の X→Y の切り上げ(7)だった)。
+  - 押した時刻は左下のボタン表示の光り方で割り出した(X の板は白く・Y の板は赤く光る)。
+- `Tutorial.csv` の `Attack` を画像1枚 → この動画4ページにした(`attack_0.png` は使わなくなった)。→ 同じ日に2ページに変えた(下の欄)
+- (同じ日に Attack を最初のチュートリアルにした。下の欄)
+
+### 2026-12-02 チュートリアルの1ページに画像・動画を2つ出す
+- `Tutorial.csv` の type・file を `;` で2つまで並べられる(例 `Movie;Movie,attack_weak.mp4;attack_heavy.mp4`)。3つ目からは読まない。type が足りなければ1つ目と同じ。
+  - `TutorialPageData::types / files`(vector)。`DataManager::LoadTutorial` で `Split(';')`(`kTutorialMediaMax` 2)。
+  - `TutorialScene::Page::media`(`Media` = handle・isMovie)。`ChangePage` は全部の動画を止める・頭から流す。`DrawMedia`: 1つなら今まで通り 640x360、2つなら 540x304 を間40で画面の真ん中に横並び(`kPairImage〜`)。見出し・説明・ページ数は今まで通り x=320(左へ寄せると後ろのHUDと重なった)。
+- `Attack` は2ページ: 1枚目 弱攻撃＋強攻撃の動画2つ、2枚目 ため攻撃。(12/03 に3・4枚目に切り上げ・空中攻撃を足したが、フェーズ2の `AirAttack` へ移した。下の 12/03 の欄)
+- **最初のチュートリアルを Attack にした**(`PhaseStage004.csv`(列車ステージ)の Start の eventParam を Move → Attack)。Move はどこからも出ない。
+- 確認: Debug・Release のビルドは通った。一時コードで列車ステージ(`-bench -stage=2`)で開いて撮り、2つ並びで両方流れること、ページを行き来して頭から流れ直すことを確認した(一時コードは消した)。実際に操作しての確認はまだ。
+
+### 2026-12-03 切り上げ・空中攻撃のチュートリアル(フェーズ2で出す)・列車ステージで撮り直した
+- `Tutorial.csv` に `AirAttack`: 1枚目 切り上げ攻撃(`attack_rise.mp4`)、2枚目 空中攻撃の弱＋強の2つ(`attack_air_weak.mp4`・`attack_air_heavy.mp4`)。`Attack` の3・4枚目から移した。
+- `PhaseStage004.csv`(列車ステージ)の `1,AllDead,A,2` の event を `Tutorial,AirAttack,60`(フェーズ2が始まって60F後に開く)。
+- 3本とも列車ステージで撮り直した(ユーザーの録画は使っていない)。一時コードで `-bench -stage=2` の中を自動で操作し(`Input::StartRecord` に毎フレーム1フレーム分のボタンを入れる)、毎フレーム JPEG に保存 → ffmpeg で 640x360・30fps・音なし。一時コードは消した。
+  - 切り上げ: X→X→X→Y で回転斬り上げ(index 0→1→2→28)、2.7秒。弱3の Y は入力の受付(comboInputStart 20)より前に押すと効かない。
+  - 空中弱: 回転斬り上げの後、落ちながら X を連打 → 空中弱1〜5(8→12)、3.0秒。**空中の X は近くに空中の敵がいないと空中弱5(叩き落とし)になる**ので、打ち上げた敵がいるときに撮る。回転斬り上げ(28)の最中の X は次へつながらなかった(押したのは落ち始めてから)。
+  - 空中強: ジャンプ→Y で地面へ突き下ろす(13)、1.6秒。着地の衝撃で剣兵2体が倒れる。
+- 確認: 一時コードでフェーズ1の敵を消して、フェーズ2の始まりで `AirAttack` の1ページ目が開くのを撮った。Debug・Release のビルドは通った。実際に遊んでの確認はまだ。
+
+### 2026-12-03 残りのチュートリアルの動画を撮った(どこに出すかの割り振り・動画だけ)
+- 割り振り(ユーザーが決めた): **列車ステージ(004)** 開始→1 攻撃 / 1→2 切り上げ・空中攻撃(ここまで入っている) / 2→3 部位破壊→確殺 / 3→4 スキル攻撃(弱・強)・敵のガード・ガードブレイク / 4→5 必殺技→血殺・真血殺・HUD の見方 / 5→6 ロックオンと対象の切り替え。
+  **チュートリアルステージ(006)** スタート 次の目的地を見る(RT)・チェックポイント / 最初の縦穴の前 ジャンプ・壁キック / 壁走りの前 壁走り / 倉庫 暗殺 / 最後の戦闘は空けておく。まだ置いていない: 回避・ジャスト回避、回復。
+- 動画は**出すステージで撮った**(一時コードで `-bench` の中を自動で操作して毎フレーム JPEG → ffmpeg で 640x360・30fps・音なし。一時コードは消した)。`data/Tutorial/` に置いた。
+  - 列車: `partbreak.mp4`(部位破壊 1.6秒)・`partbreak_kill.mp4`(確殺 2.6秒)・`skill_weak.mp4`(2.6秒)・`skill_heavy.mp4`(3.0秒)・`guard.mp4`(敵がガードする 2.2秒)・`guardbreak.mp4`(ため→ブレイク→Y→武器を奪って血殺 3.6秒)・`ult.mp4`(LT→スキルで血殺 3.6秒)・`ult_finish.mp4`(LT 2回で真血殺 5.4秒)・`lockon.mp4`(R3→右スティックで切り替え→戻す 4.2秒)。HUD は画像 `hud_gauge.png`(左上を切り抜き)・`hud_button.png`(左下を2倍)。フェーズ4の屋根の上は暗め。
+  - チュートリアルステージ: `wallkick.mp4`(最初の縦穴を壁キックで登る 2.6秒)・`wallrun.mp4`(Run_Dock の壁を走って向こうの足場へ 2.5秒)・`assassin.mp4`(倉庫の見張りの背後から暗殺 2.6秒)。
+- **まだ**: `Tutorial.csv` の行と、`PhaseStage004.csv` の 2→3・3→4・4→5・5→6 の event、チュートリアルステージ(006)の出す場所(敵を倒す前に出すなら EnterArea のフェーズが要る)。説明文も未作成。
+- チュートリアルステージにはチェックポイントが無かったので、RT の「次の目的地を見る」とチェックポイントの動画は撮れていない。→ 同じ日にチェックポイントを置いた(下の欄)。動画はまだ。
+- 撮るときに分かったこと: 見張り(Watch)の敵に Y を押すと暗殺になる(撮影では `SetIsPlayerFound(true)`)。ロックオンの切り替えは敵から約420まで近づかないと効かなかった。チュートリアルステージは登場演出の約330F は入力を受けない。
+
+### 2026-12-03 チュートリアル画面のデザイン(TutorialUI、T2 中央の一枚)
+- 案は `../tools/TutorialMock/tutorial_mock.html` の4つで、**T2(後ろのゲームを赤黒に透かし、真ん中の枠に動画と説明)に決定**。ポーズ・ステージセレクトと同じ MenuUI の素材を使う。
+- `UI/Menu/TutorialUI.h/.cpp`(MenuUI 継承、vcxproj/filters に登録)。`TutorialScene` が `unique_ptr` で持ち、描画は全部ここ。前の DrawContent / DrawMedia(白い文字だけ)は消した。
+  - 後ろ: 毎フレーム `GetDrawScreenGraph` で今の画面を写し、`GraphFilter(MONO)` → 赤を掛けて重ね、黒を 115 重ねる。そのうえに格子・ドットの雨・周辺減光。
+  - 枠: 150,52〜1130,648。見出しの帯に「チュートリアル」と右に「1 / 2」。動画は 16:9 で1つか2つ(2つなら下に見出し)、四隅に鉤。ページ名・線・説明は真ん中ぞろえ。送れる向きに矢印、下にページの菱形、下のボタン説明(最後のページは「A 閉じる / ← 前へ」)。値は .cpp 先頭。
+  - 説明文の `X` `Y` `A` `B` `RB` `LB` `RT` `LT` は `data/UI/button/` の画像にして描く(Shift-JIS の2バイト目に英字が来るので、2バイト文字を先に分けてから探す)。画像は読むときに透明な余白を切っている(X・Y は余白が大きい)。句読点は行の頭にしない。
+  - 演出: 開く(後ろ6F・枠は2F遅れで左から10F、ちらつき)、ページを替えると送った向きから8Fで入る、閉じる(10Fで右へ抜けて消え、14Fで `PopScene`)。開いてから10Fは入力を受けない。
+- `Tutorial.csv` に7列目 `caption`(動画ごとの見出し、`;` 区切り・省略可)。`TutorialPageData::captions`、`DataManager::LoadTutorial` で読む。Attack 0 と AirAttack 1 に入れた。
+- 確認: Debug(x64)はビルドが通った。一時コードでステージに入ってすぐ Attack / AirAttack を開き、Release(scratchpad に出したもの)で画面を撮った(一時コードは消した)。**Release(x64)は exe が起動中で上書きできなかった**。**ページ送り・閉じる演出・最後のページの表示は操作して見ていない**。
+
+### 2026-12-03 チュートリアルステージ(006)にチェックポイントを置いた
+- `data/Stage/Checkpoints/Stage006.csv`(4か所。列は Stage005 と同じ、半径は全部150):
+  - `CP_Start`(0,0,0、向き0、phase1): スタート。始まったときに中にいるので演出なしで起動済み。
+  - `CP_Warehouse`(3150,500,3200、向き0、phase1): 荷揚げ場から倉庫の見張りへ向かう幅3mの通路の入口(天井 y1050。柱は天井を抜ける)。スタートから見て最初の「次の目的地」。
+  - `CP_Neon`(2300,500,4550、向き-90、phase2): 倉庫の裏口(扉 x2630)を出た街。連続壁走り・空中暗殺の前。
+  - `CP_Courtyard`(-1350,100,4550、向き-90、phase3): 中庭(Area_Battle と同じ所)。3体の戦闘の前。
+  - 最後の縦穴の前には置いていない(移動だけのフェーズには置かない決まり)。最後の戦闘の後は「次」が無い。
+- 床の高さは `../tools/GateModel/probe_gap.exe` で当たり判定から測った(通路の入口は上から探すと y1100 の物に当たるので、y800 から探した)。
+- 確認: 一時コードで各チェックポイントの手前に置いて撮り、順番に踏ませた(一時コードは消した)。倉庫の通路の奥・裏口の前に柱と CHECKPOINT の文字が見え、踏むと last が 0→1→2→3 と進み、中庭で起動の演出が出た。**実際に歩いて踏む・死んで戻る・RT で見る確認はまだ**。Debug はビルドした。Release は exe が起動中でリンクできなかった。
+
+### 2026-12-03 チュートリアルステージ(006)に壁キック・壁走り・暗殺のチュートリアルを出すフェーズを足した(案1)
+- 場所に着いたら開くように、**エリアに入ったら進むフェーズを3つ前に足した**。遷移表 `PhaseStage006.csv`:
+  `0 Start→1` / `1 EnterArea Area_Kick→2 / Tutorial,WallKick,10` / `2 EnterArea Area_Run→3 / Tutorial,WallRun,10` / `3 EnterArea Area_Assassin→4 / Tutorial,Assassin,10` / `4 AllDead T1→5` / `5 AllDead T2→6` / `6 AllDead T3→7` / `7 EnterArea Area_Goal→-1 GameClear`。
+- 番号を付け直した物(前の番号 → 今):
+  - `Enemies/Enemies006.csv`: 見張り T1 1→4(Area_Assassin に入ったときに出る。部屋の中なので見えない所で出る)、空中暗殺の T2 2→5、中庭の3体 T3 3→6。
+  - `Gates/Stage006.csv`: 倉庫の裏口のシャッター openPhase 2→5、塔の縦穴のシャッター 4→7。
+  - `Checkpoints/Stage006.csv`: CP_Warehouse 1→4、CP_Neon 2→5、CP_Courtyard 3→6(CP_Start は1のまま)。
+- エリアを2つ足した(`PhaseAreas/Stage006.csv`。床の高さは probe_gap で測った): `Area_Kick`(0,150,650 / 700,150,100。操車場の、最初の縦穴の5mほど手前の幅いっぱい)、`Area_Run`(500,650,2000 / 100,150,500。荷揚げ場の、壁走りの足場の縁の約7m手前を横切る帯)。暗殺は前からある `Area_Assassin`(倉庫の通路)を使う。
+- `Tutorial.csv` に `WallKick` / `WallRun` / `Assassin`(1ページずつ、動画は wallkick / wallrun / assassin.mp4)。説明文は仮。
+- **Unity から書き出し直すと消える**: `Enemies006.csv` のフェーズ番号・`PhaseAreas/Stage006.csv` の Area_Kick / Area_Run(TutorialStageTool)、`Gates/Stage006.csv` の openPhase(GateAssetTool.ExportTutorialGates)。Unity 側も同じに直すこと(Unity MCP がつながらなかったので直していない)。
+- 確認: 一時コードで各エリアにプレイヤーを置き、敵は DebugClearEnemies で消して通した(一時コードは消した)。フェーズが 1→2→…→7 と進み、3つのチュートリアルが開いて動画と説明が出た。フェーズ4で見張りが部屋に出て、フェーズ5で裏口のシャッターが開いた。**実際に歩いて通す・死んでチェックポイントから戻る確認はまだ**。Debug・Release ともビルドした。
+- このときチュートリアルの画面(`TutorialScene` → `UI/Menu/TutorialUI`)は別の作業で作り直し中だった(撮った画面はその新しい見た目)。
+
+### 2026-12-04 列車ステージ(004)の残りのチュートリアルを登録した
+- `Tutorial.csv` に4つ(9ページ)を足した。説明の文は仮。
+  - `PartBreak`: 部位破壊(`partbreak.mp4`) → 確殺(`partbreak_kill.mp4`)
+  - `Skill`: スキル(`skill_weak.mp4`・`skill_heavy.mp4` を並べる) → 敵のガード(`guard.mp4`) → ガードブレイク(`guardbreak.mp4`)
+  - `Ult`: 必殺技(`ult.mp4`) → 真血殺(`ult_finish.mp4`) → 画面の見かた(`hud_gauge.png`・`hud_button.png` を並べる)
+  - `LockOn`: ロックオン(`lockon.mp4`)
+- `PhaseStage004.csv`: 2→3 `PartBreak`、3→4 `Skill`、4→5 `Ult`、5→6 `LockOn`(どれも 60F 後。前の 0→1・1→2 と同じ)。これで 12/03 の割り振りの列車の分は全部入った。
+- 確認: 一時コード(`-cpcheck`、消した)で列車ステージの敵をフェーズごとに消して 1→6 まで進め、6つのチュートリアル・13ページが順に開くのを撮った。新しい9ページは説明が2行に収まり、動画・画像も出た。Debug・Release ともビルドした。**実際に遊んで出るタイミングの確認はまだ**。
+- 気になる所: ロックオンの「R3」は文字のまま(ボタンの画像が無い)。部位破壊の「部位を失った敵は弱ります」は中身を確かめていない。
+
+### 2026-12-04 「次の目的地を見る」と HUD のチュートリアルを動画にした
+- `data/Tutorial/looknext.mp4`(3.0秒): チュートリアルステージ(006)のスタートで、登場の演出が終わってから RT を押し続ける(色が抜けて次のチェックポイントの紋が出る)。**ボタンは RT**(ユーザーは LT と言っていたが、コードは `IsPressed("RT")`)。
+  - スタートが原点なので、撮るときはデバッグの座標軸(`SceneMain::DrawGrid` の緑の線)を一時的に消した。
+- `data/Tutorial/hud_gauge.mp4`(6.6秒・左上を切り抜き)・`hud_button.mp4`(3.0秒・左下を拡大): 列車ステージのフェーズ4で、攻撃でゲージがたまる → LB＋X でスキル(25 使う) → 被弾で HP が減る → 必殺技ゲージが満タンで光る。切り抜く範囲は前の画像と同じ。
+- `Tutorial.csv`: `Ult` の3ページ目(画面の見かた)を画像2枚 → 動画2本にした。`LookNext`(次の目的地)を足した。前の `hud_gauge.png`・`hud_button.png` は使わなくなった(消していない)。
+- `PhaseStage006.csv`: 0→1 に `Tutorial,LookNext,30`。登場の演出の間は「イベント中」でチュートリアルを開かないので、演出が終わってから開く。
+- 確認: 一時コード(消した)で、006 のスタートで「次の目的地」が開くこと、列車で必殺技の3ページ目に動画2本が並んで流れることを撮った。Debug・Release ともビルドした。
+
+### 2026-12-04 チュートリアルステージの最初のチュートリアルが閉じなかった件
+- 原因: `SceneMain::NormalUpdate` の最初で `SetInputBlocked(GetIsEventPlaying())`(登場演出中なので true)→ 同じフレームの中で演出が終わる → 最後に `CanOpenTutorial()` が通って `TutorialScene` が開く。チュートリアルの間は SceneMain が更新されないので、入力止めが true のまま残り、A・B が効かなかった。
+- 直した(案2): チュートリアルを開く `if` の中、`PushScene` の直前で `Input::GetInstance().SetInputBlocked(false)`。
+- 確認: 一時コードで、チュートリアルが開いている間の入力止めが 直す前 1 → 直した後 0 になったのを記録した。実際にパッドで閉じる確認はまだ。Debug・Release ともビルドした。
+
+### 2026-12-04 LT・RT のボタン画像を赤黒にした・起動の引数 -tutorial
+- `data/UI/button/LT.png`・`RT.png` を LB・A・B と同じ赤黒にした(作り方は `../tools/ButtonIconGen/MakeTriggerLTRT.ps1`)。
+- 起動の引数 `-tutorial=Ult`(Tutorial.csv の id)でチュートリアルだけを開ける(`Application::Run`。前のシーンが無いので `Input::Init` もここで呼ぶ)。
+- 確認: Debug で `-tutorial=Ult`・`-tutorial=LookNext` を開いて撮り、説明文の中の LT・RT がほかのボタンと同じ大きさで読めることを見た。黒い縁は暗い背景だと見えない(A・B も同じ)。
+- 列車ステージの終わりの演出(`EndingUI::DrawSkip`)の Y を、輪の内側にぴったり入る大きさにした。Y.png は 64px のうち丸が 26px で周りが余白なので、その割合(`kButtonYContentRate`)で割って描く大きさを出す。`-bench=3000 -stage=2 -ending` で撮って確認した。
+- 「長押しでスキップ」が右端で切れていたので、文字の右端を `kSkipRightX`(1240)に合わせ、Y の位置は文字の幅から決めるようにした。
+- (12/04)大きくした Y ががびがびだった(32px のドット絵の Y.png を約1.5倍にニアレストで描いていた)。`data/UI/button/Y_hd.png`(128px、A.png を上下反転して字を Arial Bold の Y に描き替え)と、
+  それを描く大きさ(丸38px)にきれいに縮めた `Y_skip.png`(50px)を作り、`EndingUI` は `Y_skip.png` をほぼ等倍・バイリニアで描く(`kButtonYContentRate` = 97/128)。作り直しは `../tools/ButtonIconGen/MakeButtonY.ps1`。
+  ほかの所(暗殺・確殺UIなど)の `Y.png` はそのまま。Debug・Release をビルドし、`-bench -stage=2 -ending` で撮ってなめらかなのを確認した。
+
+### 2026-12-04 ステージセレクトの詳細を「画像を敷いて文字を重ねる」形にした(モックの C 案)
+- 案は `../tools/StageSelectMock/stage_select_mock.html` の C。右のパネルを 460,117〜1210,623(左の一覧と同じ高さ)に広げ、ステージの画像を全面に敷いて、下・左・上を暗くし、名前(32px)・説明・備考を重ねる。
+- `MenuUI` に画像モード(`SetDetailImageMode(true)`)を足した。**使うのはステージセレクトだけ**(ポーズ・トレーニング・チュートリアルなどの MenuUI は今まで通り)。
+  - `SetDetail(見出し, 名前, 説明, 画像)`: 名前が変わると前の画像から斜めに斬って替わる(10F、線が左から右へ進む。`DrawDetailImageSlashed` で新しい画像を斜めの線より左だけポリゴンで描く)。替わった直後12Fは少し白く光り、文字は10Fで右から入る。
+  - `SetDetailNotes({見出し, 中身})`: 画像の下に1行で並べる。今は「目安」(`StageInfo::targetClearSec`)と「自己ベスト」(`ResultScene::LoadBestScore` を public にした。無ければ ―)。
+  - 画像が -1 なら暗い地に網点・薄い大きな名前・NO IMAGE。値は `MenuUI.cpp` 先頭の `kImage〜` / `kSlash〜`。
+- 画像は `data/UI/StageSelect/stage番号.jpg`(番号は StageType、0〜5)。`StageSelectScene` が起動時に全部読み、デストラクタで消す。自己ベストも起動時に1回だけ読む。
+  - ゲームで撮った画面(`-shot=`)から切り出した: テスト=白い格子、デモ=箱の街、列車=車内の敵、ステージ1=屋上と夜の街(登場の演出)、チュートリアル=コンテナの間の操車場、トレーニング=赤い部屋。作り直しは `../tools/StageSelectMock/MakeGameImages.ps1`(撮った画面のパスと切り出す範囲が中に書いてある)。
+- 確認: Release(x64)のビルドは通った(別のセッションのゲームが動いていたので出力は scratchpad。**プロジェクトの exe はまだ前のまま**、Debug はビルドしていない)。タイトルから入力の記録(`-input=`)でステージセレクトに入り、6ステージ順に送って撮った: 画像・文字・備考の見た目と、斬って替わる動きを確認した。**実際にコントローラーで操作しての確認はまだ**。
+
+### 2026-12-04 シーンごとの BGM(魔王魂)
+- 曲は `data/Sound/BGM/` に**配布のファイル名のまま**置く(無い曲は鳴らないだけ。落ちない)。クレジットは「音楽：魔王魂」(まだ画面に出していない)。
+  | 名前 | 場面 | 曲 | ファイル |
+  |---|---|---|---|
+  | Title | タイトル | ガネーシャ | maou_loop_bgm_ethnic26.mp3 |
+  | StageSelect | ステージセレクト | alternative | maou_bgm_neorock47.mp3 |
+  | Stage_Cyber | ステージ1 | 潜入 | maou_loop_bgm_cyber06.mp3 |
+  | Stage_Train | 列車 | survive | maou_loop_bgm_neorock34.mp3 |
+  | Stage_Tutorial | チュートリアル | ミッションを解く鍵 | maou_loop_bgm_cyber17.mp3 |
+  | Stage_Demo | デモ | アポカリプス | maou_bgm_neorock50.mp3 |
+  | Stage_Test | テスト | Under World | maou_loop_bgm_cyber39.mp3 |
+  | Stage_Training | トレーニング | 廻廊 | maou_loop_bgm_cyber34.mp3 |
+  | Boss | ボス戦 | escape | maou_loop_bgm_neorock30.mp3 |
+  | GameOver | ゲームオーバー | 悲しみのモノクロ | maou_bgm_piano22.mp3 |
+  | Result | リザルト | スタンバイ | maou_loop_bgm_cyber03.mp3 |
+  | SadPiano | (未定・鳴らしていない) | mysterious moon | maou_bgm_piano12.mp3 |
+  - ダウンロードは `https://maou.audio/dl/bgm_ethnic26/maou_loop_bgm_ethnic26.mp3` の形(ログインなしは1日5曲まで)。
+- `SoundManager`: BGM は `SetCreateSoundDataType(DX_SOUNDDATATYPE_FILE)` で読む(メモリに展開せずファイルから流す。SE は今まで通り展開)。前の TitleBGM などの4曲は読まなくなった(ファイルも無い)。
+  - `PlayBgm(name)`: 同じ曲が鳴っていれば何もしない(トレーニングの設定変更・リスポーンで SceneMain を作り直しても続く)。フェード中の同じ曲は鳴らし直す。
+  - `ChangeBgm(name, fadeFrames)`: 今の曲をフェードアウトしながら次を鳴らす。曲ごとの音量倍率は Init の表(`kXxxBGMVolumeRate`)。`FadeOutBgm` / `SetBgmVolume` / `ToggleMute` は今の曲の倍率を使う。
+  - `SoundManager::Update`(フェード)は `System::Update` から `Application::Run` の毎フレームへ移した(タイトル・メニュー・ポーズ中も進む)。
+- 鳴らす所: TitleScene / StageSelectScene / ResultScene / GameOverScene のコンストラクタで `ChangeBgm`(30F)。ステージセレクトで決定したら `FadeOutBgm`。
+  SceneMain::Init で `StageInfo::bgm`(追加した欄)を `ChangeBgm`。ボスは `PhaseManager::ApplyBossSettings`(BossAppear で60F、ボス戦の途中からのリスポーンはすぐ)。ポーズ・チュートリアル・トレーニングのメニューはそのまま流す。
+- 確認: Debug・Release(x64)のビルドは通った。曲が無い状態で Release の `-bench=300 -stage=3` は最後まで動いた。
+- (12/04)5曲を入れた: タイトル・ステージセレクト・ステージ1・ボス・リザルト。**残りの7曲(列車・チュートリアル・デモ・テスト・トレーニング・ゲームオーバー・piano12)はまだ**(1日5曲まで)。
+  一時ログで、タイトルとステージ1の曲が読めて再生中になる(長さ127秒・79秒)ことを確認した。耳での確認・ボス・リザルト・フェードはまだ。
+  **Debug の exe はこのとき DxLib_Init で失敗して起動しなかった**(Log.txt は2行だけ。変更前の Release は動いた。今回の変更は DxLib_Init より後なので別の原因)。
+- (12/04 家)さらに5曲を入れた: 列車・チュートリアル・トレーニング・ゲームオーバー・デモ(ユーザーがログインしてブラウザで落とした。curl ではログインなしの上限で HTML が返った)。ffprobe で全部 mp3 として読めた(128・137・98・117・162秒)。
+  **残りはテスト(cyber39)と piano12 の2曲**。ゲームで鳴らしての確認はまだ。
+
+### 2026-12-04 プレイヤーのSE(audiostock)
+- 候補の一覧は `tools/AudiostockSearch/player_se_list.md`。ユーザーが選んで自分でダウンロードした WAV(`Downloads\audiostock_<id>.wav`)を
+  `tools/SePrep/PrepPlayerSe.sh`(ffmpeg。前後の無音を切る・ピーク -1dB・44.1kHz 16bit)で `data/Sound/SE/Player/` に書き出した。
+  - HitSlash(斬撃：武器を突き立てる3 850661。最初はザク 1349970)/ HitBlood(ザシュ 1696828)/ KickUp(1737177)/ HeavyLanding(ドオォーン 1395923、1.5秒からフェードして2.5秒で切る)/
+    ChargeSwing(大剣振り下ろし 1738497)/ ChargeWave(衝撃波02 884848)/ Footstep(道路を走る 104457 を 0.27〜6.288秒で切ったループ)/
+    FootstepFast(Footstep を atempo=1.3)/ Jump(1735171)/ Land(スタッ 52495)/ WallKick(1561378)/ Die(ドシャァ 1410662)/ HeartBeat(14477、切らない)/ Heal(ピュルルル 85163)
+- `SoundManager::Init`: プレイヤーのSEは表(名前・ファイル・音量倍率)で読む。`LoadSoundMem(..., 3)` で同じ音を重ねて鳴らせる。前の自前のスロット(`SeSlot`)と古いプレイヤーのSE(AttackSwordSE・WalkSE・PlayerHit など)は消した。`PlaySE`/`PlaySELoop` は読めていない(-1)音は鳴らさない。
+- 鳴らす所: 振り=CSV の seName(`PlayerStateAttack::SwingSeCheck` を戻した。溜め攻撃は `PlayerStateChargeAttack` で1回)/ ヒット=`AttackCol::GetHitSeName`(強・溜め・ガードブレイク・落下系=HitBlood、ほか=HitSlash、必殺技=HitBlood)/
+  落下攻撃の着地=HeavyLanding(弱は Land)/ 登場演出の着地=HeavyLanding / Move・FastRun の間=Footstep・FootstepFast のループ / Jump / Fall の着地=Land / WallKick / 死亡=Die(アニメ 0.5 で。`kFallSeRate` 仮)/
+  `LowHpInkUI` が効いている間=HeartBeat のループ / `Player::Heal`=Heal
+- `ComboChain01.csv` の seName: チャージ攻撃1=ChargeSwing、チャージ攻撃2=ChargeWave、切り上げ攻撃2=KickAirSE(KickUp.wav)。
+- ガードの音(ユーザーが入れた `data/Sound/SE/Player/` の mp3): GuardHit=`ガードヒットse.mp3`・GuardHit2=`ガードヒットse (2).mp3`(交互に)・GuardParry=`ガード弾きse.mp3`。
+  `EnemyBase::PlayGuardSe(isParry)` で鳴らして「この当たりはガードされた」の印を付け、`AttackCol` は `OnDamageInterFace` の後に `TakeHitGuarded()` を見て斬った音(HitSlash など)を鳴らさない。
+  鳴らす所: ガードに入った当たり(EnemyBase・R0・R1・Kingmech の OnDamage)/ `EnemyGuard::OnGuardHit` の受けた・スキル弱の途中=GuardHit、弾き(EnemyParry へ)=GuardParry、ガードブレイク=GuardParry＋斬った音。
+- 振りのSEを回数分鳴らす: CSV の列 `seFrameRate`(割合)を **`seFrame`(フレーム。当たり判定と同じ数え方)** に変え、`seFrame`・`seName` を `;` 区切りで複数書けるようにした(名前が1つなら全部同じ音)。
+  `ComboNode::swingSes`(フレーム＋名前の並び)、`PlayerStateAttackBase::UpdateSwingSe` が `m_nextSwingSe` の番号を進めながら過ぎた分を鳴らす(通常の攻撃・溜め攻撃で共通。段が変わったら 0 に)。
+  今までの割合はアニメの長さ(`data/Player03.mv1` を測った。endFrame があればそこまで)を掛けてフレームに直した。複数回当たる行(強攻撃1・空中弱5・スキル弱1/2・空中スキル弱1・地上弱スキル1〜3・切り上げ攻撃3)は**仮で各当たり判定の2フレーム前**。
+  地上強攻撃2・3 は元の 0.35 を直すと 17.5・20.3 で、当たり判定(6・4)より後に鳴る(前からそう)。
+- 確認: Debug のビルドは通った。**動かしての確認はまだ**(ゲームが無くても DxLib の二重起動の検査で止まった)。見ること: 音量のバランス・死亡の音のタイミング・ポーズ中も心音が鳴り続ける・ガードブレイクに弾きの音でよいか・振りの音のフレーム。
+
+### 2026-12-04 演出中にポーズが開けない理由と、開けるようにするときの注意(調べただけ・コードは未変更)
+- **理由**: 専用の判定は無い。演出(`BattleManager::SetIsEventPlaying(true)`。登場演出・Kingmech のトドメ・列車のエンディング・チュートリアルの締め)の間、`SceneMain::NormalUpdate` の最初で `Input::SetInputBlocked(GetIsEventPlaying())` → `Input::Update` が `m_inputData` を全部 false にする。ポーズの判定(`IsTriggered("Start")`、トレーニングの設定メニューも)はその入力を見るので開かない。
+- **開けるようにする(ユーザーの希望。まだ作っていない)**: Start の判定だけ生の入力(`m_rawInputData`)を見る。
+  - 一緒に止まるので問題ないもの: 4つの演出のタイマー・フェーズは Update の中で数えている(実時間の時計は使っていない)。エフェクト・アニメ・`BossFinisherCamera` も SceneMain の Update の中。演出の中で音・動画は鳴らしていない。リザルトへの暗転(`FadeOutUpdate`)はポーズの判定を通らない。
+  - **直す所1**: `PauseScene::NormalUpdate` は自分で `input.Update()` するが、`m_isInputBlocked` が SceneMain が立てたまま残るので、**演出中に開くとポーズの操作ができず出られない**。ポーズを開くときにフラグを下ろす(閉じれば次のフレームで SceneMain が立て直す)。
+  - **直す所2**: ポーズを開くとき今のカメラの `Exit()` を呼んで `SetPhotoCamera()` している(SceneMain.cpp の Start の所)。`BossFinisherCamera::Exit` は空なので大丈夫。ほかの演出カメラ(登場演出・列車のエンディング・チュートリアルの締め)の Exit はまだ見ていない。
+  - そのほか: 開いた時点で鳴っている SE は最後まで鳴る(ふだんのポーズと同じ)。演出中にフォトモード・ステージ編集にも入れるようになる(演出は止まったままカメラだけ動く)。
+
+### 2026-12-04 ステージセレクトからテスト・デモを外した
+- `StageSelectScene.cpp` 先頭の `kSelectStages`(列車・ステージ1・チュートリアル・トレーニング)だけを出す。`s_cursor` はこの並びの番号、`GetCursorStage()` で StageType にする。
+- `StageType` の enum・`kStageInfos`・`-stage=番号`・画像 `stage番号.jpg`・自己ベストの番号は今まで通り(テスト・デモのデータも残っている)。
+- Debug(x64)でビルドは通った。Release は exe が起動中でリンクできなかった。ゲームでの確認はまだ。
+
+### 2026-12-05 BGM を audiostock の曲に入れ替えた
+- 選んだ経緯は `../tools/AudiostockSearch/bgm_candidates.html`。ダウンロードした WAV(`Downloads/audiostock_番号.wav`)を ffmpeg で ogg(`-q:a 6`)にして `data/Sound/BGM/as_場面_番号.ogg` に置いた。WAV の元は git に入れていない。
+- `SoundManager::Init` の表: Title=1083450(ピアノ)/ TitleAfter=1285588(和太鼓)/ StageSelect・Stage_Training=1134207 / Stage_Cyber=1572206 / Stage_Train=1191122 / Stage_Tutorial=849928 / Boss=152401 / Result=174765 / GameOver=832333。Stage_Demo・Stage_Test・SadPiano は魔王魂のまま。
+- `BgmEntry::isLoop`(`m_bgmLoops`)を足した。GameOver(10秒のジングル)だけ false で、1回だけ流れる。
+- タイトル: ロゴを斬った瞬間(`kImpactFrame`)に `StopBgm`、20F の無音のあと(`kAfterBgmFrame`)に `TitleAfter`。A で演出を飛ばしたときも `TitleAfter` にする。ピアノが流れるのはフェードインからロゴを斬るまでの約1.5秒だけ。
+- Debug・Release(x64)のビルドは通った。**音は聞いていない(ゲームで鳴るか・音量のバランス・ループのつなぎ目の確認はまだ)**。
+
+### 2026-12-05 血殺の一撃に当たった敵は死ぬ
+- `AttackData::isKessatsu`。`AttackCol` が `OnDamage` を呼ぶ前に `IsKessatsuHit`(必殺技の判定・スキル血殺の一撃。前から血殺を始めていた条件と同じ)で入れる。
+- `EnemyBase::OnDamage`: isKessatsu なら HP を0にして、あとは今までの HP0 の処理(地上はその場で `EnemyDie`、空中・打ち上げは `m_isDieOut` で着地したら死ぬ)。ガード中でも通す。
+- ボス(R0 / R1 / Kingmech)は `OnDamage` を自分で持っているので対象外(一撃では死なない)。
+- Debug・Release(x64)のビルドは通った。**ゲームでの確認はまだ**。
+
+### 2026-12-05 UI の SE(audiostock)を鳴らすようにした
+- 決めた19件は `../tools/AudiostockSearch/ui_se_list.md` の先頭。19件とも落として `data/Sound/SE/UI/` に置いた(MP3 で落ちたので、スクリプトは WAV が無ければ MP3 を読む)。
+- 落としたら `bash ../tools/SePrep/PrepUiSe.sh`(Downloads の `audiostock_番号.wav` → `data/Sound/SE/UI/名前.wav`。無音を切る・ピーク -1dB。長い物は切る: TitlePress 3秒・ResultBrush 最初の1.2秒・TitleFire 40秒モノラル)。
+- `SoundManager::Init` の `uiSes`(フォルダ `data/Sound/SE/UI/`、音量は .cpp 先頭の `kMenuSEVolumeRate` など)。焚き火(TitleFire)だけ長いのでバッファ1。
+- 鳴らす所:
+  - `MenuUI::SetCursor`(カーソルが変わったら Cursor。画像モード=ステージセレクトは ImageSwitch。`m_frame` が0の間=開いた直後は鳴らさない)・`MenuUI::StartDecide`(Decide)・`TrainingMenuUI::StartValueChange`(ValueChange)。ステージセレクト・ポーズ・トレーニング・カメラ設定は全部これ。
+  - Cancel: ステージセレクトの B・カメラ設定の B/Start・チュートリアルの B。PauseOpen/PauseClose: ポーズ(コンストラクタ / `Decide` の ReturnGame)・トレーニングメニュー(Init / `Close`)。
+  - PageTurn: `TutorialScene::ChangePage`(開いたときも)。
+  - タイトル: TitleFire と TitleWind(風、audiostock 54870。音のある 0.5〜14秒を切って継ぎ目をフェード、13.5秒。音量 `kTitleWindSEVolumeRate` 0.5)をループ(デストラクタで止める)、`kSlashFrame` で TitleSlash、PRESS の後の A で TitlePress。スキップしたときは斬る音は鳴らない。
+  - リザルト: `ResultUI::PlayTimedSe`(1フレームずつ進んだときだけ。Skip で飛んだ分は鳴らさない)。5項目が出る=ResultWrite、総合=ResultBrush、数字が止まる(技・殺・時・総合)=ResultCount、ハンコ(`kStampStart + kStampLen*4/5`)=RankDrum、S以上は RankS も。
+  - ゲームオーバー: コンストラクタで GameOver(BGM と重なる)。
+  - GaugeFull: スキル1回分たまった瞬間(`SkillButtonUI`)・必殺技が満タンになった瞬間(`PlayerHUD::m_lastUlt`)。
+  - Buzzer: `Player::CanSkillAttack(true)` でゲージが足りないとき(LB+X/Y を押したとき)。
+- Debug・Release(x64)のビルドは通った。**ゲームで鳴らしての確認はまだ**(音量・タイトルの斬る音のタイミング)。
+
+### 2026-12-05 プレイヤーの被弾エフェクト(白い閃光＋破片・カメラの揺れ・赤い縁)
+- モック(`../tools/HitMock/`)で C ＋カメラの揺れ＋縁を赤く(当たった方向ではなく画面の縁全体)に決めた。
+- `Player::OnDamage` のダメージが通った所(無敵時間でないとき・死亡の判定の前)で:
+  - `EffectManager::Play(AsyncData::PlayerDamageEffect, 足元+100, 0, 20)`。エフェクトは `data/Effect/Player/PlayerHit.efk`(1/20で作成。白い光の芯・十字の筋2本・白い破片が飛ぶ、約20F)。テクスチャは同じフォルダの `Texture/`(HitGlow / HitStreak / HitShard)。元データは `../EffectTools/PlayerHit/PlayerHit_v1/`、破片の画像は `gen_shard.ps1`。System の LoadCommon で読む。
+  - `CameraManager::StartCameraShake(kCameraShakePower 9, kCameraShakeTime 10)`(`Player.cpp` 先頭。使われていなかった定数を流用した)。
+- 赤い縁 `UI/Effect/DamageEdgeUI.h/.cpp`(UIBase 継承、Front、vcxproj/filters と `UIManager::InGameInit`(LowHpInkUI の後・画面の血と HUD の前)に登録): `Player::GetDamageTakenCount()` が増えたら 3F で濃くなり 47F で消える。画像は `data/UI/HUD/damage_edge.png`(640x360 を画面いっぱいに引き伸ばす。中心は透明、縁ほど暗い赤)。作り直しは `../tools/HitMock/MakeDamageEdge.ps1`(**PowerShell は変数名の大文字小文字を区別しない**ので `$W` と `$w` は同じ変数になる。最初これで画像が空になった)。
+- 確認: Debug・Release(x64)のビルドは通った。一時コードで90Fごとに被弾させてステージ1で撮った(閃光・破片・揺れ・赤い縁。`../tools/HitMock/game/game_hit_2f.png`・`game_hit_24f.png`。一時コードは消した)。**実際に敵の攻撃を受けての確認はまだ**(縁の濃さ・揺れの強さ、ジャスト回避や連続の被弾との重なり)。SE は今もコメントアウトのまま。
+
+### 2026-12-05 タイトルで A を押したときの PRESS A BUTTON の変化
+- 案はモック `../tools/TitlePressMock/` で比べて **A 白く光って抜ける**(メニューの決定 10a と同じ動き)に決めた。
+- `UI/Title/TitlePressUI`: `Decide()` を `TitleScene::NormalUpdate` の決定(SE TitlePress の所)で呼ぶ。16F で 1.22 倍まで大きくなりながら消える(濃さは (1-t)^2)、最初の 6F は強く光る。文字を8方向にずらして加算してにじませ、`data/UI/Menu/glow.png` を横に伸ばして加算で光の帯。画面の暗転(30F)と同時に進む。値は .cpp 先頭。
+- 確認: Debug・Release(x64)のビルドは通った。**ゲームで押して見る確認はまだ**。
+
+### 2026-12-05 起動直後に終わっていた件・一時コード [TEMP_TRAIL] を消した
+- `Application.cpp` で `DxLib_Init()` の行が前の行の `//[TEMP_TRAIL]` のコメントの後ろにつながって1行になり、`{ return false; }` だけが残って起動直後に終了コード -1 で終わっていた(ビルドはエラー・警告なしで通る)。12/04 のコミットの後、今日 Application.cpp を触ったセッションの編集で壊れたらしい(どれかは特定していない)。
+- ダッシュ・ジャンプのエフェクトを撮る一時コード [TEMP_TRAIL] を全部消した: `Player.cpp`(`g_trailCapture`・Update の最初の `-trailtest` / `-dashtest`)、`SceneMain.cpp`(`Log/trail_%03d.png` の保存)、`Application.cpp`(`-dashtest` の二重起動の許可)。`-trailtest` / `-dashtest` はもう使えない。
+- Debug・Release(x64)のビルドは通った。両方 `-bench=180` で起動して正常終了。
+
+### 2026-12-06 トレーニングでもポーズ(カメラ設定・フォトモード)を開けるようにした
+- `SceneMain::NormalUpdate`: トレーニング中は **Start = 設定メニュー(TrainingMenuScene)、View ボタン(入力名 `"="`、キーボードは V)= ポーズ(PauseScene)**。`"="` はそれまでどこからも使われていなかった。
+- フォトモード・ステージ編集中(`isFreeCamera`)は、トレーニングでも Start でポーズを開く(ポーズに戻ってフォトモードを抜けられるように)。
+- Debug・Release(x64)のビルドは通った。**ゲームでの確認はまだ**。
+- (追記)トレーニングの設定に**「敵の油断」(OFF / ON、最初は OFF)**を足した(敵の欠損の下)。`TrainingManager::Settings::enemyUnaware`、`TrainingMenuScene` の `MenuItem::EnemyUnaware`。
+  - ON なら `TrainingManager::SpawnSlot` で敵を出すたびに `SetIsPlayerFound(false)`(暗殺できる)。**ボス(`IsBoss()`)は対象外**。
+  - 気付くのは攻撃を受けたときだけ(Idle で出すので視界では気付かない)。敵の動きが「攻撃する」「通常」でも、殴るまでは暗殺できる。
+  - Debug・Release(x64)のビルドは通った。**メニューの見た目(9項目)・ゲームでの暗殺の確認はまだ**。

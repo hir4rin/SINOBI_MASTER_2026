@@ -220,6 +220,7 @@
     <ClCompile Include="Character\Player\State\Defence\PlayerHitAirState.cpp" />
     <ClCompile Include="Character\Player\State\Defence\PlayerAttackParried.cpp" />
     <ClCompile Include="Character\Player\State\Locomotion\PlayerStateFall.cpp" />
+    <ClCompile Include="Character\Player\State\Locomotion\PlayerStateAirStay.cpp" />
     <ClCompile Include="Character\Player\State\Locomotion\PlayerStateIdle.cpp" />
     <ClCompile Include="Character\Player\State\Locomotion\PlayerStateJump.cpp" />
     <ClCompile Include="Character\Player\State\Locomotion\PlayerStateMove.cpp" />
@@ -252,7 +253,12 @@
     <ClCompile Include="Character\Enemy\Kingmech\State\BossPartThrow.cpp" />
     <ClCompile Include="Character\Enemy\Kingmech\State\KingmechGatlingSupply.cpp" />
     <ClCompile Include="Character\Enemy\Kingmech\State\KingmechMissileTurn.cpp" />
-    <ClCompile Include="Character\Player\State\Attack\PlayerStateBossPartThrow.cpp" />
+    <ClCompile Include="Character\Player\State\Attack\PlayerStateWeaponUse.cpp" />
+    <ClCompile Include="Character\Player\StolenWeapon\StolenWeapon.cpp" />
+    <ClCompile Include="Character\Player\StolenWeapon\SwordmanSwordWeapon.cpp" />
+    <ClCompile Include="Character\Player\StolenWeapon\KingmechGatlingWeapon.cpp" />
+    <ClCompile Include="Character\Player\StolenWeapon\BazookaRPG7Weapon.cpp" />
+    <ClCompile Include="Camera\CameraState\GuardBreakCamera.cpp" />
     <ClCompile Include="Character\Enemy\BossPirate\State\BossArmDetached.cpp" />
     <ClCompile Include="Character\Enemy\BossPirate\State\BossArmReturn.cpp" />
     <ClCompile Include="Character\Enemy\BossPirate\Part\BossArm.cpp" />
@@ -273,6 +279,7 @@
     <ClCompile Include="Character\Enemy\State\Locomotion\EnemyPatrol.cpp" />
     <ClCompile Include="Character\Enemy\State\Hit\EnemyKnockBack.cpp" />
     <ClCompile Include="Character\Enemy\State\Hit\EnemyKnockDown.cpp" />
+    <ClCompile Include="Character\Enemy\State\Hit\EnemyWeaponStolen.cpp" />
     <ClCompile Include="Character\Enemy\State\Hit\EnemyAirStay.cpp" />
     <ClCompile Include="Character\Enemy\State\Hit\EnemyAirFall.cpp" />
     <ClCompile Include="Character\Enemy\State\Hit\EnemyHitDrop.cpp" />
@@ -318,6 +325,8 @@
     <ClCompile Include="imgui\backends\imgui_impl_win32.cpp" />
     <ClCompile Include="imgui\backends\imgui_impl_dx11.cpp" />
     <ClCompile Include="Scene\PauseScene.cpp" />
+    <ClCompile Include="Scene\CameraOptionScene.cpp" />
+    <ClCompile Include="Camera\CameraOption.cpp" />
     <ClCompile Include="Scene\TrainingMenuScene.cpp" />
     <ClCompile Include="Battle\TrainingManager.cpp" />
     <ClCompile Include="UI\Menu\TrainingMenuUI.cpp" />
@@ -347,17 +356,21 @@
     <ClCompile Include="Stage\Phase\PhaseAreaEditor.cpp" />
     <ClCompile Include="Stage\Phase\CheckpointEditor.cpp" />
     <ClCompile Include="Main\System.cpp" />
+    <ClCompile Include="Sound\SoundManager.cpp" />
     <ClCompile Include="UI\FontManager.cpp" />
     <ClCompile Include="UI\UIBase.cpp" />
     <ClCompile Include="UI\UIManager.cpp" />
     <ClCompile Include="UI\Effect\KessatsuUI.cpp" />
     <ClCompile Include="UI\Effect\ScreenBloodUI.cpp" />
     <ClCompile Include="UI\Effect\LowHpInkUI.cpp" />
+    <ClCompile Include="UI\Effect\DamageEdgeUI.cpp" />
     <ClCompile Include="UI\Effect\LookNextFxUI.cpp" />
     <ClCompile Include="UI\HUD\PlayerHUD.cpp" />
+    <ClCompile Include="UI\HUD\SkillButtonUI.cpp" />
     <ClCompile Include="UI\HUD\BossHpUI.cpp" />
     <ClCompile Include="UI\Menu\MenuUI.cpp" />
     <ClCompile Include="UI\Menu\PauseUI.cpp" />
+    <ClCompile Include="UI\Menu\TutorialUI.cpp" />
     <ClCompile Include="UI\Menu\ResultUI.cpp" />
     <ClCompile Include="UI\UIFont.cpp" />
   </ItemGroup>
@@ -445,6 +458,7 @@
     <ClInclude Include="Character\Player\State\Defence\PlayerHitAirState.h" />
     <ClInclude Include="Character\Player\State\Defence\PlayerAttackParried.h" />
     <ClInclude Include="Character\Player\State\Locomotion\PlayerStateFall.h" />
+    <ClInclude Include="Character\Player\State\Locomotion\PlayerStateAirStay.h" />
     <ClInclude Include="Character\Player\State\Locomotion\PlayerStateIdle.h" />
     <ClInclude Include="Character\Player\State\Locomotion\PlayerStateJump.h" />
     <ClInclude Include="Character\Player\State\Locomotion\PlayerStateMove.h" />
@@ -479,7 +493,12 @@
     <ClInclude Include="Character\Enemy\Kingmech\State\BossPartThrow.h" />
     <ClInclude Include="Character\Enemy\Kingmech\State\KingmechGatlingSupply.h" />
     <ClInclude Include="Character\Enemy\Kingmech\State\KingmechMissileTurn.h" />
-    <ClInclude Include="Character\Player\State\Attack\PlayerStateBossPartThrow.h" />
+    <ClInclude Include="Character\Player\State\Attack\PlayerStateWeaponUse.h" />
+    <ClInclude Include="Character\Player\StolenWeapon\StolenWeapon.h" />
+    <ClInclude Include="Character\Player\StolenWeapon\SwordmanSwordWeapon.h" />
+    <ClInclude Include="Character\Player\StolenWeapon\KingmechGatlingWeapon.h" />
+    <ClInclude Include="Character\Player\StolenWeapon\BazookaRPG7Weapon.h" />
+    <ClInclude Include="Camera\CameraState\GuardBreakCamera.h" />
     <ClInclude Include="Character\Enemy\BossPirate\State\BossArmDetached.h" />
     <ClInclude Include="Character\Enemy\BossPirate\State\BossArmReturn.h" />
     <ClInclude Include="Character\Enemy\BossPirate\Part\BossArm.h" />
@@ -500,6 +519,7 @@
     <ClInclude Include="Character\Enemy\State\Locomotion\EnemyPatrol.h" />
     <ClInclude Include="Character\Enemy\State\Hit\EnemyKnockBack.h" />
     <ClInclude Include="Character\Enemy\State\Hit\EnemyKnockDown.h" />
+    <ClInclude Include="Character\Enemy\State\Hit\EnemyWeaponStolen.h" />
     <ClInclude Include="Character\Enemy\State\Hit\EnemyAirStay.h" />
     <ClInclude Include="Character\Enemy\State\Hit\EnemyAirFall.h" />
     <ClInclude Include="Character\Enemy\State\Hit\EnemyHitDrop.h" />
@@ -545,6 +565,8 @@
     <ClInclude Include="imgui\backends\imgui_impl_win32.h" />
     <ClInclude Include="imgui\backends\imgui_impl_dx11.h" />
     <ClInclude Include="Scene\PauseScene.h" />
+    <ClInclude Include="Scene\CameraOptionScene.h" />
+    <ClInclude Include="Camera\CameraOption.h" />
     <ClInclude Include="Scene\TrainingMenuScene.h" />
     <ClInclude Include="Battle\TrainingManager.h" />
     <ClInclude Include="UI\Menu\TrainingMenuUI.h" />
@@ -582,17 +604,21 @@
     <ClInclude Include="Stage\StageInfo.h" />
     <ClInclude Include="Stage\WallZone\WallZoneEditor.h" />
     <ClInclude Include="Main\System.h" />
+    <ClInclude Include="Sound\SoundManager.h" />
     <ClInclude Include="UI\FontManager.h" />
     <ClInclude Include="UI\UIBase.h" />
     <ClInclude Include="UI\UIManager.h" />
     <ClInclude Include="UI\Effect\KessatsuUI.h" />
     <ClInclude Include="UI\Effect\ScreenBloodUI.h" />
     <ClInclude Include="UI\Effect\LowHpInkUI.h" />
+    <ClInclude Include="UI\Effect\DamageEdgeUI.h" />
     <ClInclude Include="UI\Effect\LookNextFxUI.h" />
     <ClInclude Include="UI\HUD\PlayerHUD.h" />
+    <ClInclude Include="UI\HUD\SkillButtonUI.h" />
     <ClInclude Include="UI\HUD\BossHpUI.h" />
     <ClInclude Include="UI\Menu\MenuUI.h" />
     <ClInclude Include="UI\Menu\PauseUI.h" />
+    <ClInclude Include="UI\Menu\TutorialUI.h" />
     <ClInclude Include="UI\Menu\ResultUI.h" />
     <ClInclude Include="UI\UIFont.h" />
   </ItemGroup>
