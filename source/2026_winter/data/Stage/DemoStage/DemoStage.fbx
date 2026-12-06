@@ -13652,81 +13652,81 @@ Objects:  {
 	Video: 1318131201552, "Video::DiffuseColor_Texture", "Clip" {
 		Type: "Clip"
 		Properties70:  {
-			P: "Path", "KString", "XRefUrl", "", "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Asphalt.png"
+			P: "Path", "KString", "XRefUrl", "", "Textures\T_Asphalt.png"
 			P: "RelPath", "KString", "XRefUrl", "", "Textures\T_Asphalt.png"
 		}
 		UseMipMap: 0
-		Filename: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Asphalt.png"
+		Filename: "Textures\T_Asphalt.png"
 		RelativeFilename: "Textures\T_Asphalt.png"
 	}
 	Video: 1318131202512, "Video::DiffuseColor_Texture_1", "Clip" {
 		Type: "Clip"
 		Properties70:  {
-			P: "Path", "KString", "XRefUrl", "", "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Concrete.png"
+			P: "Path", "KString", "XRefUrl", "", "Textures\T_Concrete.png"
 			P: "RelPath", "KString", "XRefUrl", "", "Textures\T_Concrete.png"
 		}
 		UseMipMap: 0
-		Filename: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Concrete.png"
+		Filename: "Textures\T_Concrete.png"
 		RelativeFilename: "Textures\T_Concrete.png"
 	}
 	Video: 1318131202992, "Video::DiffuseColor_Texture_2", "Clip" {
 		Type: "Clip"
 		Properties70:  {
-			P: "Path", "KString", "XRefUrl", "", "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Neon.png"
+			P: "Path", "KString", "XRefUrl", "", "Textures\T_Neon.png"
 			P: "RelPath", "KString", "XRefUrl", "", "Textures\T_Neon.png"
 		}
 		UseMipMap: 0
-		Filename: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Neon.png"
+		Filename: "Textures\T_Neon.png"
 		RelativeFilename: "Textures\T_Neon.png"
 	}
 	Video: 1318131203472, "Video::DiffuseColor_Texture_3", "Clip" {
 		Type: "Clip"
 		Properties70:  {
-			P: "Path", "KString", "XRefUrl", "", "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Metal.png"
+			P: "Path", "KString", "XRefUrl", "", "Textures\T_Metal.png"
 			P: "RelPath", "KString", "XRefUrl", "", "Textures\T_Metal.png"
 		}
 		UseMipMap: 0
-		Filename: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Metal.png"
+		Filename: "Textures\T_Metal.png"
 		RelativeFilename: "Textures\T_Metal.png"
 	}
 	Video: 1318131200112, "Video::DiffuseColor_Texture_4", "Clip" {
 		Type: "Clip"
 		Properties70:  {
-			P: "Path", "KString", "XRefUrl", "", "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Glass.png"
+			P: "Path", "KString", "XRefUrl", "", "Textures\T_Glass.png"
 			P: "RelPath", "KString", "XRefUrl", "", "Textures\T_Glass.png"
 		}
 		UseMipMap: 0
-		Filename: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Glass.png"
+		Filename: "Textures\T_Glass.png"
 		RelativeFilename: "Textures\T_Glass.png"
 	}
 	Video: 1318133021600, "Video::DiffuseColor_Texture_5", "Clip" {
 		Type: "Clip"
 		Properties70:  {
-			P: "Path", "KString", "XRefUrl", "", "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_WallRun.png"
+			P: "Path", "KString", "XRefUrl", "", "Textures\T_WallRun.png"
 			P: "RelPath", "KString", "XRefUrl", "", "Textures\T_WallRun.png"
 		}
 		UseMipMap: 0
-		Filename: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_WallRun.png"
+		Filename: "Textures\T_WallRun.png"
 		RelativeFilename: "Textures\T_WallRun.png"
 	}
 	Video: 1318133020640, "Video::DiffuseColor_Texture_6", "Clip" {
 		Type: "Clip"
 		Properties70:  {
-			P: "Path", "KString", "XRefUrl", "", "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Car.png"
+			P: "Path", "KString", "XRefUrl", "", "Textures\T_Car.png"
 			P: "RelPath", "KString", "XRefUrl", "", "Textures\T_Car.png"
 		}
 		UseMipMap: 0
-		Filename: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Car.png"
+		Filename: "Textures\T_Car.png"
 		RelativeFilename: "Textures\T_Car.png"
 	}
 	Video: 1318133022080, "Video::DiffuseColor_Texture_7", "Clip" {
 		Type: "Clip"
 		Properties70:  {
-			P: "Path", "KString", "XRefUrl", "", "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_WallKick.png"
+			P: "Path", "KString", "XRefUrl", "", "Textures\T_WallKick.png"
 			P: "RelPath", "KString", "XRefUrl", "", "Textures\T_WallKick.png"
 		}
 		UseMipMap: 0
-		Filename: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_WallKick.png"
+		Filename: "Textures\T_WallKick.png"
 		RelativeFilename: "Textures\T_WallKick.png"
 	}
 	Texture: 1324357107088, "Texture::DiffuseColor_Texture", "" {
@@ -13734,7 +13734,7 @@ Objects:  {
 		Version: 202
 		TextureName: "Texture::DiffuseColor_Texture"
 		Media: "Video::DiffuseColor_Texture"
-		FileName: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Asphalt.png"
+		FileName: "Textures\T_Asphalt.png"
 		RelativeFilename: "Textures\T_Asphalt.png"
 		ModelUVTranslation: 0,0
 		ModelUVScaling: 1,1
@@ -13746,7 +13746,7 @@ Objects:  {
 		Version: 202
 		TextureName: "Texture::DiffuseColor_Texture_1"
 		Media: "Video::DiffuseColor_Texture_1"
-		FileName: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Concrete.png"
+		FileName: "Textures\T_Concrete.png"
 		RelativeFilename: "Textures\T_Concrete.png"
 		ModelUVTranslation: 0,0
 		ModelUVScaling: 1,1
@@ -13758,7 +13758,7 @@ Objects:  {
 		Version: 202
 		TextureName: "Texture::DiffuseColor_Texture_2"
 		Media: "Video::DiffuseColor_Texture_2"
-		FileName: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Neon.png"
+		FileName: "Textures\T_Neon.png"
 		RelativeFilename: "Textures\T_Neon.png"
 		ModelUVTranslation: 0,0
 		ModelUVScaling: 1,1
@@ -13770,7 +13770,7 @@ Objects:  {
 		Version: 202
 		TextureName: "Texture::DiffuseColor_Texture_3"
 		Media: "Video::DiffuseColor_Texture_3"
-		FileName: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Metal.png"
+		FileName: "Textures\T_Metal.png"
 		RelativeFilename: "Textures\T_Metal.png"
 		ModelUVTranslation: 0,0
 		ModelUVScaling: 1,1
@@ -13782,7 +13782,7 @@ Objects:  {
 		Version: 202
 		TextureName: "Texture::DiffuseColor_Texture_4"
 		Media: "Video::DiffuseColor_Texture_4"
-		FileName: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Glass.png"
+		FileName: "Textures\T_Glass.png"
 		RelativeFilename: "Textures\T_Glass.png"
 		ModelUVTranslation: 0,0
 		ModelUVScaling: 1,1
@@ -13794,7 +13794,7 @@ Objects:  {
 		Version: 202
 		TextureName: "Texture::DiffuseColor_Texture_5"
 		Media: "Video::DiffuseColor_Texture_5"
-		FileName: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_WallRun.png"
+		FileName: "Textures\T_WallRun.png"
 		RelativeFilename: "Textures\T_WallRun.png"
 		ModelUVTranslation: 0,0
 		ModelUVScaling: 1,1
@@ -13806,7 +13806,7 @@ Objects:  {
 		Version: 202
 		TextureName: "Texture::DiffuseColor_Texture_6"
 		Media: "Video::DiffuseColor_Texture_6"
-		FileName: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_Car.png"
+		FileName: "Textures\T_Car.png"
 		RelativeFilename: "Textures\T_Car.png"
 		ModelUVTranslation: 0,0
 		ModelUVScaling: 1,1
@@ -13818,7 +13818,7 @@ Objects:  {
 		Version: 202
 		TextureName: "Texture::DiffuseColor_Texture_7"
 		Media: "Video::DiffuseColor_Texture_7"
-		FileName: "C:\Users\tsyts\AppData\Local\Temp\claude\C--Users-tsyts-GitHub-2026-winter\afaea178-5332-4222-899e-58da53d205af\scratchpad\demo_build\Assets\DemoStage\Textures\T_WallKick.png"
+		FileName: "Textures\T_WallKick.png"
 		RelativeFilename: "Textures\T_WallKick.png"
 		ModelUVTranslation: 0,0
 		ModelUVScaling: 1,1
