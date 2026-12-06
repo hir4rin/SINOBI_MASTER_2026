@@ -45,9 +45,9 @@ namespace StageData
 	{ {
 		{ "テストステージ", "今までの動作確認用ステージ", AsyncData::TitleStageModel, AsyncData::TitleStageModel, false, 1, 1, false, nullptr, 300, StageType::Num, "Stage_Test" },
 		{ "デモステージ", "屋上 → 通り → 高架道路 → ボス広場(壁走り・壁キックで進む)", AsyncData::DemoStageModel, AsyncData::DemoStageModel, false, 3, 3, false, nullptr, 300, StageType::Num, "Stage_Demo" },
-		{ "列車ステージ", "トンネルを走るDDO列車の上で戦う。平台車 → 車内 → スロープで屋根 → 車内 → 最後尾", AsyncData::TrainStageModel, AsyncData::TrainStageColModel, true, 4, 4, false, nullptr, 300, StageType::Tutorial, "Stage_Train" },
-		{ "ステージ1", "雨の街 → ピラミッド前の広場 → 壁走りで溝を越える → 閉じた部屋 → ボス広場", AsyncData::CyberStageModel, AsyncData::CyberStageColModel, false, 5, 5, true, "data/Stage/CyberStage/Sky", 300, StageType::Num, "Stage_Cyber" },
-		{ "チュートリアル", "操車場 → 壁キック → 壁走り → 倉庫で暗殺 → 街で連続壁走りと空中暗殺 → 戦闘 → 長い縦穴", AsyncData::TutorialStageModel, AsyncData::TutorialStageColModel, false, 6, 6, true, "data/Stage/CyberStage/Sky", 180, StageType::Cyber, "Stage_Tutorial" },
+		{ "チャプター0", "【戦いの基本】走る列車の上で、刀の振り方と敵との戦い方を身につける。平台車から車内、屋根へと進み、最後尾をめざせ。", AsyncData::TrainStageModel, AsyncData::TrainStageColModel, true, 4, 4, false, nullptr, 300, StageType::Tutorial, "Stage_Train" },
+		{ "チャプター1", "雨の街 → ピラミッド前の広場 → 壁走りで溝を越える → 閉じた部屋 → ボス広場", AsyncData::CyberStageModel, AsyncData::CyberStageColModel, false, 5, 5, true, "data/Stage/CyberStage/Sky", 300, StageType::Num, "Stage_Cyber" },
+		{ "チャプター01", "【忍の動き】壁キック・壁走り・暗殺を覚える。操車場から倉庫、夜の街を抜け、長い縦穴を登りきれ。", AsyncData::TutorialStageModel, AsyncData::TutorialStageColModel, false, 6, 6, true, "data/Stage/CyberStage/Sky", 180, StageType::Cyber, "Stage_Tutorial" },
 		{ "トレーニング", "四角い部屋。西の壁で壁走り、北東の縦穴を壁キックで登る、真ん中の広場で戦う", AsyncData::TrainingRoomModel, AsyncData::TrainingRoomColModel, false, 7, 7, false, nullptr, 300, StageType::Num, "Stage_Training" },
 	} };
 

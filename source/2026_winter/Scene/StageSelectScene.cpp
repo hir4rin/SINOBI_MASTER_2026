@@ -23,9 +23,9 @@ namespace
 	//ステージセレクトに出すステージ(テスト・デモは出さない)
 	constexpr StageType kSelectStages[] =
 	{
-		StageType::Train,
-		StageType::Cyber,
-		StageType::Tutorial,
+		StageType::Train,//チャプター0
+		StageType::Tutorial,//チャプター01
+		StageType::Cyber,//チャプター1
 		StageType::Training,
 	};
 	constexpr int kSelectStageNum = static_cast<int>(std::size(kSelectStages));
