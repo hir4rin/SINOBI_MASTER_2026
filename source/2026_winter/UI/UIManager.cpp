@@ -9,8 +9,10 @@
 #include "UI/Target/PartBrokenKillUI.h"
 #include "UI/Target/GuardBreakChanceUI.h"
 #include "UI/Target/LockOnReticleUI.h"
+#include "UI/Target/EnemyHpUI.h"
 #include "UI/Target/LookNextUI.h"
 #include "UI/Effect/LookNextFxUI.h"
+#include "UI/Effect/RoarFxUI.h"
 #include "UI/Effect/ScreenBloodUI.h"
 #include "UI/Effect/LowHpInkUI.h"
 #include "UI/Effect/DamageEdgeUI.h"
@@ -37,6 +39,8 @@ void UIManager::InGameInit(std::weak_ptr<CameraManager> cameraManager, std::weak
 	Add(std::make_shared<KessatsuUI>());
 	//RTで次の目的地を見ている間の画面効果(画面を写すので、ほかのUIより先に描く)
 	Add(std::make_shared<LookNextFxUI>(cameraManager));
+	//ボスが吠えたときの画面効果
+	Add(std::make_shared<RoarFxUI>());
 	//HPが低いときの墨(ほかのUIより先に描く)
 	Add(std::make_shared<LowHpInkUI>(player));
 	//被弾したときの赤い縁
@@ -47,6 +51,8 @@ void UIManager::InGameInit(std::weak_ptr<CameraManager> cameraManager, std::weak
 	Add(std::make_shared<PlayerHUD>(player));
 	//左下のスキルのボタン(LB＋X / LB＋Y)
 	Add(std::make_shared<SkillButtonUI>(player));
+	//雑魚の敵のHPバー
+	Add(std::make_shared<EnemyHpUI>(enemyManager));
 	//ロックオンのレティクル
 	Add(std::make_shared<LockOnReticleUI>(player));
 	//RTで次の目的地を見ている間の注視点の紋

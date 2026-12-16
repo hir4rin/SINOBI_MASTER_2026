@@ -2,6 +2,7 @@
 #include "SceneController.h"
 #include "DxLib.h"
 #include "SceneMain.h"
+#include "LoadingScene.h"
 #include "TitleScene.h"
 #include "TutorialScene.h"
 #include "ResultScene.h"
@@ -14,6 +15,9 @@
 namespace
 {
 	constexpr int kFadeFrame = 30;//フェードにかけるフレーム数
+	//長押しで繰り返す(TrainingMenuSceneと同じ)
+	constexpr int kRepeatDelay = 20;
+	constexpr int kRepeatInterval = 6;
 
 	constexpr int kLoadingTextOffsetX = 200;//「Now Loading...」の位置(画面の右下から)
 	constexpr int kLoadingTextOffsetY = 50;
@@ -23,9 +27,9 @@ namespace
 	//ステージセレクトに出すステージ(テスト・デモは出さない)
 	constexpr StageType kSelectStages[] =
 	{
-		StageType::Train,//チャプター0
-		StageType::Tutorial,//チャプター01
-		StageType::Cyber,//チャプター1
+		StageType::Train,
+		StageType::Tutorial,
+		StageType::Cyber,
 		StageType::Training,
 	};
 	constexpr int kSelectStageNum = static_cast<int>(std::size(kSelectStages));
@@ -54,11 +58,22 @@ StageSelectScene::StageSelectScene(SceneController& controller) :Scene(controlle
 	m_menu.SetTitle("ステージセレクト");
 	m_menu.SetListHeader("ステージ一覧");
 	std::vector<std::string> items;
+	std::vector<std::string> labels;
 	for (StageType type : kSelectStages)
 	{
-		items.push_back(StageData::GetInfo(type).name);
+		const StageInfo& info = StageData::GetInfo(type);
+		items.push_back(info.name);
+		if (info.chapterLabel == nullptr)
+		{
+			labels.push_back("");
+		}
+		else
+		{
+			labels.push_back(info.chapterLabel);
+		}
 	}
 	m_menu.SetItems(items);
+	m_menu.SetItemLabels(labels);
 	if (s_cursor < 0 || s_cursor >= kSelectStageNum)
 	{
 		s_cursor = 0;
@@ -76,13 +91,28 @@ void StageSelectScene::ApplyCursor()
 	const int stageNo = static_cast<int>(GetCursorStage());
 	const StageInfo& info = StageData::GetInfo(GetCursorStage());
 	m_menu.SetCursor(s_cursor);
-	m_menu.SetDetail("詳細", info.name, info.description, m_stageImages[stageNo]);
+	//見出しはチャプター番号(チャプターでなければ「詳細」)
+	std::string header = "詳細";
+	if (info.chapter != nullptr)
+	{
+		header = info.chapter;
+	}
+	m_menu.SetDetail(header, info.name, info.description, m_stageImages[stageNo]);
 
-	//備考: クリアの目安と自己ベスト
+	//備考: 見どころと自己ベスト
+	std::vector<std::pair<std::string, std::string>> notes;
+	if (info.highlight != nullptr)
+	{
+		notes.push_back({ "見どころ", info.highlight });
+	}
 	const int best = m_bestScores[stageNo];
-	m_menu.SetDetailNotes({
-		{ "目安", std::format("{}:{:02}", info.targetClearSec / 60, info.targetClearSec % 60) },
-		{ "自己ベスト", best > 0 ? std::to_string(best) : "―" } });
+	std::string bestText = "―";
+	if (best > 0)
+	{
+		bestText = std::to_string(best);
+	}
+	notes.push_back({ "自己ベスト", bestText });
+	m_menu.SetDetailNotes(notes);
 }
 
 StageSelectScene::~StageSelectScene()
@@ -107,21 +137,41 @@ void StageSelectScene::FadeInUpdate()
 	}
 }
 
+bool StageSelectScene::IsRepeat(const char* name, int& holdFrame, bool& isFirst)
+{
+	auto& input = Input::GetInstance();
+	isFirst = input.IsTriggered(name);
+	if (isFirst)
+	{
+		holdFrame = 0;
+		return true;
+	}
+	if (!input.IsPressed(name))
+	{
+		holdFrame = 0;
+		return false;
+	}
+	holdFrame++;
+	return holdFrame >= kRepeatDelay && (holdFrame - kRepeatDelay) % kRepeatInterval == 0;
+}
+
 void StageSelectScene::NormalUpdate()
 {
 	auto& input = Input::GetInstance();
 	input.Update();
 
+	//↑↓は長押しで進む。端で回るのは押した瞬間だけ
 	const int stageNum = kSelectStageNum;
-
-	//上下でステージを選ぶ(端まで行ったら反対側に回る)
-	if (input.IsTriggered("Up"))
+	bool isFirst = false;
+	if (IsRepeat("Up", m_holdUp, isFirst))
 	{
-		s_cursor = (s_cursor + stageNum - 1) % stageNum;
+		if (s_cursor > 0) s_cursor--;
+		else if (isFirst) s_cursor = stageNum - 1;
 	}
-	if (input.IsTriggered("Down"))
+	if (IsRepeat("Down", m_holdDown, isFirst))
 	{
-		s_cursor = (s_cursor + 1) % stageNum;
+		if (s_cursor < stageNum - 1) s_cursor++;
+		else if (isFirst) s_cursor = 0;
 	}
 	ApplyCursor();
 
@@ -149,12 +199,13 @@ void StageSelectScene::NormalUpdate()
 	}
 }
 
+
 void StageSelectScene::FadeOutUpdate()
 {
 	m_fadeFrame++;
 	if (m_fadeFrame >= kFadeFrame)
 	{
-		//真っ黒になったら「Now Loading」を1回出す(読み込みは次のフレームの SceneMain::Init で行う)
+		//真っ黒になったら「Now Loading」を1回出す(読み込みは次の LoadingScene で行う)
 		m_updateFunc = static_cast<UpdateFunc_t>(&StageSelectScene::LoadingUpdate);
 		m_drawFunc = static_cast<DrawFunc_t>(&StageSelectScene::LoadingDraw);
 	}
@@ -163,7 +214,7 @@ void StageSelectScene::FadeOutUpdate()
 void StageSelectScene::LoadingUpdate()
 {
 	//このシーンはここで破棄されるので、呼んだ後は何もしない
-	m_controller.ResetScene<SceneMain>(GetCursorStage());
+	m_controller.ResetScene<LoadingScene>(GetCursorStage());
 }
 
 void StageSelectScene::LoadingDraw()

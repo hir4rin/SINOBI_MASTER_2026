@@ -7,6 +7,8 @@
 #include "Stage/StageInfo.h"
 #include "FrameProfiler.h"
 #include <cassert>
+#include <algorithm>
+#include <cfloat>
 
 namespace
 {
@@ -133,6 +135,8 @@ namespace
 	const std::string kKingmechGroundPunchEffectPath = "data/Effect/Kingmech/GroundPunch.efk";
 	const std::string kKingmechDashTrailEffectPath = "data/Effect/Kingmech/DashTrail.efk";
 	const std::string kKingmechDashImpactEffectPath = "data/Effect/Kingmech/DashImpact.efk";
+	const std::string kKingmechEyeGlowEffectPath = "data/Effect/Kingmech/EyeGlow.efk";//登場演出の目の光
+	const std::string kKingmechDustEffectPath = "data/Effect/Kingmech/BossDust.efk";//登場演出の土煙
 	const std::string kEnemyBazookaMissileEffectPath = "data/Effect/Bazooka/BazookaMissile.efk";
 }
 
@@ -209,11 +213,24 @@ AsyncData System::GetChargeHoldEffectKey() const
 
 void System::LoadStage(StageType type)
 {
-	if (m_loadedStage == static_cast<int>(type)) return;
+	BeginLoadStage(type, false);
+	while (!UpdateLoadStage(FLT_MAX))
+	{
+	}
+}
+
+void System::BeginLoadStage(StageType type, bool isAsync)
+{
+	if (m_loadedStage == static_cast<int>(type))
+	{
+		m_loadTotal = 0;
+		return;
+	}
 	ReleaseStage();
 	m_loadedStage = static_cast<int>(type);
 
-	//同期で読む(非同期は ProcessMessage を呼んだときにしか進まない処理があり、1フレームに1回だと何倍も遅い)
+	//非同期は ProcessMessage を呼んだときにしか進まない処理があるので、UpdateLoadStage で何回も呼んで進める
+	SetUseASyncLoadFlag(isAsync ? TRUE : FALSE);
 	switch (type)
 	{
 	case StageType::Test:
@@ -255,6 +272,38 @@ void System::LoadStage(StageType type)
 	{
 		LoadEnemy(spawn.type);
 	}
+	SetUseASyncLoadFlag(FALSE);
+	m_loadTotal = static_cast<int>(m_stageModels.size() + m_pendingEffects.size());
+}
+
+bool System::UpdateLoadStage(float budgetMs)
+{
+	const LONGLONG start = GetNowHiPerformanceCount();
+	auto isOver = [&]() { return (GetNowHiPerformanceCount() - start) / 1000.0f >= budgetMs; };
+
+	//非同期のモデル
+	while (GetASyncLoadNum() > 0)
+	{
+		if (ProcessMessage() == -1) return true;
+		if (isOver()) return false;
+	}
+	//エフェクト(Effekseer は非同期で読めないので1つずつ)
+	while (!m_pendingEffects.empty())
+	{
+		const auto [key, path] = m_pendingEffects.front();
+		m_pendingEffects.erase(m_pendingEffects.begin());
+		m_asyncHandles[key] = LoadEffekseerEffect(path.c_str());
+		m_stageEffects.push_back(key);
+		if (isOver()) return m_pendingEffects.empty();
+	}
+	return true;
+}
+
+float System::GetLoadStageRate() const
+{
+	if (m_loadTotal <= 0) return 1.0f;
+	const int left = GetASyncLoadNum() + static_cast<int>(m_pendingEffects.size());
+	return std::clamp(1.0f - static_cast<float>(left) / m_loadTotal, 0.0f, 1.0f);
 }
 
 void System::LoadStageModel(AsyncData key, const std::string& path)
@@ -267,8 +316,11 @@ void System::LoadStageModel(AsyncData key, const std::string& path)
 void System::LoadStageEffect(AsyncData key, const std::string& path)
 {
 	if (m_asyncHandles[key] != -1) return;
-	m_asyncHandles[key] = LoadEffekseerEffect(path.c_str());
-	m_stageEffects.push_back(key);
+	for (const auto& pending : m_pendingEffects)
+	{
+		if (pending.first == key) return;
+	}
+	m_pendingEffects.push_back({ key, path });
 }
 
 void System::LoadEnemy(EnemyType type)
@@ -320,6 +372,8 @@ void System::LoadEnemy(EnemyType type)
 		LoadStageEffect(AsyncData::KingmechGroundPunchEffect, kKingmechGroundPunchEffectPath);
 		LoadStageEffect(AsyncData::KingmechDashTrailEffect, kKingmechDashTrailEffectPath);
 		LoadStageEffect(AsyncData::KingmechDashImpactEffect, kKingmechDashImpactEffectPath);
+		LoadStageEffect(AsyncData::KingmechEyeGlowEffect, kKingmechEyeGlowEffectPath);
+		LoadStageEffect(AsyncData::KingmechDustEffect, kKingmechDustEffectPath);
 		break;
 	default:
 		break;
@@ -340,6 +394,7 @@ void System::ReleaseStage()
 	}
 	m_stageModels.clear();
 	m_stageEffects.clear();
+	m_pendingEffects.clear();
 	m_loadedStage = -1;
 }
 
@@ -384,6 +439,8 @@ void System::Terminate()
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechGroundPunchEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechDashTrailEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechDashImpactEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechEyeGlowEffect]);
+	DeleteEffekseerEffect(m_asyncHandles[AsyncData::KingmechDustEffect]);
 	DeleteEffekseerEffect(m_asyncHandles[AsyncData::EnemyBazookaMissileEffect]);
 	//mascot
 	MV1DeleteModel(m_asyncHandles[AsyncData::MascotModel]);

@@ -51,10 +51,31 @@
     <ClCompile Include="Scene\TutorialScene.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Scene\LoadingScene.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Menu\LoadingUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="Scene\PauseScene.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Scene\CameraOptionScene.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\SoundOptionScene.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\BattleGuideScene.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\ComboTrialScene.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Menu\ComboTrialUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Menu\BattleGuideUI.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Camera\CameraOption.cpp">
@@ -133,6 +154,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Render\CharacterLook.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Player\PlayerAfterImage.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Render\SwordLook.cpp">
@@ -276,6 +300,9 @@
     <ClCompile Include="Camera\CameraState\BossAppearCamera.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Camera\CameraState\BossAppearRiseCamera.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="Camera\CameraState\CameraStateBase.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -390,6 +417,9 @@
     <ClCompile Include="UI\Target\LockOnReticleUI.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="UI\Target\EnemyHpUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="UI\Target\LookNextUI.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -427,6 +457,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="UI\Effect\LookNextFxUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Effect\RoarFxUI.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="UI\HUD\PlayerHUD.cpp">
@@ -535,6 +568,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Character\Enemy\Kingmech\State\BossPartThrow.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Character\Enemy\Kingmech\State\KingmechAppear.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Character\Enemy\Kingmech\State\KingmechMissileTurn.cpp">
@@ -749,10 +785,31 @@
     <ClInclude Include="Scene\TutorialScene.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Scene\LoadingScene.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Menu\LoadingUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Scene\PauseScene.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Scene\CameraOptionScene.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\SoundOptionScene.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\BattleGuideScene.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\ComboTrialScene.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Menu\ComboTrialUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Menu\BattleGuideUI.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Camera\CameraOption.h">
@@ -881,6 +938,9 @@
     <ClInclude Include="Render\CharacterLook.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Character\Player\PlayerAfterImage.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Render\SwordLook.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -1004,6 +1064,9 @@
     <ClInclude Include="Camera\CameraState\BossAppearCamera.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Camera\CameraState\BossAppearRiseCamera.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Camera\CameraState\CameraStateBase.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -1124,6 +1187,9 @@
     <ClInclude Include="UI\Target\LockOnReticleUI.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="UI\Target\EnemyHpUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="UI\Target\LookNextUI.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -1161,6 +1227,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="UI\Effect\LookNextFxUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Effect\RoarFxUI.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="UI\HUD\PlayerHUD.h">
@@ -1272,6 +1341,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Character\Enemy\Kingmech\State\BossPartThrow.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Character\Enemy\Kingmech\State\KingmechAppear.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Character\Enemy\Kingmech\State\KingmechMissileTurn.h">
@@ -1468,6 +1540,9 @@
     <None Include="Render\Shader\EnemyCutPS.hlsl">
       <Filter>リソース ファイル</Filter>
     </None>
+    <None Include="Render\Shader\AfterImagePS.hlsl">
+      <Filter>リソース ファイル</Filter>
+    </None>
     <None Include="Render\Shader\CharacterLookPS.hlsl">
       <Filter>リソース ファイル</Filter>
     </None>
@@ -1486,6 +1561,9 @@
     <None Include="Render\Shader\LookNextFxPS.hlsl">
       <Filter>リソース ファイル</Filter>
     </None>
+    <None Include="Render\Shader\RoarFxPS.hlsl">
+      <Filter>リソース ファイル</Filter>
+    </None>
     <None Include="Render\Shader\VertexShader.h">
       <Filter>リソース ファイル</Filter>
     </None>
@@ -1498,5 +1576,20 @@
     <None Include="Render\Shader\DxShader_VS_D3D11.h">
       <Filter>リソース ファイル</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="resource.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc">
+      <Filter>リソース ファイル</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="icon.ico">
+      <Filter>リソース ファイル</Filter>
+    </Image>
   </ItemGroup>
 </Project>

@@ -155,6 +155,7 @@
     <ClCompile Include="Camera\Camera.cpp" />
     <ClCompile Include="Camera\CameraManager.cpp" />
     <ClCompile Include="Camera\CameraState\BossAppearCamera.cpp" />
+    <ClCompile Include="Camera\CameraState\BossAppearRiseCamera.cpp" />
     <ClCompile Include="Camera\CameraState\CameraStateBase.cpp" />
     <ClCompile Include="Camera\CameraState\FinishingSecondCamera.cpp" />
     <ClCompile Include="Camera\CameraState\LockOnCameraState.cpp" />
@@ -193,6 +194,7 @@
     <ClCompile Include="UI\Target\PartBrokenKillUI.cpp" />
     <ClCompile Include="UI\Target\GuardBreakChanceUI.cpp" />
     <ClCompile Include="UI\Target\LockOnReticleUI.cpp" />
+    <ClCompile Include="UI\Target\EnemyHpUI.cpp" />
     <ClCompile Include="UI\Target\LookNextUI.cpp" />
     <ClCompile Include="Camera\CameraState\SkillKessatuCamera.cpp" />
     <ClCompile Include="Camera\LockOnManager.cpp" />
@@ -251,6 +253,7 @@
     <ClCompile Include="Character\Enemy\Kingmech\Part\KingmechGatling.cpp" />
     <ClCompile Include="Character\Enemy\Kingmech\Part\KingmechMissile.cpp" />
     <ClCompile Include="Character\Enemy\Kingmech\State\BossPartThrow.cpp" />
+    <ClCompile Include="Character\Enemy\Kingmech\State\KingmechAppear.cpp" />
     <ClCompile Include="Character\Enemy\Kingmech\State\KingmechGatlingSupply.cpp" />
     <ClCompile Include="Character\Enemy\Kingmech\State\KingmechMissileTurn.cpp" />
     <ClCompile Include="Character\Player\State\Attack\PlayerStateWeaponUse.cpp" />
@@ -326,12 +329,18 @@
     <ClCompile Include="imgui\backends\imgui_impl_dx11.cpp" />
     <ClCompile Include="Scene\PauseScene.cpp" />
     <ClCompile Include="Scene\CameraOptionScene.cpp" />
+    <ClCompile Include="Scene\SoundOptionScene.cpp" />
+    <ClCompile Include="Scene\BattleGuideScene.cpp" />
+    <ClCompile Include="Scene\ComboTrialScene.cpp" />
+    <ClCompile Include="UI\Menu\ComboTrialUI.cpp" />
     <ClCompile Include="Camera\CameraOption.cpp" />
     <ClCompile Include="Scene\TrainingMenuScene.cpp" />
     <ClCompile Include="Battle\TrainingManager.cpp" />
     <ClCompile Include="UI\Menu\TrainingMenuUI.cpp" />
     <ClCompile Include="Scene\GameOverScene.cpp" />
     <ClCompile Include="Scene\TutorialScene.cpp" />
+    <ClCompile Include="Scene\LoadingScene.cpp" />
+    <ClCompile Include="UI\Menu\LoadingUI.cpp" />
     <ClCompile Include="Scene\StageSelectScene.cpp" />
     <ClCompile Include="Scene\TitleScene.cpp" />
     <ClCompile Include="Scene\ResultScene.cpp" />
@@ -349,6 +358,7 @@
     <ClCompile Include="Stage\TrainOutside.cpp" />
     <ClCompile Include="Stage\Gate\Gate.cpp" />
     <ClCompile Include="Render\CharacterLook.cpp" />
+    <ClCompile Include="Character\Player\PlayerAfterImage.cpp" />
     <ClCompile Include="Render\SwordLook.cpp" />
     <ClCompile Include="Main\FrameProfiler.cpp" />
     <ClCompile Include="Stage\WallZone\WallZone.cpp" />
@@ -365,11 +375,13 @@
     <ClCompile Include="UI\Effect\LowHpInkUI.cpp" />
     <ClCompile Include="UI\Effect\DamageEdgeUI.cpp" />
     <ClCompile Include="UI\Effect\LookNextFxUI.cpp" />
+    <ClCompile Include="UI\Effect\RoarFxUI.cpp" />
     <ClCompile Include="UI\HUD\PlayerHUD.cpp" />
     <ClCompile Include="UI\HUD\SkillButtonUI.cpp" />
     <ClCompile Include="UI\HUD\BossHpUI.cpp" />
     <ClCompile Include="UI\Menu\MenuUI.cpp" />
     <ClCompile Include="UI\Menu\PauseUI.cpp" />
+    <ClCompile Include="UI\Menu\BattleGuideUI.cpp" />
     <ClCompile Include="UI\Menu\TutorialUI.cpp" />
     <ClCompile Include="UI\Menu\ResultUI.cpp" />
     <ClCompile Include="UI\UIFont.cpp" />
@@ -389,6 +401,7 @@
     <ClInclude Include="Camera\Camera.h" />
     <ClInclude Include="Camera\CameraManager.h" />
     <ClInclude Include="Camera\CameraState\BossAppearCamera.h" />
+    <ClInclude Include="Camera\CameraState\BossAppearRiseCamera.h" />
     <ClInclude Include="Camera\CameraState\CameraStateBase.h" />
     <ClInclude Include="Camera\CameraState\FinishingSecondCamera.h" />
     <ClInclude Include="Camera\CameraState\LockOnCameraState.h" />
@@ -429,6 +442,7 @@
     <ClInclude Include="UI\Target\PartBrokenKillUI.h" />
     <ClInclude Include="UI\Target\GuardBreakChanceUI.h" />
     <ClInclude Include="UI\Target\LockOnReticleUI.h" />
+    <ClInclude Include="UI\Target\EnemyHpUI.h" />
     <ClInclude Include="UI\Target\LookNextUI.h" />
     <ClInclude Include="Camera\CameraState\SkillKessatuCamera.h" />
     <ClInclude Include="Camera\LockOnManager.h" />
@@ -491,6 +505,7 @@
     <ClInclude Include="Character\Enemy\Kingmech\Part\KingmechGatling.h" />
     <ClInclude Include="Character\Enemy\Kingmech\Part\KingmechMissile.h" />
     <ClInclude Include="Character\Enemy\Kingmech\State\BossPartThrow.h" />
+    <ClInclude Include="Character\Enemy\Kingmech\State\KingmechAppear.h" />
     <ClInclude Include="Character\Enemy\Kingmech\State\KingmechGatlingSupply.h" />
     <ClInclude Include="Character\Enemy\Kingmech\State\KingmechMissileTurn.h" />
     <ClInclude Include="Character\Player\State\Attack\PlayerStateWeaponUse.h" />
@@ -566,12 +581,18 @@
     <ClInclude Include="imgui\backends\imgui_impl_dx11.h" />
     <ClInclude Include="Scene\PauseScene.h" />
     <ClInclude Include="Scene\CameraOptionScene.h" />
+    <ClInclude Include="Scene\SoundOptionScene.h" />
+    <ClInclude Include="Scene\BattleGuideScene.h" />
+    <ClInclude Include="Scene\ComboTrialScene.h" />
+    <ClInclude Include="UI\Menu\ComboTrialUI.h" />
     <ClInclude Include="Camera\CameraOption.h" />
     <ClInclude Include="Scene\TrainingMenuScene.h" />
     <ClInclude Include="Battle\TrainingManager.h" />
     <ClInclude Include="UI\Menu\TrainingMenuUI.h" />
     <ClInclude Include="Scene\GameOverScene.h" />
     <ClInclude Include="Scene\TutorialScene.h" />
+    <ClInclude Include="Scene\LoadingScene.h" />
+    <ClInclude Include="UI\Menu\LoadingUI.h" />
     <ClInclude Include="Scene\StageSelectScene.h" />
     <ClInclude Include="Scene\TitleScene.h" />
     <ClInclude Include="Scene\ResultScene.h" />
@@ -583,6 +604,7 @@
     <ClInclude Include="Render\StageColorGrade.h" />
     <ClInclude Include="Render\TempTopLight.h" />
     <ClInclude Include="Render\CharacterLook.h" />
+    <ClInclude Include="Character\Player\PlayerAfterImage.h" />
     <ClInclude Include="Render\SwordLook.h" />
     <ClInclude Include="Main\FrameProfiler.h" />
     <ClInclude Include="Stage\SkyBox.h" />
@@ -613,14 +635,23 @@
     <ClInclude Include="UI\Effect\LowHpInkUI.h" />
     <ClInclude Include="UI\Effect\DamageEdgeUI.h" />
     <ClInclude Include="UI\Effect\LookNextFxUI.h" />
+    <ClInclude Include="UI\Effect\RoarFxUI.h" />
     <ClInclude Include="UI\HUD\PlayerHUD.h" />
     <ClInclude Include="UI\HUD\SkillButtonUI.h" />
     <ClInclude Include="UI\HUD\BossHpUI.h" />
     <ClInclude Include="UI\Menu\MenuUI.h" />
     <ClInclude Include="UI\Menu\PauseUI.h" />
+    <ClInclude Include="UI\Menu\BattleGuideUI.h" />
     <ClInclude Include="UI\Menu\TutorialUI.h" />
     <ClInclude Include="UI\Menu\ResultUI.h" />
     <ClInclude Include="UI\UIFont.h" />
+    <ClInclude Include="resource.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="icon.ico" />
   </ItemGroup>
   <ItemGroup>
     <!-- 実行時にD3DCompileFromFileでコンパイルするので、ビルドではコンパイルしない(Noneにしておく) -->
@@ -629,6 +660,7 @@
     <None Include="Render\Shader\LitModelPS.hlsl" />
     <None Include="Render\Shader\StageLight.hlsli" />
     <None Include="Render\Shader\EnemyCutPS.hlsl" />
+    <None Include="Render\Shader\AfterImagePS.hlsl" />
     <None Include="Render\Shader\VertexShader.h" />
     <None Include="Render\Shader\DataType.h" />
     <None Include="Render\Shader\DxShader_Common_D3D11.h" />
@@ -639,6 +671,7 @@
     <None Include="Render\Shader\TitleLogoPS.hlsl" />
     <None Include="Render\Shader\LowHpInkPS.hlsl" />
     <None Include="Render\Shader\LookNextFxPS.hlsl" />
+    <None Include="Render\Shader\RoarFxPS.hlsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

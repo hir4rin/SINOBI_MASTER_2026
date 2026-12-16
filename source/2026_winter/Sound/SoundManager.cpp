@@ -1,6 +1,7 @@
 ﻿#include "SoundManager.h"
 #include "DxLib.h"
 #include <cassert>
+#include <algorithm>
 
 
 namespace
@@ -16,29 +17,37 @@ namespace
     constexpr float kBossBGMVolumeRate = 1.0f;
     constexpr float kResultBGMVolumeRate = 1.0f;
     constexpr float kGameOverBGMVolumeRate = 1.0f;
+    constexpr float kEndingBGMVolumeRate = 1.0f;
+    constexpr int kEndingBgmStartMs = 75000;//列車のエンディングは盛り上がり(79秒)の4秒前から//霧が半分晴れる所で盛り上がる
 
     //プレイヤーのSEの音量倍率(マスター音量に対する倍率)
     constexpr float kSwingSEVolumeRate = 1.5f;
     constexpr float kHitSEVolumeRate = 1.5f;
     constexpr float kHeavyHitSEVolumeRate = 1.5f;
+    constexpr float kSkillHitSEVolumeRate = 1.5f;
+    constexpr float kSkillStartSEVolumeRate = 1.5f;
     constexpr float kKickUpSEVolumeRate = 1.5f;
     constexpr float kHeavyLandingSEVolumeRate = 1.5f;
     constexpr float kChargeSwingSEVolumeRate = 1.5f;
     constexpr float kChargeWaveSEVolumeRate = 1.5f;
-    constexpr float kFootstepSEVolumeRate = 0.8f;
-    constexpr float kJumpSEVolumeRate = 1.5f;
+    constexpr float kFootstepSEVolumeRate = 1.0f;
+    constexpr float kJumpSEVolumeRate = 1.3f;
     constexpr float kLandSEVolumeRate = 1.2f;
     constexpr float kWallKickSEVolumeRate = 1.5f;
     constexpr float kDieSEVolumeRate = 1.5f;
     constexpr float kHeartBeatSEVolumeRate = 1.0f;
     constexpr float kHealSEVolumeRate = 1.5f;
     constexpr float kGuardSEVolumeRate = 1.5f;
+    constexpr float kPartBrokenSEVolumeRate = 1.5f;//確殺
 
     //UIのSEの音量倍率
     constexpr float kMenuSEVolumeRate = 1.0f;
     constexpr float kTitleSEVolumeRate = 1.5f;
-    constexpr float kTitleFireSEVolumeRate = 0.6f;
-    constexpr float kTitleWindSEVolumeRate = 0.5f;
+    constexpr float kTitleFireSEVolumeRate = 0.8f;
+    constexpr float kTitleWindSEVolumeRate = 0.7f;
+    constexpr float kFallWindSEVolumeRate = 0.8f;//登場・エンディングの風
+    constexpr float kFallRushSEVolumeRate = 0.7f;//落下中
+    constexpr float kFinisherSEVolumeRate = 1.0f;//Kingmech のトドメ
     constexpr float kResultSEVolumeRate = 1.2f;
     constexpr float kRankSEVolumeRate = 1.5f;
 
@@ -72,6 +81,7 @@ void SoundManager::Init()
 		const char* file;
 		float rate;
 		bool isLoop;
+		int startMs = 0;//流し始める位置(ループもここに戻る)
 	};
 	const BgmEntry bgms[] = {
 		{ "Title", "as_title_piano_1083450.ogg", kTitleBGMVolumeRate, true },//ロゴを斬るまで
@@ -87,6 +97,7 @@ void SoundManager::Init()
 		{ "GameOver", "as_gameover_832333.ogg", kGameOverBGMVolumeRate, false },//ジングル
 		{ "Result", "as_result_174765.ogg", kResultBGMVolumeRate, true },
 		{ "SadPiano", "maou_bgm_piano12.mp3", kGameOverBGMVolumeRate, true },//使う場面は未定
+		{ "Ending", "as_ending_1654703.ogg", kEndingBGMVolumeRate, true, kEndingBgmStartMs },//列車のエンディング
 	};
 	SetCreateSoundDataType(DX_SOUNDDATATYPE_FILE);
 	for (const auto& bgm : bgms)
@@ -97,6 +108,7 @@ void SoundManager::Init()
 		m_soundVolumes[bgm.name] = static_cast<int>(m_masterVolume * bgm.rate);
 		m_bgmRates[bgm.name] = bgm.rate;
 		m_bgmLoops[bgm.name] = bgm.isLoop;
+		m_bgmStartMs[bgm.name] = bgm.startMs;
 		if (handle >= 0) ChangeVolumeSoundMem(m_soundVolumes[bgm.name], handle);
 	}
 	SetCreateSoundDataType(DX_SOUNDDATATYPE_MEMNOPRESS);
@@ -110,10 +122,12 @@ void SoundManager::Init()
 	};
 	const SeEntry playerSes[] = {
 		{ "AttackSwordAirSE", "sword_air.mp3", kSwingSEVolumeRate },//振り
-		{ "SkillAirSE", "sword_air.mp3", kSwingSEVolumeRate },
+		{ "SkillStart", "SkillStart.wav", kSkillStartSEVolumeRate },//スキルを出した瞬間
 		{ "KickAirSE", "KickUp.wav", kKickUpSEVolumeRate },//蹴りの振り
 		{ "HitSlash", "HitSlash.wav", kHitSEVolumeRate },
+		{ "KessatsuHit", "KessatsuHit.wav", kHitSEVolumeRate },//血殺・真血殺が当たった
 		{ "HitBlood", "HitBlood.wav", kHeavyHitSEVolumeRate },
+		{ "HitSkill", "HitSkill.wav", kSkillHitSEVolumeRate },//スキル攻撃のヒット//無ければHitSlash
 		{ "HeavyLanding", "HeavyLanding.wav", kHeavyLandingSEVolumeRate },
 		{ "ChargeSwing", "ChargeSwing.wav", kChargeSwingSEVolumeRate },
 		{ "ChargeWave", "ChargeWave.wav", kChargeWaveSEVolumeRate },
@@ -128,12 +142,33 @@ void SoundManager::Init()
 		{ "GuardHit", "ガードヒットse.mp3", kGuardSEVolumeRate },//敵にガードされた(2つを交互に)
 		{ "GuardHit2", "ガードヒットse (2).mp3", kGuardSEVolumeRate },
 		{ "GuardParry", "ガード弾きse.mp3", kGuardSEVolumeRate },//敵に弾かれた・ガードを割った
+		{ "PartBrokenReady", "PartBrokenReady.wav", kPartBrokenSEVolumeRate },//確殺に入った瞬間
+		{ "ExecutePress", "ExecutePress.wav", kPartBrokenSEVolumeRate },//暗殺・確殺で Y を押した瞬間
+		{ "AirAssasinLeap", "AirAssasinLeap.wav", kPartBrokenSEVolumeRate },//空中暗殺 敵へ飛びつく
+		{ "AirAssasinGrab", "AirAssasinGrab.wav", kPartBrokenSEVolumeRate },//空中暗殺 敵に取りつく
+		{ "AirAssasinKill", "AirAssasinKill.wav", kPartBrokenSEVolumeRate },//空中暗殺 首を落とす
+		{ "PartBreak", "PartBreak.wav", kHeavyHitSEVolumeRate },//部位破壊
+		{ "UltAbsorb", "UltAbsorb.wav", kSkillStartSEVolumeRate },//必殺技の発動 血を吸い込む(0.67秒で落ちる)
+		{ "UltBurst", "UltBurst.wav", kSkillStartSEVolumeRate },//必殺技の発動 弾ける(音が大きくなるまで約0.2秒)
+		{ "UltWing", "UltWing.wav", kSkillStartSEVolumeRate },//必殺技の発動 翼が出る
+		{ "UltChargeAbsorb", "UltChargeAbsorb.wav", kSkillStartSEVolumeRate },//真血殺の溜め
+		{ "UltChargeBlade", "UltChargeBlade.wav", kSkillStartSEVolumeRate },//真血殺 刀が伸びる
+		{ "PartBrokenStab", "PartBrokenStab.wav", kPartBrokenSEVolumeRate },//確殺A 突き刺す
+		{ "PartBrokenDash", "PartBrokenDash.wav", kPartBrokenSEVolumeRate },//確殺B 駆け抜ける
+		{ "PartBrokenHead", "PartBrokenHead.wav", kPartBrokenSEVolumeRate },//確殺 首が飛ぶ
+		{ "PartBrokenEndSwing", "PartBrokenEndSwing.wav", kPartBrokenSEVolumeRate },//確殺B 最後の振り直し
+		{ "FallRush", "FallRush.wav", kFallRushSEVolumeRate },//登場・エンディングの落下中(tools/SePrep/MakeFallSe.sh)
+		{ "FinisherPowerDown", "FinisherPowerDown.wav", kFinisherSEVolumeRate },//トドメ 膝をつく
+		{ "FinisherCharge", "FinisherCharge.wav", kFinisherSEVolumeRate },//トドメ 構えて溜める
+		{ "FinisherJump", "FinisherJump.wav", kFinisherSEVolumeRate },//トドメ 跳ぶ
+		{ "FinisherSplit", "FinisherSplit.wav", kFinisherSEVolumeRate },//トドメ 左右に分かれる
+		{ "FinisherSlash", "FinisherSlash.wav", kFinisherSEVolumeRate },//トドメ 着地して斬る
 	};
 	for (const auto& se : playerSes)
 	{
 		const std::string path = std::string("data/Sound/SE/Player/") + se.file;
 		m_sounds[se.name] = LoadSoundMem(path.c_str(), kSEBufferNum);//無ければ-1(鳴らさないだけ)
-		m_seVolumes[se.name] = static_cast<int>(m_masterVolume2 * se.rate);
+		m_seRates[se.name] = se.rate;
 	}
 
 	//SEの読み込み(UI)。tools/SePrep/PrepUiSe.sh で作る
@@ -161,13 +196,16 @@ void SoundManager::Init()
 	{
 		const std::string path = std::string("data/Sound/SE/UI/") + se.file;
 		m_sounds[se.name] = LoadSoundMem(path.c_str(), kSEBufferNum);//無ければ-1(鳴らさないだけ)
-		m_seVolumes[se.name] = static_cast<int>(m_masterVolume2 * se.rate);
+		m_seRates[se.name] = se.rate;
 	}
 	//焚き火・風は長いので1つだけ
 	m_sounds["TitleFire"] = LoadSoundMem("data/Sound/SE/UI/TitleFire.wav", 1);
-	m_seVolumes["TitleFire"] = static_cast<int>(m_masterVolume2 * kTitleFireSEVolumeRate);
+	m_seRates["TitleFire"] = kTitleFireSEVolumeRate;
 	m_sounds["TitleWind"] = LoadSoundMem("data/Sound/SE/UI/TitleWind.wav", 1);
-	m_seVolumes["TitleWind"] = static_cast<int>(m_masterVolume2 * kTitleWindSEVolumeRate);
+	m_seRates["TitleWind"] = kTitleWindSEVolumeRate;
+	//登場・エンディングの風(タイトルと同じ音。タイトルの止める処理とぶつからないように別に読む)
+	m_sounds["FallWind"] = LoadSoundMem("data/Sound/SE/UI/TitleWind.wav", 1);
+	m_seRates["FallWind"] = kFallWindSEVolumeRate;
 
 	//SEの読み込み(システム)
 	m_sounds["CameraSyatterSE"] = LoadSoundMem("data/Sound/SE/System/CameraSyatterSE.mp3");
@@ -187,17 +225,17 @@ void SoundManager::Init()
 	m_sounds["BossLastVoice"] = LoadSoundMem("data/Sound/SE/BossEnemy/BossLastVoice.mp3");
 
 	//音量の設定
-	m_seVolumes["CameraSyatterSE"] = m_masterVolume2 * kCameraSyatterSEVolumeRate;
-	m_seVolumes["MascotHitSE"] = m_masterVolume2 * kMascotHitSEVolumeRate;
-	m_seVolumes["AwayMascotSE"] = m_masterVolume2 * kAwayMascotSEVolumeRate;
-	m_seVolumes["WallBreakSE"] = m_masterVolume2 * kWallBreakSEVolumeRate;
-	m_seVolumes["GameClearSE"] = m_masterVolume2 * kGameClearSEVolumeRate;
-	m_seVolumes["ZakoVoice1"] = m_masterVolume2 * kZakoVoice1VolumeRate;
-	m_seVolumes["ZakoVoice2"] = m_masterVolume2 * kZakoVoice2VolumeRate;
-	m_seVolumes["BossHadouVoice"] = m_masterVolume2 * kBossHadouVoiceVolumeRate;
-	m_seVolumes["BossFireToarchVoice"] = m_masterVolume2 * kBossFireToarchVoiceVolumeRate;
-	m_seVolumes["BossSummonVoice"] = m_masterVolume2 * kBossSummonVoiceVolumeRate;
-	m_seVolumes["BossLastVoice"] = m_masterVolume2 * kBossLastVoiceVolumeRate;
+	m_seRates["CameraSyatterSE"] = kCameraSyatterSEVolumeRate;
+	m_seRates["MascotHitSE"] = kMascotHitSEVolumeRate;
+	m_seRates["AwayMascotSE"] = kAwayMascotSEVolumeRate;
+	m_seRates["WallBreakSE"] = kWallBreakSEVolumeRate;
+	m_seRates["GameClearSE"] = kGameClearSEVolumeRate;
+	m_seRates["ZakoVoice1"] = kZakoVoice1VolumeRate;
+	m_seRates["ZakoVoice2"] = kZakoVoice2VolumeRate;
+	m_seRates["BossHadouVoice"] = kBossHadouVoiceVolumeRate;
+	m_seRates["BossFireToarchVoice"] = kBossFireToarchVoiceVolumeRate;
+	m_seRates["BossSummonVoice"] = kBossSummonVoiceVolumeRate;
+	m_seRates["BossLastVoice"] = kBossLastVoiceVolumeRate;
 
 	//SEのリスト
 	const std::vector<std::string> seNames = {
@@ -217,7 +255,7 @@ void SoundManager::Init()
 	//SEの音量設定
 	for (const auto& key : seNames)
 	{
-		ChangeVolumeSoundMem(m_seVolumes[key], m_sounds[key]);
+		ChangeVolumeSoundMem(CalcSeVolume(key), m_sounds[key]);
 	}
 }
 
@@ -227,11 +265,18 @@ void SoundManager::PlaySE(const std::string& name)
     if (it == m_sounds.end() || it->second < 0) return;
 
     //バッファが複数あるので、鳴っている途中でも重ねて鳴る
-    ChangeVolumeSoundMem(ApplyMute(m_seVolumes[name]), it->second);
+    ChangeVolumeSoundMem(ApplyMute(CalcSeVolume(name)), it->second);
     PlaySoundMem(it->second, DX_PLAYTYPE_BACK);
 
 
  
+}
+
+bool SoundManager::HasSE(const std::string& name)const
+{
+	auto it = m_sounds.find(name);
+	if (it == m_sounds.end())return false;
+	return it->second >= 0;
 }
 
 void SoundManager::PlayBgm(const std::string& name)
@@ -248,13 +293,20 @@ void SoundManager::PlayBgm(const std::string& name)
     //フェードアウト中の同じ曲は、フェードをやめて鳴らし直す
     std::erase_if(m_seFades, [this](const SeFade& f) { return f.handle == m_currentBgm; });
     ChangeVolumeSoundMem(ApplyMute(CalcBgmVolume(name)), m_currentBgm);
+    //途中から流す曲は位置を決めてから鳴らす(頭に戻さない)
+    const int startMs = m_bgmStartMs[name];
+    SetSoundCurrentTime(startMs, m_currentBgm);
     if (m_bgmLoops[name])
     {
-        PlaySoundMem(m_currentBgm, DX_PLAYTYPE_LOOP);
+        if (startMs > 0)
+        {
+            SetLoopPosSoundMem(startMs, m_currentBgm);
+        }
+        PlaySoundMem(m_currentBgm, DX_PLAYTYPE_LOOP, FALSE);
     }
     else
     {
-        PlaySoundMem(m_currentBgm, DX_PLAYTYPE_BACK);
+        PlaySoundMem(m_currentBgm, DX_PLAYTYPE_BACK, FALSE);
     }
 }
 
@@ -270,7 +322,7 @@ void SoundManager::PlaySELoop(const std::string& name)
 	if (it == m_sounds.end() || it->second < 0) return;
 	//すでに再生中なら、再生しない
 	if (CheckSoundMem(it->second) == 1)return;
-	ChangeVolumeSoundMem(ApplyMute(m_seVolumes[name]), it->second);
+	ChangeVolumeSoundMem(ApplyMute(CalcSeVolume(name)), it->second);
 	PlaySoundMem(it->second, DX_PLAYTYPE_LOOP);
 }
 
@@ -317,7 +369,7 @@ void SoundManager::FadeOutSE(const std::string& name, int frames)
 
 	SeFade fade;
 	fade.handle = handle;
-	fade.startVolume = m_seVolumes[name];//現在設定されている音量から下げていく
+	fade.startVolume = ApplyMute(CalcSeVolume(name));//現在設定されている音量から下げていく
 	fade.elapsedFrame = 0;
 	fade.totalFrame = frames > 0 ? frames : 1;
 	m_seFades.push_back(fade);
@@ -344,17 +396,29 @@ void SoundManager::Update()
 	}
 }
 
-void SoundManager::SetBgmVolume(int volume)
+void SoundManager::SetBgmLevel(int level)
 {
-    m_masterVolume = volume;
+    m_bgmLevel = std::clamp(level, 0, kVolumeLevelMax);
+    m_masterVolume = CalcMasterVolume(kDefaultBgmVolume, m_bgmLevel);
     if (m_currentBgm != -1) ChangeVolumeSoundMem(ApplyMute(CalcBgmVolume(m_currentBgmName)), m_currentBgm);
 }
 
-void SoundManager::SetSEVolume(int volume)
+void SoundManager::SetSELevel(int level)
 {
-    m_masterVolume2 = volume;
-    //SEを流す
-    PlaySE("cursor");
+    m_seLevel = std::clamp(level, 0, kVolumeLevelMax);
+    m_masterVolume2 = CalcMasterVolume(kDefaultSEVolume, m_seLevel);
+    //鳴っているSE(ループの足音など)にもすぐ反映
+    for (const auto& [name, rate] : m_seRates)
+    {
+        const int handle = m_sounds[name];
+        if (handle < 0 || CheckSoundMem(handle) != 1) continue;
+        ChangeVolumeSoundMem(ApplyMute(CalcSeVolume(name)), handle);
+    }
+}
+
+int SoundManager::CalcMasterVolume(int defaultVolume, int level)
+{
+    return defaultVolume * level / kVolumeLevelDefault;
 }
 
 void SoundManager::ToggleMute()
@@ -373,5 +437,16 @@ int SoundManager::CalcBgmVolume(const std::string& name) const
 {
 	auto it = m_bgmRates.find(name);
 	const float rate = it != m_bgmRates.end() ? it->second : 1.0f;
-	return static_cast<int>(m_masterVolume * rate);
+	return (std::min)(static_cast<int>(m_masterVolume * rate), kVolumeMax);
+}
+
+int SoundManager::CalcSeVolume(const std::string& name) const
+{
+	auto it = m_seRates.find(name);
+	float rate = 1.0f;
+	if (it != m_seRates.end())
+	{
+		rate = it->second;
+	}
+	return (std::min)(static_cast<int>(m_masterVolume2 * rate), kVolumeMax);
 }
