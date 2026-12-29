@@ -30,19 +30,29 @@ private:
 	void DrawKamon(float alpha) const;//真ん中の家紋
 	void DrawLabels(float alpha) const;//ボタンの横の字
 	void DrawLbPlate(float t) const;//十字の左上のLBの板
+	void DrawRbPlate() const;//十字の右上のRBの板(回復)
 	void DrawPressFlash(float x, float y, float half, float flash, COLOR_U8 color) const;//押した所の光
 	float Pop(int index) const;//押した瞬間にボタンを大きくする倍率
 
 	//押した瞬間の光(m_press の番号)
-	enum PressIndex { kPressX, kPressY, kPressA, kPressB, kPressLB, kPressNum };
+	enum PressIndex { kPressX, kPressY, kPressA, kPressB, kPressLB, kPressRB, kPressNum };
 	float m_press[kPressNum] = {};
 
 	std::weak_ptr<Player> m_player;
 
+	bool m_isLocked = false;//スキルを使えない(LBの表示を出さない)
+	int m_appearFrame = 0;//使えるようになってからのフレーム(LBの板の出現)
 	float m_rate = 0.0f;//スキル1回分に対する今のゲージ(0〜1)
 	float m_lbRate = 0.0f;//LBで切り替わる動きの進み(0=ボタン 1=スキルのアイコン)
 	float m_readyFlash = 0.0f;//1回分たまった瞬間の光(1→0)
 	int m_lastSkill = 0;
+	bool m_canHeal = false;//回復できる(HPが減っている)
+	int m_lastHp = 0;
+	int m_healCount = 0;
+	int m_maxHealCount = 0;
+	int m_lastHealCount = 0;
+	float m_healGainFlash = 0.0f;//回復が増えた瞬間の光(1→0)
+	float m_healFlash = 0.0f;//回復した瞬間の光(1→0)
 	int m_frame = 0;
 
 	int m_weakHandle = -1;//skill_weak
@@ -55,5 +65,6 @@ private:
 	int m_buttonAHandle = -1;
 	int m_buttonBHandle = -1;
 	int m_buttonLBHandle = -1;
+	int m_buttonRBHandle = -1;
 	int m_labelFont = -1;
 };

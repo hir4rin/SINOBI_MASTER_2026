@@ -70,6 +70,8 @@ namespace
 
 	constexpr float kHealRate = 0.4f;//1回の回復量(最大HPに対する割合)
 	constexpr float kHealEffectScale = 20.0f;//回復のエフェクトのスケール//1/20で作っている
+	constexpr int kCheckpointSkillRate = 50;//チェックポイントで増えるスキルゲージ(%)
+	constexpr int kCheckpointHealCount = 2;//チェックポイントで増える回復の数
 
 	constexpr float kRotationLerpFactor = 0.1f;//モデルの向きを目標角度に近づける割合(ほぼlerp)
 
@@ -520,6 +522,7 @@ void Player::OnDamage(Collider& other, AttackData& data)
 		m_hp -= static_cast<int>(data.attackPower);
 		//ダメージが入った瞬間にSEとエフェクトを出す
 		//System::GetInstance().GetSoundManager().PlaySE("PlayerHit");
+		System::GetInstance().GetSoundManager().PlayDamageVoice();
 		EffectManager::GetInstance().Play(AsyncData::PlayerDamageEffect, m_rb.m_pos + Vector3(0.0f, kDamageEffectHeight, 0.0f), 0.0f, kDamageEffectScale);
 		if (auto cameraManager = m_cameraManager.lock())
 		{
@@ -828,6 +831,19 @@ void Player::ChangeState(std::shared_ptr<PlayerState> newState)
 	if (!isLocomotion)
 	{
 		m_rb.m_moveVel = Vector3(0, 0, 0);
+	}
+	//ダッシュの勢い//ジャンプ・落下・壁走りの間は残す
+	bool isKeepDash = std::dynamic_pointer_cast<PlayerStateJump>(newState) ||
+		std::dynamic_pointer_cast<PlayerStateFall>(newState) ||
+		std::dynamic_pointer_cast<PlayerStateWallRun>(newState) ||
+		std::dynamic_pointer_cast<PlayerStateWallRunKick>(newState);
+	if (std::dynamic_pointer_cast<PlayerStateFastRun>(newState))
+	{
+		m_isDashing = true;
+	}
+	else if (!isKeepDash)
+	{
+		m_isDashing = false;
 	}
 	//newStateの初期化
 	if (m_currentState)
@@ -1329,11 +1345,12 @@ void Player::SetEventWing(bool isShow)
 
 void Player::Heal()
 {
-	//死んでいる・満タンなら使わない
+	//死んでいる・満タン・残りが無いなら使わない
 	int maxHp = GetMaxHp();
-	if (m_hp <= 0 || m_hp >= maxHp)return;
+	if (m_hp <= 0 || m_hp >= maxHp || m_healCount <= 0)return;
 
-	m_hp = (std::min)(maxHp, m_hp + static_cast<int>(maxHp * kHealRate));
+	m_healCount--;
+	m_hp =(std::min)(maxHp, m_hp + static_cast<int>(maxHp * kHealRate));
 
 	//前のエフェクトが残っていたら消して出し直す
 	if (m_healEffectHandle != -1)StopEffekseer3DEffect(m_healEffectHandle);
@@ -1341,6 +1358,17 @@ void Player::Heal()
 	SetScalePlayingEffekseer3DEffect(m_healEffectHandle, kHealEffectScale, kHealEffectScale, kHealEffectScale);
 	HealEffectUpdate();
 	System::GetInstance().GetSoundManager().PlaySE("Heal");
+}
+
+void Player::AddHealCount(int value)
+{
+	m_healCount = (std::clamp)(m_healCount + value, 0, kMaxHealCount);
+}
+
+void Player::OnCheckpointActivated()
+{
+	AddSkillGauge(kMaxGaugeValue * kCheckpointSkillRate / 100);
+	AddHealCount(kCheckpointHealCount);
 }
 
 void Player::HealEffectUpdate()
@@ -1558,6 +1586,7 @@ void Player::ApplyPos()
 
 	BloodWingUpdate();
 	m_weapon->Update();//武器の更新
+	m_weapon->UpdateCharm(m_trailTimeScale);//房飾りの揺れ
 }
 
 void Player::UpdateRotAngle()
@@ -1582,6 +1611,7 @@ void Player::UpdateRotAngle()
 bool Player::CanSkillAttack(bool changeGauge)
 {
 	//return true;//一旦true
+	if (m_isSkillLocked)return false;
 
 	bool canSkill = m_comboInfo.SkillGauge >= kSkillAttackGaugeCost;
 
@@ -1598,6 +1628,7 @@ bool Player::CanSkillAttack(bool changeGauge)
 
 bool Player::CanUltAttack()const
 {
+	if (m_isUltLocked)return false;
 	return m_comboInfo.UltGauge >= kMaxGaugeValue;
 }
 

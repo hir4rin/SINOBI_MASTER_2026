@@ -258,6 +258,11 @@ public:
 	//ゲージの取得
 	int GetSkillGauge()const { return m_comboInfo.SkillGauge; }//スキルゲージの取得
 	float GetUltGauge()const { return m_comboInfo.UltGauge; }//必殺技ゲージの取得
+	//チュートリアルを開くまでスキル・必殺技を使えなくする
+	void SetSkillLocked(bool isLocked) { m_isSkillLocked = isLocked; }
+	void SetUltLocked(bool isLocked) { m_isUltLocked = isLocked; }
+	bool GetIsSkillLocked()const { return m_isSkillLocked; }
+	bool GetIsUltLocked()const { return m_isUltLocked; }
 	int GetMaxGauge()const { return kMaxGaugeValue; }//スキル・必殺技ゲージの最大値
 	int GetSkillCost()const { return kSkillAttackGaugeCost; }//スキル1回分
 	int GetMaxHp()const;//最大HP
@@ -266,6 +271,11 @@ public:
 	//トレーニングの無限用//倒れた後は戻さない
 	void MaxSkillGauge() { m_comboInfo.SkillGauge = kMaxGaugeValue; }
 	void RestoreHp() { if (m_hp > 0) m_hp = GetMaxHp(); }
+	//回復の残り
+	int GetHealCount()const { return m_healCount; }
+	int GetMaxHealCount()const { return kMaxHealCount; }
+	void AddHealCount(int value);
+	void OnCheckpointActivated();//チェックポイントに触れた//スキルゲージと回復を増やす
 
 
 	//カメラが注視するプレイヤーの座標//打ち上げ(スキル0)が当たってからスキル1が終わるまでは、Yだけ打ち上げた敵の高さになる
@@ -452,7 +462,10 @@ private:
 	std::shared_ptr<PlayerState> m_currentState;//プレイヤーの状態//攻撃中、移動中など//状態遷移の管理をするためのもの
 	std::shared_ptr<PlayerState> m_prevState;//前の状態
 
+	bool m_isDashing = false;//ダッシュの勢いが続いているか//着地でFastRunに戻す
 	bool m_isUltimating = false;//必殺技状態かどうか
+	bool m_isSkillLocked = false;//スキルを使えない(チュートリアル前)
+	bool m_isUltLocked = false;//必殺技を使えない(チュートリアル前)
 	bool m_isSkillInvisible = false;//スキル攻撃中にモデル(本体・羽・武器)を描画しないか//代わりにエフェクトを出す
 	bool m_isHidden = false;//演出で姿を消しているか(本体・武器)
 	bool m_isAutoWallKick = false;//壁に張り付いたら自動で蹴る
@@ -469,6 +482,8 @@ private:
 	float m_bloodWingDelay = 0.0f;//翼を出すまでの残りフレーム//演出で血を吸い込み終わってから翼を出す
 	int m_bloodWingFrame = -1;//翼の付け根にする背中(肩甲骨の高さ)のボーン//通常のモデル用
 	int m_healEffectHandle = -1;//回復のエフェクトのハンドル//再生していなければ-1
+	static constexpr int kMaxHealCount = 3;//回復を持てる数
+	int m_healCount = kMaxHealCount;//回復の残り
 	std::shared_ptr<PlayerWeapon> m_weapon;//武器
 
 	int m_whiteHandle;

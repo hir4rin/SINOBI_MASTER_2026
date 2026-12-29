@@ -16,6 +16,8 @@ public:
 	virtual ~PlayerWeapon();
 
 	void Update();
+	//房飾りの揺れを進める//押し戻しの後に1フレームに1回だけ呼ぶ
+	void UpdateCharm(float timeScale);
 	//isSlashing は斬っている間 true(刀身を光らせる)
 	void Draw(bool isSlashing = false);
 
@@ -44,6 +46,31 @@ private:
 	float GetBladeStretchScale() const;
 	//刀身だけ伸ばして描く
 	void DrawStretchedUlt();
+	//モデルの範囲(モデルの空間)//メッシュが無ければ false
+	static bool CalcBounds(int modelHandle, VECTOR& minPos, VECTOR& maxPos);
+	//刀の先と反対の端(柄頭)
+	static VECTOR CalcPommelLocal(int modelHandle, const VECTOR& tipLocal);
+	//房飾りを描く
+	void DrawCharm();
+	//柄頭の位置(ワールド)
+	VECTOR CalcCharmAttach() const;
+	//長さがほぼ0なら other を返す正規化
+	static VECTOR NormalizeOr(const VECTOR& v, const VECTOR& other);
+	//揺れの速さの上限
+	static VECTOR ClampCharmVel(const VECTOR& vel);
+	//from を to へ向ける回転
+	static MATRIX CalcRotBetween(const VECTOR& from, const VECTOR& to);
+
+	int m_charmHandle = -1;//刀の柄頭に下げる房飾りのモデル
+	int m_charmTasselFrame = -1;//房飾りの結び目から下のフレーム
+	VECTOR m_charmTasselPos = {};//結び目から下のフレームの位置(房飾りの空間)
+	VECTOR m_pommelLocal = {};//柄頭(刀のモデルの空間)
+	VECTOR m_ultPommelLocal = {};//長い刀の柄頭
+	bool m_isCharmInit = false;//揺れの点を置いたか
+	VECTOR m_charmMid = {};//紐の下の端(ワールド)
+	VECTOR m_charmMidVel = {};//1フレーム(等速)あたりの速度
+	VECTOR m_charmTip = {};//房の先(ワールド)
+	VECTOR m_charmTipVel = {};
 
 	VECTOR m_tipLocal = {};//刀の先(刀のモデルの空間)
 	VECTOR m_ultTipLocal = {};//長い刀の先

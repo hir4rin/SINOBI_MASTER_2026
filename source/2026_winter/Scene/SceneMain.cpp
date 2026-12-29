@@ -46,6 +46,7 @@
 namespace
 {
 	constexpr int kBgmFadeFrame = 30;//前のシーンのBGMからの切り替え
+	constexpr int kStartVoiceFrame = 50;//チャプター0が始まってから「任務を開始する」まで(フェードイン30F＋間)
 	//グリッドの範囲と間隔
 	constexpr float kGridRange = 500.0f;
 	constexpr float kGridSpan = 100.0f;
@@ -62,6 +63,7 @@ namespace
 	//カメラ設定
 	constexpr float kCameraViewAngle = DX_PI_F / 3.0f;
 	constexpr float kCameraNear = 100.0f;
+	constexpr float kMoviePauseNear = 10.0f;//演出中のポーズ・フォトモード(カメラが低いので地面が欠けないように)
 	constexpr float kCameraFar = 5000.0f;
 	const VECTOR kLightDir = { -1.0f, -1.0f, 1.0f };
 	//ステージ用ライトの明るさ(0.0~1.0) ※カメラ追従ライト(Camera.cpp)と合算されるので控えめにする
@@ -196,6 +198,8 @@ void SceneMain::Init()
 	{
 		System::GetInstance().GetSoundManager().ChangeBgm(stageInfo.bgm, kBgmFadeFrame);
 	}
+	//チャプター0(列車)の始まりは画面が明けてから「任務を開始する」
+	if (m_stageType == StageType::Train && !m_respawn) m_startVoiceFrame = kStartVoiceFrame;
 	m_phaseManager = std::make_shared<PhaseManager>();
 	if (!spawnData.empty())
 	{
@@ -249,6 +253,7 @@ void SceneMain::Init()
 	}
 
 	//インゲーム用のUIを生成する(プレイヤーなどを参照するUIがあるので最後に行う)
+	UpdateSkillLock();//UIが最初の値を取る前に
 	m_uiManager = std::make_unique<UIManager>();
 	m_uiManager->InGameInit(m_cameraManager, m_player, m_enemyManager);
 }
@@ -279,7 +284,10 @@ void SceneMain::NormalUpdate()
 {
 	m_frameCount++;
 
-	Input::GetInstance().SetInputBlocked(m_battleManager->GetIsEventPlaying());
+	if (!m_battleManager->GetIsEventPlaying()) m_isStartMovie = false;
+	//演出中でもフォトモード・ステージ編集の操作は受け付ける
+	const bool isFreeCameraMode = m_battleManager->GetPhotoMode() || m_battleManager->GetStageEditMode();
+	Input::GetInstance().SetInputBlocked(m_battleManager->GetIsEventPlaying() && !isFreeCameraMode);
 	Input::GetInstance().Update();
 
 	auto& input = Input::GetInstance();
@@ -290,6 +298,10 @@ void SceneMain::NormalUpdate()
 	{
 		System::GetInstance().GetSoundManager().PlayBgm(m_startMovieBgm);
 		m_startMovieBgm = nullptr;
+	}
+	if (m_startVoiceFrame >= 0 && m_startVoiceFrame-- == 0)
+	{
+		System::GetInstance().GetSoundManager().PlaySE("VoiceMissionStart");
 	}
 
 	//ステージ編集中にImGuiの文字入力をしているときは、キー入力をゲーム側で使わない
@@ -305,15 +317,23 @@ void SceneMain::NormalUpdate()
 	}
 
 	//Startでポーズシーンを積む(トレーニングはViewボタン)
-	const bool isPauseTrigger = input.IsTriggered("Start") || (m_training && input.IsTriggered("="));
+	//登場演出中は入力を止めているので、実入力で見る
+	const bool isPauseTrigger = input.IsTriggered("Start") || (m_training && input.IsTriggered("=")) ||
+		(m_isStartMovie && input.IsRealTriggered("Start"));
 	if (isPauseTrigger && !isImGuiTyping)
 	{
+		if (m_isStartMovie) input.ReleaseInputBlock();//ポーズを操作できるように
 		//フォトモード・ステージ編集中はフリーカメラの位置を保持したままにする
 		if (!battleMgr->GetPhotoMode() && !battleMgr->GetStageEditMode())
 		{
 			//今のカメラの座標・角度をフォトカメラに保存しておく
 			m_cameraManager->GetActiveCamera()->Exit();
 			m_cameraManager->SetPhotoCamera();
+			if (m_isStartMovie)
+			{
+				SetCameraNearFar(kMoviePauseNear, kCameraFar);
+				m_isNearCamera = true;
+			}
 		}
 		PauseUI::Record record;
 		record.stageName = StageData::GetInfo(m_stageType).name;
@@ -365,6 +385,14 @@ void SceneMain::NormalUpdate()
 		return;
 	}
 
+	//ポーズから戻ったらニアを戻す
+	if (m_isNearCamera)
+	{
+		SetCameraNearFar(kCameraNear, kCameraFar);
+		m_isNearCamera = false;
+	}
+
+	UpdateSkillLock();
 	FrameProfiler::GetInstance().Mark("Upd:Before");
 	m_player->Update(*m_camera);
 	FrameProfiler::GetInstance().Mark("Upd:Player");
@@ -431,6 +459,12 @@ void SceneMain::NormalUpdate()
 
 }
 
+void SceneMain::UpdateSkillLock()
+{
+	m_player->SetSkillLocked(m_phaseManager->IsTutorialLocked("Skill"));
+	m_player->SetUltLocked(m_phaseManager->IsTutorialLocked("Ult"));
+}
+
 bool SceneMain::CanOpenTutorial() const
 {
 	if (m_battleManager->GetIsUltimating())return false;//血殺中
@@ -477,6 +511,7 @@ void SceneMain::StartPlayerStartMovie(PlayerStartMovieFrame::Kind kind)
 	front.y = 0.0f;
 	if (front.Magnitude() > 0.0f) frame.front = front.Normalize();
 
+	m_isStartMovie = true;
 	m_player->StartStartMovie(frame);
 	m_cameraManager->ChangeState(std::make_shared<PlayerStartMovieCutCamera>(m_cameraManager, frame));
 }
