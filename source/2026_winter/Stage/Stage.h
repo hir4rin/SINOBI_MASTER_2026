@@ -23,6 +23,8 @@ public:
 
 	void Update();
 	void Draw()const;
+	/// <summary>まわりの街(遠景)を描く。Draw より先に呼ぶ。無いステージは何もしない</summary>
+	void DrawFar()const;
 	void OnCollision(Collider& other)override;
 	int GetStageModelHandle()const { return m_stageModelHandle;}
 	int GetStageViewHandle()const { return m_stageViewHandle; }
@@ -110,6 +112,7 @@ private:
 
 	int m_stageModelHandle;
 	int m_stageViewHandle;
+	int m_farHandle = -1;//まわりの街(強敵挑戦だけ)
 
 	//列車ステージのトンネル(見た目だけ。列車の進む向きと逆に流し続ける)
 	int m_tunnelHandle = -1;

@@ -245,6 +245,10 @@
     <ClCompile Include="Character\Enemy\State\Locomotion\EnemyIdle.cpp" />
     <ClCompile Include="Character\Enemy\Swordman\EnemySwordman.cpp" />
     <ClCompile Include="Character\Enemy\Gunner\EnemyGunner.cpp" />
+    <ClCompile Include="Character\Enemy\Gunner\EnemyAimLine.cpp" />
+    <ClCompile Include="Character\Enemy\Gunner\EnemyBullet.cpp" />
+    <ClCompile Include="Character\Enemy\Gunner\EnemyBulletCol.cpp" />
+    <ClCompile Include="Render\SoftLine3D.cpp" />
     <ClCompile Include="Character\Enemy\Gunner\Part\EnemyGunnerWeapon.cpp" />
     <ClCompile Include="Character\Enemy\Bazooka\EnemyBazooka.cpp" />
     <ClCompile Include="Character\Enemy\BossPirate\BossEnemyPirateR1.cpp" />
@@ -500,6 +504,10 @@
     <ClInclude Include="Character\Enemy\State\Locomotion\EnemyIdle.h" />
     <ClInclude Include="Character\Enemy\Swordman\EnemySwordman.h" />
     <ClInclude Include="Character\Enemy\Gunner\EnemyGunner.h" />
+    <ClInclude Include="Character\Enemy\Gunner\EnemyAimLine.h" />
+    <ClInclude Include="Character\Enemy\Gunner\EnemyBullet.h" />
+    <ClInclude Include="Character\Enemy\Gunner\EnemyBulletCol.h" />
+    <ClInclude Include="Render\SoftLine3D.h" />
     <ClInclude Include="Character\Enemy\Gunner\Part\EnemyGunnerWeapon.h" />
     <ClInclude Include="Character\Enemy\Bazooka\EnemyBazooka.h" />
     <ClInclude Include="Character\Enemy\BossPirate\BossEnemyPirateR1.h" />

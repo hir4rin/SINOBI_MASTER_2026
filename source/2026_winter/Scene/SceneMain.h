@@ -67,6 +67,7 @@ private:
 	void StartPlayerStartMovie(PlayerStartMovieFrame::Kind kind);
 
 	//死んだときに引き継ぐものをまとめる
+	bool IsChallengeTimeStopped()const;//強敵挑戦のタイムを止めるか(演出中・ボスを倒した後)
 	RespawnInfo MakeRespawnInfo()const;
 
 private:

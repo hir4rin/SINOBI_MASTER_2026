@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "Character/Enemy/EnemyBase.h"
 #include <memory>
+#include <string>
 
 class ButcherHammer;
 
@@ -42,6 +43,9 @@ private:
     void UpdateMotionEffect();//アニメに合わせて音・エフェクトを出す
     void UpdateAttackEffect();//攻撃の振りと当たる瞬間
     void UpdateStepSe();//足音
+    void UpdateVoice();//ステートに入った瞬間の声
+    void PlayAttackVoice(const std::string& name);//溜めの声//止められるように名前を覚える
+    void StopAttackVoice();//溜めの声を消す
     void PlayDust(float scale);//足元に土煙
     void ShakeCamera(float power, float time);
     void AdjustAttackTarget();//踏み込み先を、判定の中心がプレイヤーに重なる所まで手前にする
@@ -49,6 +53,8 @@ private:
     std::shared_ptr<ButcherHammer> m_hammer;//右手のハンマー
     int m_attackCountSinceLarge = 0;//前の大技から何回攻撃したか
     std::weak_ptr<EnemyStateBase> m_effectState;//音・エフェクトを出しているステート//変わったら出し直す
+    std::string m_attackVoice;//鳴らしている溜めの声//空なら無し
+    bool m_isStartRoared = false;//戦いの始まりに吠えたか
     bool m_isSwingPlayed = false;//振る音を鳴らしたか
     bool m_isImpactPlayed = false;//当たる瞬間・倒れた瞬間のエフェクトを出したか
     float m_prevStepFrame = 0.0f;//前のフレームの歩きのアニメのフレーム
